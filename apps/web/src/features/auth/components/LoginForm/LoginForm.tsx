@@ -1,25 +1,48 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
 import { loginSchema } from '@pundit/contracts/auth';
 import { Button, Input } from '@pundit/ui';
 
+import { ApiRequestError } from '@/lib/api';
+
 import { toFieldErrors } from '../../lib/to-field-errors';
+import { loginAccount } from '../../lib/auth-api';
 import type { FieldErrors } from '../../types/field-errors.types';
 import { AuthNotice } from '../AuthNotice';
 import { FormField } from '../FormField';
 
 export function LoginForm() {
+  const router = useRouter();
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [isPending, setIsPending] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = loginSchema.safeParse(Object.fromEntries(new FormData(event.currentTarget)));
 
     setErrors(result.success ? {} : toFieldErrors(result.error.issues));
-    setIsSubmitted(result.success);
+    setMessage(null);
+
+    if (!result.success) return;
+
+    setIsPending(true);
+
+    try {
+      await loginAccount(result.data);
+      router.replace('/');
+    } catch (error) {
+      setMessage(
+        error instanceof ApiRequestError
+          ? error.message
+          : 'Unable to log in right now. Check your connection and try again.',
+      );
+    } finally {
+      setIsPending(false);
+    }
   }
 
   return (
@@ -48,11 +71,11 @@ export function LoginForm() {
         />
       </FormField>
 
-      <Button type="submit" size="lg" className="mt-2 w-full">
-        Log in
+      <Button type="submit" size="lg" className="mt-2 w-full" disabled={isPending}>
+        {isPending ? 'Logging in…' : 'Log in'}
       </Button>
 
-      {isSubmitted && <AuthNotice />}
+      {message && <AuthNotice message={message} tone="error" />}
     </form>
   );
 }

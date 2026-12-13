@@ -11,8 +11,9 @@ import { accountNav, primaryNav } from '@/config';
 import { gsap, MOTION_OK_QUERY, useGSAP } from '@/lib/gsap';
 
 import { SiteLogo } from '../SiteLogo';
+import type { SiteHeaderProps } from './SiteHeader.interface';
 
-export function SiteHeader() {
+export function SiteHeader({ userName, onLogout, sessionError }: SiteHeaderProps) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -74,6 +75,9 @@ export function SiteHeader() {
   };
 
   const closeMenu = () => setIsMenuOpen(false);
+  const handleLogout = async () => {
+    if (await onLogout()) setIsMenuOpen(false);
+  };
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const isRaised = isScrolled || isMenuOpen;
 
@@ -129,18 +133,35 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-1 md:flex">
-          <Link
-            href={accountNav.login.href}
-            className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-          >
-            {accountNav.login.label}
-          </Link>
-          <Link
-            href={accountNav.signup.href}
-            className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
-          >
-            {accountNav.signup.label}
-          </Link>
+          {userName ? (
+            <>
+              <span className="text-muted-foreground max-w-40 truncate px-3 text-sm">
+                {userName}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
+                Log out
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href={accountNav.login.href}
+                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+              >
+                {accountNav.login.label}
+              </Link>
+              <Link
+                href={accountNav.signup.href}
+                className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
+              >
+                {accountNav.signup.label}
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -183,20 +204,46 @@ export function SiteHeader() {
               </Link>
             ))}
             <div data-menu-item className="mt-2 grid grid-cols-2 gap-2">
-              <Link
-                href={accountNav.login.href}
-                onClick={closeMenu}
-                className={buttonVariants({ variant: 'outline' })}
-              >
-                {accountNav.login.label}
-              </Link>
-              <Link href={accountNav.signup.href} onClick={closeMenu} className={buttonVariants()}>
-                {accountNav.signup.label}
-              </Link>
+              {userName ? (
+                <>
+                  <span className="text-muted-foreground flex items-center px-3 text-sm">
+                    {userName}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className={buttonVariants({ variant: 'outline' })}
+                  >
+                    Log out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    href={accountNav.login.href}
+                    onClick={closeMenu}
+                    className={buttonVariants({ variant: 'outline' })}
+                  >
+                    {accountNav.login.label}
+                  </Link>
+                  <Link
+                    href={accountNav.signup.href}
+                    onClick={closeMenu}
+                    className={buttonVariants()}
+                  >
+                    {accountNav.signup.label}
+                  </Link>
+                </>
+              )}
             </div>
           </nav>
         )}
       </div>
+      {sessionError && (
+        <p role="alert" className="text-destructive mx-auto mt-2 max-w-5xl text-right text-xs">
+          {sessionError}
+        </p>
+      )}
     </header>
   );
 }

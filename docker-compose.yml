@@ -10,7 +10,7 @@ services:
     ports:
       - '5432:5432'
     volumes:
-      - ./.data/postgres:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U pundit -d coding_pundit']
       interval: 5s
@@ -32,3 +32,6 @@ services:
       - ./.data/minio:/data
     profiles:
       - storage
+
+volumes:
+  postgres_data:

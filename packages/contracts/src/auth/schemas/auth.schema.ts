@@ -1,17 +1,21 @@
 import { z } from 'zod';
 
 import { currentUserSchema } from '../../users/schemas/user.schema';
+import { studentDetailsFieldsSchema } from './student.schema';
 import {
-  BRANCH_CODES,
   INSTITUTE_EMAIL_DOMAIN,
   MAX_FULL_NAME_LENGTH,
   MAX_PASSWORD_LENGTH,
   MIN_FULL_NAME_LENGTH,
   MIN_PASSWORD_LENGTH,
-  ROLL_NUMBER_EXAMPLE,
-  ROLL_NUMBER_PATTERN,
-  STUDY_YEARS,
 } from '../constants/auth.constants';
+
+export {
+  branchCodeSchema,
+  rollNumberSchema,
+  studentDetailsSchema,
+  studyYearSchema,
+} from './student.schema';
 
 export const instituteEmailSchema = z
   .email()
@@ -27,28 +31,13 @@ export const passwordSchema = z
   )
   .max(MAX_PASSWORD_LENGTH);
 
-export const registerSchema = z.object({
-  email: instituteEmailSchema,
-  password: passwordSchema,
-  fullName: z.string().min(MIN_FULL_NAME_LENGTH).max(MAX_FULL_NAME_LENGTH),
-});
-
-export const branchCodeSchema = z.enum(BRANCH_CODES, 'Select your branch');
-
-export const studyYearSchema = z.enum(STUDY_YEARS, 'Select your year');
-
-export const rollNumberSchema = z
-  .string()
-  .trim()
-  .toUpperCase()
-  .regex(ROLL_NUMBER_PATTERN, `Use your institute roll number, e.g. ${ROLL_NUMBER_EXAMPLE}`);
-
-export const studentDetailsSchema = z
+export const registerSchema = z
   .object({
-    rollNumber: rollNumberSchema,
-    branch: branchCodeSchema,
-    year: studyYearSchema,
+    email: instituteEmailSchema,
+    password: passwordSchema,
+    fullName: z.string().min(MIN_FULL_NAME_LENGTH).max(MAX_FULL_NAME_LENGTH),
   })
+  .extend(studentDetailsFieldsSchema.shape)
   .refine((details) => details.rollNumber.startsWith(details.branch), {
     path: ['rollNumber'],
     message: 'This roll number belongs to a different branch',

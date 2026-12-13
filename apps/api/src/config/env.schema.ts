@@ -8,6 +8,16 @@ export const envSchema = z.object({
   HOST: z.string().default('0.0.0.0'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
+  CODE_EXECUTION_PROVIDER: z.enum(['mock', 'judge0']).default('mock'),
+  JUDGE0_BASE_URL: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().url().optional(),
+  ),
+  JUDGE0_API_KEY: z.string().optional(),
+  JUDGE0_JAVA_LANGUAGE_ID: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.coerce.number().int().positive().optional(),
+  ),
   SESSION_SECRET: z
     .string()
     .min(

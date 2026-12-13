@@ -16,10 +16,21 @@ export async function apiFetch<TData>(
   dataSchema: z.ZodType<TData>,
   init?: RequestInit,
 ): Promise<TData> {
-  const response = await fetch(`${env.apiBaseUrl}${API_VERSION_PREFIX}${path}`, {
+  const apiUrl =
+    typeof window === 'undefined'
+      ? `${env.apiBaseUrl}${API_VERSION_PREFIX}${path}`
+      : `${API_VERSION_PREFIX}${path}`;
+  const headers = new Headers(init?.headers);
+
+  if (init?.body != null && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  const response = await fetch(apiUrl, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    headers,
     credentials: 'include',
+    cache: 'no-store',
   });
 
   if (!response.ok) {
@@ -32,5 +43,15 @@ export async function apiFetch<TData>(
     );
   }
 
-  return successResponseSchema(dataSchema).parse(await response.json()).data;
+  const responseText = await response.text();
+
+  let responseBody: unknown;
+
+  try {
+    responseBody = JSON.parse(responseText);
+  } catch {
+    throw new ApiRequestError(response.status, DEFAULT_ERROR_CODE, DEFAULT_ERROR_MESSAGE);
+  }
+
+  return successResponseSchema(dataSchema).parse(responseBody).data;
 }

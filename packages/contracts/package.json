@@ -9,7 +9,8 @@
     "./auth": "./src/auth/index.ts",
     "./users": "./src/users/index.ts",
     "./roles": "./src/roles/index.ts",
-    "./common": "./src/common/index.ts"
+    "./common": "./src/common/index.ts",
+    "./judge": "./src/judge/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

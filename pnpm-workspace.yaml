@@ -8,6 +8,7 @@ allowBuilds:
   prisma: true
   esbuild: true
   unrs-resolver: true
+  argon2: true
 
 minimumReleaseAgeExclude:
   - '@next/env@16.3.6'

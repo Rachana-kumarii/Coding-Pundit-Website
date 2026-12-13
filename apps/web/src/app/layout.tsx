@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 
-import { InlineScript, PRELOADER_SCRIPT, SiteFooter, SiteHeader } from '@/components';
+import { InlineScript, PRELOADER_SCRIPT, SiteFooter } from '@/components';
 import { siteConfig } from '@/config';
+import { AuthAwareSiteHeader } from '@/features/auth';
 import { env } from '@/lib/env';
 
 import './globals.css';
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <InlineScript html={PRELOADER_SCRIPT} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <SiteHeader />
+        <AuthAwareSiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

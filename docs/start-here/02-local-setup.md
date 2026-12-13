@@ -78,6 +78,25 @@ pnpm dev
 | CMS            | http://localhost:3001 |
 | API            | http://localhost:4000 |
 
+## Running API tests locally
+
+API tests use a separate `coding_pundit_test` database. Create it once and apply
+all migrations to it before running the tests. In PowerShell:
+
+```powershell
+docker compose up -d postgres
+docker compose exec postgres createdb -U pundit coding_pundit_test
+$env:DATABASE_URL = "postgresql://pundit:pundit@localhost:5432/coding_pundit_test?schema=public"
+corepack pnpm --filter @pundit/db migrate:deploy
+corepack pnpm --filter @pundit/api test
+Remove-Item Env:DATABASE_URL
+```
+
+If `createdb` says the database already exists, continue with the migration
+command. Re-run `migrate:deploy` after adding a migration; it safely applies
+only migrations that have not run yet. Never point test commands at a
+production database.
+
 ## Commands you will use
 
 Run these from the repository root:

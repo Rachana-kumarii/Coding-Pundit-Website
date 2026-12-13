@@ -1,5 +1,11 @@
+import { paginationQuerySchema } from '../../common/schemas/pagination.schema';
 import { z } from 'zod';
 
+import {
+  branchCodeSchema,
+  rollNumberSchema,
+  studyYearSchema,
+} from '../../auth/schemas/student.schema';
 import { permissionSchema, roleSchema } from '../../roles/schemas/role.schema';
 import { ACCOUNT_STATUS } from '../constants/account-status.constants';
 
@@ -10,6 +16,9 @@ export const currentUserSchema = z.object({
   email: z.email(),
   fullName: z.string(),
   avatarUrl: z.url().nullable(),
+  rollNumber: rollNumberSchema.nullable(),
+  branch: branchCodeSchema.nullable(),
+  year: studyYearSchema.nullable(),
   status: accountStatusSchema,
   isSuperAdmin: z.boolean(),
   roles: z.array(roleSchema),
@@ -22,3 +31,40 @@ export const publicMemberSchema = z.object({
   avatarUrl: z.url().nullable(),
   title: z.string().nullable(),
 });
+
+export const managedUserSchema = z.object({
+  id: z.uuid(),
+  email: z.email(),
+  fullName: z.string(),
+  avatarUrl: z.url().nullable(),
+  rollNumber: rollNumberSchema.nullable(),
+  branch: branchCodeSchema.nullable(),
+  year: studyYearSchema.nullable(),
+  status: accountStatusSchema,
+  isSuperAdmin: z.boolean(),
+  roles: z.array(roleSchema),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+});
+
+export const userListQuerySchema = paginationQuerySchema.extend({
+  search: z.string().trim().min(1).max(100).optional(),
+  status: accountStatusSchema.optional(),
+});
+
+export const updateUserSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(100).optional(),
+    avatarUrl: z.url().nullable().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided',
+  });
+
+export const updateUserStatusSchema = z.object({
+  status: accountStatusSchema,
+});
+
+export type UserListQuery = z.infer<typeof userListQuerySchema>;
+export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type UpdateUserStatusInput = z.infer<typeof updateUserStatusSchema>;

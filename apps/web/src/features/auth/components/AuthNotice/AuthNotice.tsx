@@ -1,15 +1,30 @@
 import { Info } from 'lucide-react';
 
-import { ACCOUNTS_NOT_OPEN_MESSAGE } from '../../constants/auth-form.constants';
+import { cn } from '@pundit/ui';
 
-export function AuthNotice() {
+interface AuthNoticeProps {
+  message: string;
+  tone?: 'info' | 'error';
+}
+
+export function AuthNotice({ message, tone = 'info' }: AuthNoticeProps) {
   return (
     <p
-      role="status"
-      className="border-primary/20 bg-secondary text-secondary-foreground motion-safe:animate-fade-up flex gap-3 rounded-xl border p-4 text-sm leading-6"
+      role={tone === 'error' ? 'alert' : 'status'}
+      className={cn(
+        'motion-safe:animate-fade-up flex gap-3 rounded-xl border p-4 text-sm leading-6',
+        tone === 'error'
+          ? 'border-destructive/20 bg-destructive/5 text-destructive'
+          : 'border-primary/20 bg-secondary text-secondary-foreground',
+      )}
     >
-      <Info className="text-primary mt-0.5 size-4 shrink-0" />
-      {ACCOUNTS_NOT_OPEN_MESSAGE}
+      <Info
+        className={cn(
+          'mt-0.5 size-4 shrink-0',
+          tone === 'error' ? 'text-destructive' : 'text-primary',
+        )}
+      />
+      {message}
     </p>
   );
 }

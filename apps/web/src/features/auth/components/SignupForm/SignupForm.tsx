@@ -2,14 +2,18 @@
 
 import { type FormEvent, useState } from 'react';
 
-import { registerSchema, ROLL_NUMBER_EXAMPLE, studentDetailsSchema } from '@pundit/contracts/auth';
+import { registerSchema, ROLL_NUMBER_EXAMPLE } from '@pundit/contracts/auth';
 import { Button, Input, Select } from '@pundit/ui';
+
+import { ApiRequestError } from '@/lib/api';
 
 import {
   BRANCH_OPTIONS,
   PASSWORD_MISMATCH_MESSAGE,
+  REGISTRATION_SUCCESS_MESSAGE,
   YEAR_OPTIONS,
 } from '../../constants/auth-form.constants';
+import { registerAccount } from '../../lib/auth-api';
 import { toFieldErrors } from '../../lib/to-field-errors';
 import type { FieldErrors } from '../../types/field-errors.types';
 import { AuthNotice } from '../AuthNotice';
@@ -17,33 +21,54 @@ import { FormField } from '../FormField';
 
 export function SignupForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
+  const [notice, setNotice] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
+  const [isPending, setIsPending] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     if (!form.reportValidity()) return;
 
     const values = Object.fromEntries(new FormData(form));
     const account = registerSchema.safeParse(values);
-    const details = studentDetailsSchema.safeParse(values);
-    const nextErrors: FieldErrors = toFieldErrors([
-      ...(account.error?.issues ?? []),
-      ...(details.error?.issues ?? []),
-    ]);
+    const nextErrors: FieldErrors = account.success ? {} : toFieldErrors(account.error.issues);
 
     if (values.password !== values.confirmPassword) {
       nextErrors.confirmPassword = PASSWORD_MISMATCH_MESSAGE;
     }
 
     setErrors(nextErrors);
-    setIsSubmitted(Object.keys(nextErrors).length === 0);
+    setNotice(null);
+
+    if (!account.success || Object.keys(nextErrors).length > 0) return;
+
+    setIsPending(true);
+
+    try {
+      await registerAccount(account.data);
+      form.reset();
+      setErrors({});
+      setIsSubmitted(true);
+      setNotice({ message: REGISTRATION_SUCCESS_MESSAGE, tone: 'info' });
+    } catch (error) {
+      setNotice({
+        message:
+          error instanceof ApiRequestError
+            ? error.message
+            : 'Unable to submit your application right now. Check your connection and try again.',
+        tone: 'error',
+      });
+    } finally {
+      setIsPending(false);
+    }
   }
 
   const fieldProps = (name: string) => ({
     id: name,
     name,
     required: true,
+    disabled: isPending || isSubmitted,
     'aria-invalid': Boolean(errors[name]),
     'aria-describedby': errors[name] ? `${name}-error` : undefined,
   });
@@ -120,11 +145,11 @@ export function SignupForm() {
         </FormField>
       </div>
 
-      <Button type="submit" size="lg" className="mt-2 w-full">
-        Create account
+      <Button type="submit" size="lg" className="mt-2 w-full" disabled={isPending || isSubmitted}>
+        {isPending ? 'Submitting…' : isSubmitted ? 'Application submitted' : 'Create account'}
       </Button>
 
-      {isSubmitted && <AuthNotice />}
+      {notice && <AuthNotice message={notice.message} tone={notice.tone} />}
     </form>
   );
 }

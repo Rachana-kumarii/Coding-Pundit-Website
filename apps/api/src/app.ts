@@ -8,7 +8,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 
 import { env } from '@/config';
 import { API_VERSION_PREFIX } from '@/lib/http';
-import { registerErrorHandler } from '@/plugins';
+import { registerErrorHandler, registerJudgePlugin } from '@/plugins';
 import { v1Routes } from '@/routes';
 
 import { RATE_LIMIT_MAX, RATE_LIMIT_WINDOW, REDACTED_LOG_PATHS } from './app.constants';
@@ -27,6 +27,8 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cors, { origin: env.CORS_ORIGINS, credentials: true });
   await app.register(cookie, { secret: env.SESSION_SECRET });
   await app.register(rateLimit, { max: RATE_LIMIT_MAX, timeWindow: RATE_LIMIT_WINDOW });
+
+  registerJudgePlugin(app);
 
   registerErrorHandler(app);
 

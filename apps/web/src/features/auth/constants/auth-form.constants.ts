@@ -1,9 +1,9 @@
 import type { BranchCode, StudyYear } from '@pundit/contracts/auth';
 
-export const ACCOUNTS_NOT_OPEN_MESSAGE =
-  'Member accounts are not open yet. We will announce on this site as soon as registration opens.';
-
 export const PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match';
+
+export const REGISTRATION_SUCCESS_MESSAGE =
+  'Your application was received. An administrator must approve your account before you can log in.';
 
 export const YEAR_OPTIONS = [
   { value: '1', label: '1st year' },

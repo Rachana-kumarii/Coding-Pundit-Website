@@ -8,28 +8,34 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(uuid()) @db.Uuid
-  email        String        @unique
+  id           String  @id @default(uuid()) @db.Uuid
+  email        String  @unique
   passwordHash String
   fullName     String
   avatarUrl    String?
+  rollNumber   String?       @unique
+  branch       BranchCode?
+  year         Int?
 
-  status       AccountStatus @default(PENDING)
+  status AccountStatus @default(PENDING)
 
-  isSuperAdmin Boolean       @default(false)
+  isSuperAdmin Boolean @default(false)
 
-  roles        UserRole[]
-  sessions     Session[]
+  roles    UserRole[]
+  sessions Session[]
 
   approvedAt   DateTime?
-  approvedById String?       @db.Uuid
-  approvedBy   User?         @relation("UserApprovals", fields: [approvedById], references: [id], onDelete: SetNull)
-  approvals    User[]        @relation("UserApprovals")
+  approvedById String?   @db.Uuid
+  approvedBy   User?     @relation("UserApprovals", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvals    User[]    @relation("UserApprovals")
 
-  auditEntries AuditLog[]    @relation("AuditActor")
+  auditEntries     AuditLog[]     @relation("AuditActor")
+  authoredProblems Problem[]      @relation("ProblemAuthor")
+  submissions      Submission[]
+  bookmarks        UserBookmark[]
 
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([status])
   @@map("users")
@@ -42,14 +48,23 @@ enum AccountStatus {
   SUSPENDED
 }
 
-model Session {
-  id           String   @id @default(uuid()) @db.Uuid
-  tokenHash    String   @unique
-  userId       String   @db.Uuid
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+enum BranchCode {
+  CS
+  EC
+  EE
+  ME
+  CE
+  BT
+}
 
-  userAgent    String?
-  ipAddress    String?
+model Session {
+  id        String @id @default(uuid()) @db.Uuid
+  tokenHash String @unique
+  userId    String @db.Uuid
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  userAgent String?
+  ipAddress String?
 
   expiresAt    DateTime
   lastActiveAt DateTime @default(now())
@@ -61,28 +76,28 @@ model Session {
 }
 
 model Role {
-  id          String           @id @default(uuid()) @db.Uuid
-  slug        String           @unique
+  id          String  @id @default(uuid()) @db.Uuid
+  slug        String  @unique
   name        String
   description String?
 
-  isSystem    Boolean          @default(false)
+  isSystem Boolean @default(false)
 
   permissions RolePermission[]
   users       UserRole[]
 
-  createdAt   DateTime         @default(now())
-  updatedAt   DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@map("roles")
 }
 
 model RolePermission {
-  roleId     String   @db.Uuid
-  role       Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  roleId     String @db.Uuid
+  role       Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission String
 
-  createdAt  DateTime @default(now())
+  createdAt DateTime @default(now())
 
   @@id([roleId, permission])
   @@index([permission])
@@ -90,10 +105,10 @@ model RolePermission {
 }
 
 model UserRole {
-  userId       String   @db.Uuid
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  roleId       String   @db.Uuid
-  role         Role     @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  userId String @db.Uuid
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleId String @db.Uuid
+  role   Role   @relation(fields: [roleId], references: [id], onDelete: Cascade)
 
   assignedById String?  @db.Uuid
   assignedAt   DateTime @default(now())
@@ -104,20 +119,208 @@ model UserRole {
 }
 
 model AuditLog {
-  id         String   @id @default(uuid()) @db.Uuid
-  actorId    String?  @db.Uuid
-  actor      User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  id      String  @id @default(uuid()) @db.Uuid
+  actorId String? @db.Uuid
+  actor   User?   @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
 
   action     String
   targetType String
   targetId   String?
 
-  metadata   Json?
+  metadata Json?
 
-  ipAddress  String?
-  createdAt  DateTime @default(now())
+  ipAddress String?
+  createdAt DateTime @default(now())
 
   @@index([actorId, createdAt])
   @@index([targetType, targetId])
   @@map("audit_logs")
+}
+
+enum ProblemDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ProblemStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model Problem {
+  id            String            @id @default(uuid()) @db.Uuid
+  title         String
+  slug          String            @unique
+  description   String            @db.Text
+  constraints   String?           @db.Text
+  difficulty    ProblemDifficulty @default(EASY)
+  status        ProblemStatus     @default(DRAFT)
+  timeLimitMs   Int               @default(2000)
+  memoryLimitKB Int               @default(128000)
+
+  createdById String @db.Uuid
+  createdBy   User   @relation("ProblemAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+
+  examples    ProblemExample[]
+  testCases   ProblemTestCase[]
+  submissions Submission[]
+  tags        ProblemTag[]
+  bookmarks   UserBookmark[]
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([difficulty, status])
+  @@index([createdById])
+  @@index([createdAt])
+  @@map("problems")
+}
+
+model ProblemExample {
+  id        String  @id @default(uuid()) @db.Uuid
+  problemId String  @db.Uuid
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  input       String  @db.Text
+  output      String  @db.Text
+  explanation String? @db.Text
+  order       Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([problemId, order])
+  @@map("problem_examples")
+}
+
+model ProblemTestCase {
+  id        String  @id @default(uuid()) @db.Uuid
+  problemId String  @db.Uuid
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  input          String  @db.Text
+  expectedOutput String  @db.Text
+  isHidden       Boolean @default(true)
+  points         Int     @default(1)
+  order          Int     @default(0)
+
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  submissionResults SubmissionTestResult[]
+
+  @@index([problemId, order])
+  @@map("problem_test_cases")
+}
+
+model Tag {
+  id       String       @id @default(uuid()) @db.Uuid
+  name     String       @unique
+  slug     String       @unique
+  problems ProblemTag[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("tags")
+}
+
+model ProblemTag {
+  problemId String  @db.Uuid
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  tagId     String  @db.Uuid
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([problemId, tagId])
+  @@index([tagId])
+  @@map("problem_tags")
+}
+
+enum SubmissionMode {
+  TEST
+  SUBMIT
+}
+
+enum SubmissionStatus {
+  QUEUED
+  PROCESSING
+  ACCEPTED
+  WRONG_ANSWER
+  TIME_LIMIT_EXCEEDED
+  MEMORY_LIMIT_EXCEEDED
+  COMPILATION_ERROR
+  RUNTIME_ERROR
+  INTERNAL_ERROR
+}
+
+model Submission {
+  id        String  @id @default(uuid()) @db.Uuid
+  userId    String  @db.Uuid
+  user      User    @relation(fields: [userId], references: [id], onDelete: Restrict)
+  problemId String  @db.Uuid
+  problem   Problem @relation(fields: [problemId], references: [id], onDelete: Restrict)
+
+  language   String
+  mode       SubmissionMode
+  sourceCode String           @db.Text
+  status     SubmissionStatus @default(QUEUED)
+
+  passedTestCases Int @default(0)
+  totalTestCases  Int @default(0)
+  pointsEarned    Int @default(0)
+  totalPoints     Int @default(0)
+
+  executionTimeMs Int?
+  memoryUsedKB    Int?
+
+  results   SubmissionTestResult[]
+  createdAt DateTime               @default(now())
+  updatedAt DateTime               @updatedAt
+
+  @@index([userId, problemId, createdAt])
+  @@index([problemId, status, createdAt])
+  @@index([userId, createdAt])
+  @@map("submissions")
+}
+
+model SubmissionTestResult {
+  id           String     @id @default(uuid()) @db.Uuid
+  submissionId String     @db.Uuid
+  submission   Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  testCaseId String?          @db.Uuid
+  testCase   ProblemTestCase? @relation(fields: [testCaseId], references: [id], onDelete: SetNull)
+
+  testCaseOrder Int
+  isHidden      Boolean
+  points        Int              @default(1)
+  status        SubmissionStatus
+
+  stdout        String? @db.Text
+  stderr        String? @db.Text
+  compileOutput String? @db.Text
+
+  executionTimeMs Int?
+  memoryUsedKB    Int?
+
+  createdAt DateTime @default(now())
+
+  @@unique([submissionId, testCaseOrder])
+  @@index([testCaseId])
+  @@map("submission_test_results")
+}
+
+model UserBookmark {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId String   @db.Uuid
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, problemId])
+  @@index([problemId])
+  @@index([userId, createdAt])
+  @@map("user_bookmarks")
 }
