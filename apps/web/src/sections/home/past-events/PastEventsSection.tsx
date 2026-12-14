@@ -16,7 +16,7 @@ import {
 } from './PastEventsSection.constants';
 
 export async function PastEventsSection() {
-  const events = await getPastEvents(PAST_EVENTS_SECTION_LIMIT);
+  const events = await getPastEvents(PAST_EVENTS_SECTION_LIMIT).catch(() => []);
 
   return (
     <section className="border-border bg-muted/60 border-y py-24 sm:py-32">

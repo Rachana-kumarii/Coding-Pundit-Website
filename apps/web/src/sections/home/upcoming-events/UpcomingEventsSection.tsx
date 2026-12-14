@@ -17,7 +17,7 @@ import {
 } from './UpcomingEventsSection.constants';
 
 export async function UpcomingEventsSection() {
-  const events = await getUpcomingEvents(UPCOMING_EVENTS_SECTION_LIMIT);
+  const events = await getUpcomingEvents(UPCOMING_EVENTS_SECTION_LIMIT).catch(() => []);
 
   return (
     <section className="relative py-24 sm:py-32">
