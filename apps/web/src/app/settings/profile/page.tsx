@@ -6,11 +6,7 @@ import Image from 'next/image';
 
 import type { CurrentUser } from '@pundit/contracts';
 
-import {
-  getActiveSession,
-  updateMyProfile,
-  uploadProfileAvatar,
-} from '@/features/auth/lib/auth-api';
+import { getActiveSession, updateMyProfile, uploadProfileAvatar } from '@/features/auth';
 import { ApiRequestError } from '@/lib/api';
 
 export default function ProfileSettingsPage() {
