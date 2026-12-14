@@ -21,7 +21,8 @@
     },
     "test": {
       "dependsOn": ["^build"],
-      "outputs": []
+      "outputs": [],
+      "passThroughEnv": ["DATABASE_URL", "SESSION_SECRET"]
     },
     "clean": {
       "cache": false
