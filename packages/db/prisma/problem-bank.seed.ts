@@ -1097,10 +1097,10 @@ async function main() {
       });
 
       created += 1;
-      console.log(`Created: ${item.slug}`);
+      process.stdout.write(`Created: ${item.slug}\n`);
     }
 
-    console.log(`Problem bank seed complete. Created: ${created}, skipped: ${skipped}`);
+    process.stdout.write(`Problem bank seed complete. Created: ${created}, skipped: ${skipped}\n`);
   } finally {
     await prisma.$disconnect();
   }

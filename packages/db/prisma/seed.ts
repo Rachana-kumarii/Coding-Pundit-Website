@@ -70,7 +70,7 @@ async function main() {
       });
     });
 
-    console.log('Super Admin bootstrap completed successfully.');
+    process.stdout.write('Super Admin bootstrap completed successfully.\n');
   } finally {
     rl.close();
     await prisma.$disconnect();
