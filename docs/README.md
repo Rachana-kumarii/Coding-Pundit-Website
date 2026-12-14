@@ -38,6 +38,7 @@ need it, not so you read it first.
 | add a domain (events, gallery, team) | [Add a feature](playbooks/add-a-feature.md)                            |
 | add an API endpoint                  | [Add an API endpoint](playbooks/add-an-api-endpoint.md)                |
 | work out where a file belongs        | [Where does this code go?](playbooks/where-does-this-code-go.md)       |
+| see what a page should look like     | [Wireframes](design/wireframes.md)                                     |
 | name a file, folder, or component    | [Naming](conventions/01-naming.md)                                     |
 | create a branch or write a commit    | [Git workflow](conventions/04-git-workflow.md)                         |
 | open or review a pull request        | [Pull requests and review](conventions/05-pull-requests-and-review.md) |
