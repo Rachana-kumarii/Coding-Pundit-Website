@@ -1,0 +1,116 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+import { getActiveSession } from '@/features/auth';
+import {
+  getEventRegistrationStatus,
+  registerForEvent,
+  type EventRegistrationStatus,
+} from '@/features/events';
+
+interface EventRegistrationProps {
+  eventId: string;
+}
+
+export function EventRegistration({ eventId }: EventRegistrationProps) {
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [authenticated, setAuthenticated] = useState(false);
+  const [status, setStatus] = useState<EventRegistrationStatus | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadRegistration() {
+      try {
+        const user = await getActiveSession();
+
+        if (!active) return;
+        setAuthenticated(Boolean(user));
+
+        if (!user) return;
+
+        const result = await getEventRegistrationStatus(eventId);
+        if (active) setStatus(result);
+      } catch {
+        if (active) setError('Could not load registration status. Please refresh the page.');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void loadRegistration();
+
+    return () => {
+      active = false;
+    };
+  }, [eventId]);
+
+  async function handleRegister() {
+    setSubmitting(true);
+    setError('');
+
+    try {
+      await registerForEvent(eventId);
+      const result = await getEventRegistrationStatus(eventId);
+      setStatus(result);
+    } catch {
+      setError('Registration failed. Ensure your student profile is complete and try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <section className="border-border bg-muted/30 mt-8 rounded-xl border p-5">
+      <h2 className="text-lg font-semibold">Event registration</h2>
+
+      {loading ? (
+        <p className="text-muted-foreground mt-2 text-sm">Checking registration status...</p>
+      ) : !authenticated ? (
+        <div className="mt-3">
+          <p className="text-muted-foreground text-sm">
+            Log in with your student account to register for this event.
+          </p>
+          <a
+            href="/login"
+            className="bg-primary text-primary-foreground mt-4 inline-flex rounded-lg px-5 py-2.5 text-sm font-semibold hover:opacity-90"
+          >
+            Login to register
+          </a>
+        </div>
+      ) : status?.isRegistered ? (
+        <div className="mt-3">
+          <p className="font-medium text-green-600">You are registered for this event.</p>
+          {status.registeredAt && (
+            <p className="text-muted-foreground mt-1 text-xs">
+              Registered on {new Date(status.registeredAt).toLocaleString('en-IN')}
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="mt-3">
+          <p className="text-muted-foreground text-sm">
+            Register using your logged-in student account.
+          </p>
+          <button
+            type="button"
+            onClick={handleRegister}
+            disabled={submitting}
+            className="bg-primary text-primary-foreground mt-4 rounded-lg px-5 py-2.5 text-sm font-semibold hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {submitting ? 'Registering...' : 'Register for event'}
+          </button>
+        </div>
+      )}
+
+      {error && (
+        <p role="alert" className="text-destructive mt-3 text-sm">
+          {error}
+        </p>
+      )}
+    </section>
+  );
+}

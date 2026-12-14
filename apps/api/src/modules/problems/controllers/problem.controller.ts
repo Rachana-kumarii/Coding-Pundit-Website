@@ -3,6 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import {
   createProblemSchema,
   problemListQuerySchema,
+  problemAdminListQuerySchema,
   problemParamsSchema,
   problemSlugParamsSchema,
   updateProblemSchema,
@@ -17,6 +18,7 @@ import {
   deleteProblem,
   getPublishedProblem,
   listPublishedProblems,
+  listAdminProblems,
   updateProblem,
 } from '../services/problem.service';
 
@@ -24,6 +26,14 @@ export async function problemController(app: FastifyInstance): Promise<void> {
   app.get('/problems', async (request) => {
     const query = problemListQuerySchema.parse(request.query);
     const result = await listPublishedProblems(query);
+
+    return paginated(result.data, result.pagination);
+  });
+
+  app.get('/problems/admin', async (request) => {
+    await requirePermission(request, PERMISSIONS.CONTENT_READ);
+    const query = problemAdminListQuerySchema.parse(request.query);
+    const result = await listAdminProblems(query);
 
     return paginated(result.data, result.pagination);
   });

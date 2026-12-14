@@ -2,6 +2,9 @@ import type { NavGroup, NavItem } from '../types/navigation.types';
 
 export const primaryNav: NavItem[] = [
   { label: 'Home', href: '/' },
+  { label: 'Learn', href: '/learn' },
+  { label: 'Practice', href: '/practice' },
+  { label: 'Submissions', href: '/submissions' },
   { label: 'About', href: '/about' },
   { label: 'Events', href: '/events' },
   { label: 'News', href: '/news' },

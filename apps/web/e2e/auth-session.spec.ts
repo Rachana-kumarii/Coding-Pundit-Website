@@ -99,12 +99,13 @@ test('refreshes an approved session and logs out across the website', async ({ p
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
-  await expect(page.getByText('E2E Member', { exact: true })).toBeVisible();
+  await expect(page.locator('summary').getByText('E2E Member', { exact: true })).toBeVisible();
 
   await context.clearCookies({ name: 'pundit_access' });
   await page.reload();
-  await expect(page.getByText('E2E Member', { exact: true })).toBeVisible();
+  await expect(page.locator('summary').getByText('E2E Member', { exact: true })).toBeVisible();
 
+  await page.locator('summary').getByText('E2E Member', { exact: true }).click();
   await page.getByRole('button', { name: 'Log out' }).click();
   await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible();
 

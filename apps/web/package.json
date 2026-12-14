@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "@monaco-editor/react": "^4.7.0",
     "@pundit/contracts": "workspace:*",
     "@pundit/ui": "workspace:*",
     "gsap": "^3.15.1",

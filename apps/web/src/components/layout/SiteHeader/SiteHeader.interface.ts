@@ -1,5 +1,7 @@
+import type { CurrentUser } from '@pundit/contracts';
+
 export interface SiteHeaderProps {
-  userName: string | null;
+  currentUser: CurrentUser | null;
   onLogout: () => Promise<boolean>;
   sessionError: string | null;
 }

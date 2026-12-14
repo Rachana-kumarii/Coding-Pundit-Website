@@ -33,12 +33,98 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
   const { path } = await context.params;
   const endpoint = path.join('/');
   const allowedMethods = AUTH_ENDPOINT_METHODS[endpoint];
+  const isAvatarSignature = request.method === 'POST' && endpoint === 'users/me/avatar/signature';
 
-  if (!allowedMethods || !Object.prototype.hasOwnProperty.call(AUTH_ENDPOINT_METHODS, endpoint)) {
+  const isSelfProfileUpdate = request.method === 'PATCH' && endpoint === 'users/me';
+
+  const isPublicEventRead =
+    request.method === 'GET' &&
+    (endpoint === 'events' ||
+      (endpoint.startsWith('events/') &&
+        endpoint.split('/').length === 2 &&
+        endpoint !== 'events/admin'));
+
+  const isAdminProblemRead = request.method === 'GET' && endpoint === 'problems/admin';
+
+  const isAdminEventRead = request.method === 'GET' && endpoint === 'events/admin';
+
+  const isPublicProblemRead =
+    request.method === 'GET' &&
+    (endpoint === 'problems' ||
+      (endpoint.startsWith('problems/') &&
+        endpoint.split('/').length === 2 &&
+        endpoint !== 'problems/admin'));
+
+  const isUserProgressRead = request.method === 'GET' && endpoint === 'submissions/progress';
+
+  const isSubmissionHistoryRead = request.method === 'GET' && endpoint === 'submissions';
+
+  const isSubmissionStatsRead = request.method === 'GET' && endpoint === 'submissions/stats';
+
+  const isSubmissionDetailRead =
+    request.method === 'GET' &&
+    /^submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
+
+  const isProblemCreate = request.method === 'POST' && endpoint === 'problems';
+
+  const isEventCreate = request.method === 'POST' && endpoint === 'events';
+
+  const isSubmissionCreate = request.method === 'POST' && endpoint === 'submissions';
+
+  const isJudgeRun = request.method === 'POST' && endpoint === 'judge/run';
+
+  const isProblemMutation =
+    ['PATCH', 'DELETE'].includes(request.method) &&
+    /^problems\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
+
+  const isEventMutation =
+    ['PATCH', 'DELETE'].includes(request.method) &&
+    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
+
+  const isEventRegistrationRead =
+    request.method === 'GET' &&
+    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/registration$/i.test(
+      endpoint,
+    );
+
+  const isEventAttendeesRead =
+    request.method === 'GET' &&
+    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/registrations$/i.test(
+      endpoint,
+    );
+
+  const isEventRegistrationCreate =
+    request.method === 'POST' &&
+    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/register$/i.test(
+      endpoint,
+    );
+
+  if (
+    !allowedMethods &&
+    !isAvatarSignature &&
+    !isSelfProfileUpdate &&
+    !isPublicEventRead &&
+    !isPublicProblemRead &&
+    !isAdminProblemRead &&
+    !isAdminEventRead &&
+    !isUserProgressRead &&
+    !isSubmissionHistoryRead &&
+    !isSubmissionStatsRead &&
+    !isSubmissionDetailRead &&
+    !isProblemCreate &&
+    !isEventCreate &&
+    !isSubmissionCreate &&
+    !isJudgeRun &&
+    !isProblemMutation &&
+    !isEventMutation &&
+    !isEventRegistrationRead &&
+    !isEventAttendeesRead &&
+    !isEventRegistrationCreate
+  ) {
     return failure('This API endpoint is not available through the website.', 404, 'NOT_FOUND');
   }
 
-  if (!allowedMethods.includes(request.method)) {
+  if (allowedMethods && !allowedMethods.includes(request.method)) {
     return failure(
       'This method is not available for the requested endpoint.',
       405,
@@ -49,7 +135,7 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
   const requestOrigin = new URL(request.url).origin;
   const originHeader = request.headers.get('origin');
 
-  if (request.method === 'POST' && originHeader !== requestOrigin) {
+  if (['POST', 'PATCH', 'DELETE'].includes(request.method) && originHeader !== requestOrigin) {
     return failure('This request could not be verified.', 403, 'FORBIDDEN');
   }
 
@@ -113,5 +199,13 @@ export async function GET(request: Request, context: AuthRouteContext): Promise<
 }
 
 export async function POST(request: Request, context: AuthRouteContext): Promise<Response> {
+  return forwardAuthRequest(request, context);
+}
+
+export async function PATCH(request: Request, context: AuthRouteContext): Promise<Response> {
+  return forwardAuthRequest(request, context);
+}
+
+export async function DELETE(request: Request, context: AuthRouteContext): Promise<Response> {
   return forwardAuthRequest(request, context);
 }

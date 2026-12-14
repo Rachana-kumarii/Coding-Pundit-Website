@@ -1,18 +1,72 @@
+import { createHash } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
-import { requireSuperAdmin } from '@/lib/auth/authorization';
+import { getAuthenticatedUser, requireSuperAdmin } from '@/lib/auth/authorization';
 import { ok, paginated } from '@/lib/http';
 
-import { updateUserSchema, updateUserStatusSchema, userListQuerySchema } from '@pundit/contracts';
+import { ERROR_CODES } from '@pundit/contracts';
 
-import { getUserById, listUsers, updateUser, updateUserStatus } from '../services/user.service';
+import { AppError } from '@/lib/errors';
+
+import {
+  updateMyProfileSchema,
+  updateUserSchema,
+  updateUserStatusSchema,
+  userListQuerySchema,
+} from '@pundit/contracts';
+
+import {
+  getUserById,
+  listUsers,
+  updateMyProfile,
+  updateUser,
+  updateUserStatus,
+} from '../services/user.service';
 
 const userParamsSchema = z.object({
   id: z.uuid(),
 });
 
 export async function userController(app: FastifyInstance): Promise<void> {
+  app.post('/users/me/avatar/signature', async (request) => {
+    const actor = await getAuthenticatedUser(request);
+    const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } =
+      await import('@/config').then(({ env }) => env);
+
+    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
+      throw new AppError(503, ERROR_CODES.INTERNAL_ERROR, 'Avatar uploads are not configured');
+    }
+
+    const timestamp = Math.floor(Date.now() / 1000);
+    const publicId = `coding-pundit/avatars/${actor.id}`;
+    const params = { public_id: publicId, timestamp };
+    const signaturePayload = Object.entries(params)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([key, value]) => `${key}=${value}`)
+      .join('&');
+
+    const signature = createHash('sha1')
+      .update(`${signaturePayload}${CLOUDINARY_API_SECRET}`)
+      .digest('hex');
+
+    return ok({
+      cloudName: CLOUDINARY_CLOUD_NAME,
+      apiKey: CLOUDINARY_API_KEY,
+      timestamp,
+      publicId,
+      signature,
+    });
+  });
+
+  app.patch('/users/me', async (request) => {
+    const actor = await getAuthenticatedUser(request);
+    const input = updateMyProfileSchema.parse(request.body);
+
+    await updateMyProfile(actor.id, input, request.ip);
+    return ok(await getAuthenticatedUser(request));
+  });
+
   app.get('/users', async (request) => {
     await requireSuperAdmin(request);
 

@@ -4,6 +4,7 @@ import type {
   Permission,
   StudyYear,
   UpdateUserInput,
+  UpdateMyProfileInput,
 } from '@pundit/contracts';
 
 import { NotFoundError, ForbiddenError } from '@/lib/errors';
@@ -85,6 +86,29 @@ export async function updateUser(
       {
         actorId,
         action: 'user.updated',
+        targetType: 'user',
+        targetId: id,
+        metadata: { changedFieldCount: Object.keys(input).length },
+        ipAddress,
+      },
+      tx,
+    );
+
+    return toManagedUser(updated);
+  });
+}
+
+export async function updateMyProfile(id: string, input: UpdateMyProfileInput, ipAddress?: string) {
+  const existing = await findUserById(id);
+  if (!existing) throw new NotFoundError('User');
+
+  return withUserTransaction(async (tx) => {
+    const updated = await updateUserById(id, input, tx);
+
+    await createAuditLog(
+      {
+        actorId: id,
+        action: 'user.profile.updated',
         targetType: 'user',
         targetId: id,
         metadata: { changedFieldCount: Object.keys(input).length },
