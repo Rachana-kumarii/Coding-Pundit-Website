@@ -80,7 +80,7 @@ export async function completeSubmissionRecord(
   }[],
 ) {
   return prisma.$transaction(async (tx) => {
-    return tx.submission.update({
+    const completed = await tx.submission.update({
       where: { id },
       data: {
         ...data,
@@ -90,6 +90,48 @@ export async function completeSubmissionRecord(
       },
       include: { results: true },
     });
+
+    if (completed.mode === 'SUBMIT') {
+      const now = new Date();
+
+      const existingProgress = await tx.problemProgress.findUnique({
+        where: {
+          userId_problemId: {
+            userId: completed.userId,
+            problemId: completed.problemId,
+          },
+        },
+      });
+
+      const isAccepted = completed.status === 'ACCEPTED';
+
+      await tx.problemProgress.upsert({
+        where: {
+          userId_problemId: {
+            userId: completed.userId,
+            problemId: completed.problemId,
+          },
+        },
+        create: {
+          userId: completed.userId,
+          problemId: completed.problemId,
+          status: isAccepted ? 'SOLVED' : 'ATTEMPTED',
+          attemptsCount: 1,
+          bestPoints: completed.pointsEarned,
+          solvedAt: isAccepted ? now : null,
+          lastAttemptAt: now,
+        },
+        update: {
+          status: existingProgress?.status === 'SOLVED' || isAccepted ? 'SOLVED' : 'ATTEMPTED',
+          attemptsCount: { increment: 1 },
+          bestPoints: Math.max(existingProgress?.bestPoints ?? 0, completed.pointsEarned),
+          solvedAt: existingProgress?.solvedAt ?? (isAccepted ? now : null),
+          lastAttemptAt: now,
+        },
+      });
+    }
+
+    return completed;
   });
 }
 
@@ -231,4 +273,26 @@ export async function findUserSubmissionStats(userId: string) {
       submissions: item._count._all,
     })),
   };
+}
+
+export async function findUserProblemProgress(userId: string) {
+  return prisma.problemProgress.findMany({
+    where: { userId },
+    orderBy: { lastAttemptAt: 'desc' },
+    select: {
+      status: true,
+      attemptsCount: true,
+      bestPoints: true,
+      solvedAt: true,
+      lastAttemptAt: true,
+      problem: {
+        select: {
+          id: true,
+          title: true,
+          slug: true,
+          difficulty: true,
+        },
+      },
+    },
+  });
 }

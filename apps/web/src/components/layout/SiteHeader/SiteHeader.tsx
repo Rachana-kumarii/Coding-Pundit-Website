@@ -2,6 +2,7 @@
 
 import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
+import type { Route } from 'next';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
@@ -13,7 +14,7 @@ import { gsap, MOTION_OK_QUERY, useGSAP } from '@/lib/gsap';
 import { SiteLogo } from '../SiteLogo';
 import type { SiteHeaderProps } from './SiteHeader.interface';
 
-export function SiteHeader({ userName, onLogout, sessionError }: SiteHeaderProps) {
+export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderProps) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -80,6 +81,35 @@ export function SiteHeader({ userName, onLogout, sessionError }: SiteHeaderProps
   };
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
   const isRaised = isScrolled || isMenuOpen;
+  const canManageContent =
+    currentUser?.isSuperAdmin ||
+    currentUser?.permissions.some(
+      (permission) => permission === 'content:read' || permission === 'content:write',
+    ) ||
+    false;
+  const roleLabel = currentUser?.isSuperAdmin
+    ? 'Super Admin'
+    : currentUser?.roles.map((role) => role.name).join(', ') || 'Student';
+  const initials =
+    currentUser?.fullName
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('') || 'U';
+  const profileLinks: { href: Route; label: string }[] = [
+    { href: '/settings/profile', label: 'My Profile & Settings' },
+    { href: '/learn', label: 'My Learning' },
+    { href: '/practice', label: 'Practice' },
+    { href: '/submissions', label: 'My Submissions' },
+    { href: '/events', label: 'Events' },
+    ...(canManageContent
+      ? [
+          { href: '/admin/problems' as Route, label: 'Manage Problems' },
+          { href: '/admin/events' as Route, label: 'Manage Events' },
+        ]
+      : []),
+  ] as const;
 
   return (
     <header ref={ref} className="sticky top-0 z-50 h-20 px-3 pt-3 sm:px-5">
@@ -133,19 +163,43 @@ export function SiteHeader({ userName, onLogout, sessionError }: SiteHeaderProps
         </nav>
 
         <div className="hidden items-center gap-1 md:flex">
-          {userName ? (
-            <>
-              <span className="text-muted-foreground max-w-40 truncate px-3 text-sm">
-                {userName}
-              </span>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-              >
-                Log out
-              </button>
-            </>
+          {currentUser ? (
+            <details className="group relative">
+              <summary className="hover:bg-secondary flex cursor-pointer list-none items-center gap-2 rounded-full px-2 py-1.5">
+                <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-full text-xs font-semibold">
+                  {initials}
+                </span>
+                <span className="max-w-36 truncate text-sm">{currentUser.fullName}</span>
+                <span aria-hidden="true" className="text-muted-foreground text-xs">
+                  ▾
+                </span>
+              </summary>
+              <div className="bg-card border-border absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border p-3 shadow-xl">
+                <div className="border-border border-b px-3 pb-3">
+                  <p className="truncate text-sm font-semibold">{currentUser.fullName}</p>
+                  <p className="text-muted-foreground truncate text-xs">{currentUser.email}</p>
+                  <p className="text-primary mt-1 text-xs font-medium">{roleLabel}</p>
+                </div>
+                <div className="py-2">
+                  {profileLinks.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="hover:bg-secondary block rounded-lg px-3 py-2 text-sm"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
+                >
+                  Log out
+                </button>
+              </div>
+            </details>
           ) : (
             <>
               <Link
@@ -203,39 +257,56 @@ export function SiteHeader({ userName, onLogout, sessionError }: SiteHeaderProps
                 {item.label}
               </Link>
             ))}
-            <div data-menu-item className="mt-2 grid grid-cols-2 gap-2">
-              {userName ? (
-                <>
-                  <span className="text-muted-foreground flex items-center px-3 text-sm">
-                    {userName}
+            {currentUser ? (
+              <div data-menu-item className="border-border mt-2 border-t pt-3">
+                <div className="flex items-center gap-3 px-3 pb-3">
+                  <span className="bg-primary text-primary-foreground flex size-10 items-center justify-center rounded-full text-sm font-semibold">
+                    {initials}
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className={buttonVariants({ variant: 'outline' })}
-                  >
-                    Log out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href={accountNav.login.href}
-                    onClick={closeMenu}
-                    className={buttonVariants({ variant: 'outline' })}
-                  >
-                    {accountNav.login.label}
-                  </Link>
-                  <Link
-                    href={accountNav.signup.href}
-                    onClick={closeMenu}
-                    className={buttonVariants()}
-                  >
-                    {accountNav.signup.label}
-                  </Link>
-                </>
-              )}
-            </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{currentUser.fullName}</p>
+                    <p className="text-muted-foreground truncate text-xs">{currentUser.email}</p>
+                    <p className="text-primary text-xs font-medium">{roleLabel}</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-1">
+                  {profileLinks.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={closeMenu}
+                      className="hover:bg-secondary rounded-xl px-3 py-2 text-sm"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={cn(buttonVariants({ variant: 'outline' }), 'mt-3 w-full')}
+                >
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <div data-menu-item className="mt-2 grid grid-cols-2 gap-2">
+                <Link
+                  href={accountNav.login.href}
+                  onClick={closeMenu}
+                  className={buttonVariants({ variant: 'outline' })}
+                >
+                  {accountNav.login.label}
+                </Link>
+                <Link
+                  href={accountNav.signup.href}
+                  onClick={closeMenu}
+                  className={buttonVariants()}
+                >
+                  {accountNav.signup.label}
+                </Link>
+              </div>
+            )}
           </nav>
         )}
       </div>

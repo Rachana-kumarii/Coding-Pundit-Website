@@ -1,4 +1,9 @@
-import type { CreateProblemInput, ProblemListQuery, UpdateProblemInput } from '@pundit/contracts';
+import type {
+  CreateProblemInput,
+  ProblemAdminListQuery,
+  ProblemListQuery,
+  UpdateProblemInput,
+} from '@pundit/contracts';
 
 import { NotFoundError } from '@/lib/errors';
 import { createAuditLog } from '@/modules/audit/services/audit.service';
@@ -6,6 +11,7 @@ import { createAuditLog } from '@/modules/audit/services/audit.service';
 import {
   findPublishedProblemBySlug,
   findPublishedProblems,
+  findAdminProblems,
   findProblemById,
   createProblemRecord,
   updateProblemRecord,
@@ -15,6 +21,20 @@ import {
 
 export async function listPublishedProblems(input: ProblemListQuery) {
   const { problems, total } = await findPublishedProblems(input);
+
+  return {
+    data: problems,
+    pagination: {
+      page: input.page,
+      limit: input.limit,
+      total,
+      totalPages: Math.ceil(total / input.limit),
+    },
+  };
+}
+
+export async function listAdminProblems(input: ProblemAdminListQuery) {
+  const { problems, total } = await findAdminProblems(input);
 
   return {
     data: problems,

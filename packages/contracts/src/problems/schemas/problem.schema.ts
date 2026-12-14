@@ -85,6 +85,10 @@ export const problemListQuerySchema = paginationQuerySchema.extend({
   tag: z.string().trim().min(1).max(40).optional(),
 });
 
+export const problemAdminListQuerySchema = problemListQuerySchema.extend({
+  status: problemStatusSchema.optional(),
+});
+
 export const problemParamsSchema = z.object({
   id: z.uuid(),
 });

@@ -1,7 +1,12 @@
 import { prisma } from '@pundit/db';
 import type { PrismaClient } from '@pundit/db';
 
-import type { CreateProblemInput, ProblemListQuery, UpdateProblemInput } from '@pundit/contracts';
+import type {
+  CreateProblemInput,
+  ProblemAdminListQuery,
+  ProblemListQuery,
+  UpdateProblemInput,
+} from '@pundit/contracts';
 
 type ProblemDbClient = PrismaClient | Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
@@ -43,6 +48,35 @@ export async function findPublishedProblems(input: ProblemListQuery) {
       skip: (input.page - 1) * input.limit,
       take: input.limit,
       orderBy: { createdAt: 'desc' },
+    }),
+    prisma.problem.count({ where }),
+  ]);
+
+  return { problems, total };
+}
+
+export async function findAdminProblems(input: ProblemAdminListQuery) {
+  const where = {
+    ...(input.status ? { status: input.status } : {}),
+    ...(input.difficulty ? { difficulty: input.difficulty } : {}),
+    ...(input.tag ? { tags: { some: { tag: { slug: input.tag } } } } : {}),
+    ...(input.search
+      ? {
+          OR: [
+            { title: { contains: input.search, mode: 'insensitive' as const } },
+            { description: { contains: input.search, mode: 'insensitive' as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [problems, total] = await prisma.$transaction([
+    prisma.problem.findMany({
+      where,
+      include: adminProblemInclude,
+      skip: (input.page - 1) * input.limit,
+      take: input.limit,
+      orderBy: { updatedAt: 'desc' },
     }),
     prisma.problem.count({ where }),
   ]);

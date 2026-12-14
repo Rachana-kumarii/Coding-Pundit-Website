@@ -61,10 +61,21 @@ export const updateUserSchema = z
     message: 'At least one field must be provided',
   });
 
+export const updateMyProfileSchema = z
+  .object({
+    fullName: z.string().trim().min(2).max(100).optional(),
+    avatarUrl: z.url().nullable().optional(),
+  })
+  .strict()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided',
+  });
+
 export const updateUserStatusSchema = z.object({
   status: accountStatusSchema,
 });
 
 export type UserListQuery = z.infer<typeof userListQuerySchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type UpdateMyProfileInput = z.infer<typeof updateMyProfileSchema>;
 export type UpdateUserStatusInput = z.infer<typeof updateUserStatusSchema>;

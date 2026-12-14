@@ -4,19 +4,20 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { SiteHeader } from '@/components/layout/SiteHeader';
+import type { CurrentUser } from '@pundit/contracts';
 
 import { getActiveSession, logoutAccount } from '../../lib/auth-api';
 
 export function AuthAwareSiteHeader() {
   const pathname = usePathname();
-  const [userName, setUserName] = useState<string | null>(null);
+  const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [sessionError, setSessionError] = useState<string | null>(null);
 
   useEffect(() => {
     let isCurrent = true;
 
     void getActiveSession().then((user) => {
-      if (isCurrent) setUserName(user?.fullName ?? null);
+      if (isCurrent) setCurrentUser(user);
     });
 
     return () => {
@@ -29,7 +30,7 @@ export function AuthAwareSiteHeader() {
 
     try {
       await logoutAccount();
-      setUserName(null);
+      setCurrentUser(null);
       return true;
     } catch {
       setSessionError('Could not sign out. Please try again.');
@@ -37,5 +38,7 @@ export function AuthAwareSiteHeader() {
     }
   };
 
-  return <SiteHeader userName={userName} onLogout={handleLogout} sessionError={sessionError} />;
+  return (
+    <SiteHeader currentUser={currentUser} onLogout={handleLogout} sessionError={sessionError} />
+  );
 }
