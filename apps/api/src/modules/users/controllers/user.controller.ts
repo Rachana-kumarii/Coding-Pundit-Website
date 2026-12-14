@@ -46,7 +46,7 @@ export async function userController(app: FastifyInstance): Promise<void> {
       .map(([key, value]) => `${key}=${value}`)
       .join('&');
 
-    const signature = createHash('sha1')
+    const signature = createHash('sha256')
       .update(`${signaturePayload}${CLOUDINARY_API_SECRET}`)
       .digest('hex');
 

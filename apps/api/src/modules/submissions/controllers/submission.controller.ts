@@ -61,7 +61,9 @@ export async function submissionController(app: FastifyInstance): Promise<void> 
     const input = executionRequestSchema.parse(request.body);
 
     if (input.mode === 'run') {
-      throw new Error('Run mode is not supported by this endpoint.');
+      throw new ValidationError([
+        { field: 'mode', message: 'Use /judge/run to run code without submitting' },
+      ]);
     }
 
     return ok(await createAndExecuteSubmission(input, user.id, app.executionProvider));
