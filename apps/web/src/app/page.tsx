@@ -162,7 +162,6 @@ function BellIcon() {
 
 export default function CommunityPage() {
   const [activeCategory, setActiveCategory] = useState('All Discussions');
-
   const [activeSort, setActiveSort] = useState('Recent');
   const [search, setSearch] = useState('');
   const [likedPosts, setLikedPosts] = useState<number[]>([]);
@@ -236,7 +235,7 @@ export default function CommunityPage() {
       <header className="sticky top-0 z-50 border-b border-[#D5E8DA] bg-[#F0F7F1] shadow-sm">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-5 px-6 py-4 lg:px-12">
           {/* LOGO */}
-          <Link href="/community" className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#075B2D] text-lg font-bold text-white">
               &lt;/&gt;
             </div>
@@ -291,7 +290,6 @@ export default function CommunityPage() {
               className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#075B2D]"
             >
               <BellIcon />
-
               <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#F2B632]" />
             </span>
 
@@ -303,7 +301,6 @@ export default function CommunityPage() {
               className="flex items-center gap-2 rounded-full border border-[#BBDCC5] bg-white px-4 py-2 text-[#075B2D] transition hover:bg-[#DCEEDF]"
             >
               <ProfileIcon />
-
               <span className="text-xs font-semibold">My Profile</span>
             </Link>
           </div>

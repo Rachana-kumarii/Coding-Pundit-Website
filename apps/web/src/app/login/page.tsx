@@ -1,5 +1,3 @@
-import Link from 'next/link';
-
 export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f7f8f5] px-5 py-10">
@@ -52,12 +50,9 @@ export default function LoginPage() {
 
           {/* Forgot Password */}
           <div className="text-right">
-            <Link
-              href="/forgot-password"
-              className="text-sm font-medium text-[#166534] hover:text-[#14532d] hover:underline"
-            >
-              Forgot Password?
-            </Link>
+            <span className="text-sm font-medium text-gray-500">
+              Forgot Password? (Coming soon)
+            </span>
           </div>
 
           {/* Login Button */}
@@ -79,12 +74,12 @@ export default function LoginPage() {
         {/* Signup Link */}
         <p className="text-center text-sm text-gray-600">
           Don&apos;t have an account?{' '}
-          <Link
+          <a
             href="/signup"
             className="font-semibold text-[#166534] hover:text-[#14532d] hover:underline"
           >
             Create Account
-          </Link>
+          </a>
         </p>
       </div>
     </div>

@@ -1,0 +1,1 @@
+export { ContestCard } from './ContestCard';
