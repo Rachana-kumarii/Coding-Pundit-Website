@@ -7,7 +7,6 @@ import { Badge, EmptyState, cn } from '@pundit/ui';
 
 import { gsap, useMotion } from '@/lib/gsap';
 
-import { AnimatedScore } from './AnimatedScore';
 import {
   LEADERBOARD_SCORE_UNIT,
   LEADERBOARD_SEARCH_EMPTY_DESCRIPTION,
@@ -110,7 +109,7 @@ export function LeaderboardTable({ entries, hasSearchQuery }: LeaderboardTablePr
                   </div>
                 </td>
                 <td className="text-foreground whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold tabular-nums sm:px-6 sm:py-4">
-                  <AnimatedScore score={entry.score} />{' '}
+                  {entry.score.toLocaleString('en-IN')}{' '}
                   <span className="text-muted-foreground text-xs font-normal">
                     {LEADERBOARD_SCORE_UNIT}
                   </span>
