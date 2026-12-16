@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components';
-import { getAllEvents, isUpcomingEvent } from '@/features/events';
+import { EventsNav, getAllEvents, isUpcomingEvent } from '@/features/events';
 
 import {
   FILTER_BAR_SECTION_DESCRIPTION,
@@ -23,7 +23,9 @@ export async function FilterBarSection() {
         eyebrow={FILTER_BAR_SECTION_EYEBROW}
         title={FILTER_BAR_SECTION_HEADING}
         description={FILTER_BAR_SECTION_DESCRIPTION}
-      />
+      >
+        <EventsNav activeTab="events" />
+      </PageHeader>
       <FilterBarView items={items} />
     </>
   );
