@@ -14,7 +14,7 @@ export function CoreTeamMemberCard({ member }: CoreTeamMemberCardProps) {
   ];
 
   return (
-    <Card className="group-hover:border-primary/30 group-hover:shadow-primary/10 group h-full items-center p-6 text-center transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-2xl">
+    <Card className="hover:border-primary/30 hover:shadow-primary/10 group h-full items-center p-6 text-center transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl">
       <Link
         href={`/core-team/${member.slug}`}
         className="group/profile flex w-full flex-col items-center"

@@ -1,6 +1,6 @@
 import type { CoreTeamMember } from '../interfaces/core-team-member.interface';
 
-const coreTeamMembersWithoutDummyContacts: CoreTeamMember[] = [
+export const coreTeamMembers: CoreTeamMember[] = [
   {
     name: 'Vinay Pal',
     slug: 'vinay-pal',
@@ -158,18 +158,3 @@ const coreTeamMembersWithoutDummyContacts: CoreTeamMember[] = [
     email: null,
   },
 ];
-
-const DUMMY_CONTACT_DETAILS = {
-  github: (slug: string) => `https://github.com/coding-pundit-demo-${slug}`,
-  linkedin: (slug: string) => `https://www.linkedin.com/in/coding-pundit-demo-${slug}`,
-  email: (slug: string) => `${slug}@example.com`,
-};
-
-export const coreTeamMembers: CoreTeamMember[] = coreTeamMembersWithoutDummyContacts.map(
-  (member) => ({
-    ...member,
-    github: DUMMY_CONTACT_DETAILS.github(member.slug),
-    linkedin: DUMMY_CONTACT_DETAILS.linkedin(member.slug),
-    email: DUMMY_CONTACT_DETAILS.email(member.slug),
-  }),
-);
