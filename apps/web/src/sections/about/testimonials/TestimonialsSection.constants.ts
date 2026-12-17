@@ -9,24 +9,21 @@ export const TESTIMONIAL_STARS = ['star-1', 'star-2', 'star-3', 'star-4', 'star-
 
 export const TESTIMONIALS = [
   {
-    quote:
-      'Being part of a coding community encourages me to practise consistently and learn from other students.',
+    quote: 'The Coding Club gave me a platform to learn, build and meet amazing people.',
     name: 'Student Name',
-    role: 'CSE Student',
-    initials: 'S1',
+    role: '2nd Year / CSE',
+    initials: 'SN',
   },
   {
-    quote:
-      'Working with others gives me new perspectives and helps me approach technical problems differently.',
+    quote: 'I found mentors, teammates and the confidence to start building projects.',
     name: 'Student Name',
-    role: 'Engineering Student',
-    initials: 'S2',
+    role: '3rd Year / ECE',
+    initials: 'SN',
   },
   {
-    quote:
-      'A supportive environment makes it easier to explore ideas, build projects and improve my skills.',
+    quote: 'Every event makes learning technical skills feel more collaborative and useful.',
     name: 'Student Name',
-    role: 'Club Member',
-    initials: 'S3',
+    role: '1st Year / CSE',
+    initials: 'SN',
   },
 ];

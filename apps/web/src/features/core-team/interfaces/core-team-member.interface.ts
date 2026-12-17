@@ -8,4 +8,5 @@ export interface CoreTeamMember {
   avatarUrl: string | null;
   github: string | null;
   linkedin: string | null;
+  email: string | null;
 }

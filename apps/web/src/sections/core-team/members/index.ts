@@ -1,0 +1,1 @@
+export { CoreTeamMembersSection } from './CoreTeamMembersSection';

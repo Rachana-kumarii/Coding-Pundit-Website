@@ -1,4 +1,4 @@
-import { Code2, Flag, Rocket, Trophy } from 'lucide-react';
+import { Flag, Rocket, Trophy } from 'lucide-react';
 
 export const CLUB_JOURNEY_EYEBROW = 'Our journey';
 
@@ -9,24 +9,19 @@ export const CLUB_JOURNEY_DESCRIPTION =
 
 export const CLUB_JOURNEY_STAGES = [
   {
-    title: 'The beginning',
-    description:
-      'A shared interest in technology brings curious minds together to learn programming.',
+    year: '2024',
+    title: 'First major events',
+    description: 'Coding contests and technical workshops begin.',
     icon: Flag,
   },
   {
-    title: 'Learning together',
-    description: 'Students exchange knowledge, practise problem solving and collaborate.',
-    icon: Code2,
-  },
-  {
-    title: 'Achievements',
-    description: 'Members take on challenges, showcase their skills and learn by doing.',
+    title: 'Growing community',
+    description: 'More students, projects and activities join the community.',
     icon: Trophy,
   },
   {
-    title: 'What is next',
-    description: 'We keep exploring new ideas, building projects and creating opportunities.',
+    title: 'Bigger impact',
+    description: 'Building a stronger coding ecosystem at NIT AP.',
     icon: Rocket,
   },
 ];
