@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 
-import { ContestsListSection } from '@/sections/contests/contests-list/contests-list';
+import { ContestsListSection } from '@/sections/contests/contests-list/ContestsListSection';
+
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: 'Coding Contests',

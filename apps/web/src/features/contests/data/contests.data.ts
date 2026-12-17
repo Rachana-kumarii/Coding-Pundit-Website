@@ -25,4 +25,17 @@ export const contests: Contest[] = [
     difficulty: 'Intermediate',
     registrationUrl: null,
   },
+  {
+    id: '3',
+    slug: 'beginner-coding-contest',
+    title: 'Beginner Coding Contest',
+    platform: 'Coding Pundit',
+    description:
+      'A coding contest to practice programming fundamentals and problem-solving skills.',
+    startsAt: '2026-12-05T10:00:00+05:30',
+    endsAt: '2026-12-05T12:00:00+05:30',
+    duration: '2 hours',
+    difficulty: 'Beginner',
+    registrationUrl: null,
+  },
 ];
