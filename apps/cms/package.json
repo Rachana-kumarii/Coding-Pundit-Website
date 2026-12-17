@@ -8,13 +8,13 @@
     "build": "next build",
     "start": "next start --port 3001",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "clean": "rm -rf .next .turbo node_modules"
   },
   "dependencies": {
     "@pundit/contracts": "workspace:*",
     "@pundit/ui": "workspace:*",
-    "next": "^16.3.6",
+    "next": "~16.4.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

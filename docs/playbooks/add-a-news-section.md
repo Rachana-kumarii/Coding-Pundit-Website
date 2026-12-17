@@ -206,7 +206,7 @@ export async function getAllNews(): Promise<NewsArticle[]> {
 Two things to notice.
 
 **It is `async` even though nothing awaits.** When the API exists, the body
-becomes `return apiFetch<NewsArticle[]>('/news?limit=' + limit)` — and because
+becomes `return apiFetch('/news?limit=' + limit, z.array(newsArticleSchema))` — and because
 the signature already returns a promise, **nothing that calls it changes**. That
 is the entire reason we can build a real website before the backend exists.
 → [ADR-0008](../decisions/0008-data-source-boundary.md)
@@ -499,7 +499,7 @@ done and was not tangled up in the homepage's layout.
 ## Step 9 — Check your work
 
 ```bash
-pnpm lint && pnpm typecheck && pnpm test
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
 ```
 
 Same commands CI runs. Then look at the page at 360px wide (phone size) — most

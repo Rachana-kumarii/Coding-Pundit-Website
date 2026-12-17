@@ -5,6 +5,7 @@ export function formatEventDate(isoDate: string): string {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
+    year: 'numeric',
     hour: 'numeric',
     minute: '2-digit',
     timeZone: EVENT_TIME_ZONE,

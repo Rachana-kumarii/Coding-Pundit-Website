@@ -26,9 +26,11 @@ src/
 tests/            integration tests via app.inject()
 ```
 
-Two TypeScript configs: `tsconfig.json` covers everything the editor, linter,
-and `pnpm typecheck` should see (including tests); `tsconfig.build.json`
-narrows that to `src/` so tests never reach the deployed bundle.
+`tsconfig.json` covers everything the editor, linter, and `pnpm typecheck`
+should see, including tests. `pnpm build` bundles `src/server.ts` into
+`dist/server.js` with tsup (`tsup.config.ts`): our `@pundit/*` packages and the
+`@/` aliases are compiled in, npm dependencies stay external, and tests never
+reach the bundle. `pnpm start` runs that bundle with plain Node.
 
 `src/modules/README.md` explains the module layers and why each boundary exists.
 Start there before adding an endpoint.

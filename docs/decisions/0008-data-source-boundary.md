@@ -32,7 +32,7 @@ export async function getUpcomingEvents(limit = 3): Promise<Event[]> {
   // Phase 1: local content
   return placeholderEvents.filter(isUpcoming).slice(0, limit);
 
-  // Phase 3: return apiFetch<Event[]>(`/events?status=published&limit=${limit}`);
+  // Phase 3: return apiFetch(`/events?status=published&limit=${limit}`, z.array(eventSchema));
 }
 ```
 

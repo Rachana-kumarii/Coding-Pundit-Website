@@ -31,7 +31,7 @@ git checkout -b feat/42-short-description
 
 # ... work, committing as you go ...
 
-pnpm lint && pnpm typecheck && pnpm test
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
 git fetch origin && git rebase origin/develop
 git push -u origin feat/42-short-description
 # open a PR into develop

@@ -109,7 +109,7 @@ git add .
 git commit -m "feat(web): add hero section markup"
 
 # Before pushing
-pnpm lint && pnpm typecheck && pnpm test
+pnpm format:check && pnpm lint && pnpm typecheck && pnpm test
 
 # Sync with what others have merged
 git fetch origin

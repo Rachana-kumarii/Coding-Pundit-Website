@@ -78,8 +78,8 @@ pnpm build                            # production build
 pnpm format                           # Prettier
 ```
 
-Run `pnpm lint && pnpm typecheck && pnpm test` before you push — it is exactly
-what CI runs.
+Run `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` before you push. CI runs the same
+checks, then a production build.
 
 ---
 

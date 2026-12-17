@@ -1,0 +1,1 @@
+export { ParallaxMedia } from './ParallaxMedia';

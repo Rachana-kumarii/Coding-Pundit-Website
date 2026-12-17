@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { currentUserSchema } from '../../users/schemas/user.schema';
+import { studentDetailsFieldsSchema } from './student.schema';
 import {
   INSTITUTE_EMAIL_DOMAIN,
   MAX_FULL_NAME_LENGTH,
@@ -8,6 +9,13 @@ import {
   MIN_FULL_NAME_LENGTH,
   MIN_PASSWORD_LENGTH,
 } from '../constants/auth.constants';
+
+export {
+  branchCodeSchema,
+  rollNumberSchema,
+  studentDetailsSchema,
+  studyYearSchema,
+} from './student.schema';
 
 export const instituteEmailSchema = z
   .email()
@@ -23,11 +31,17 @@ export const passwordSchema = z
   )
   .max(MAX_PASSWORD_LENGTH);
 
-export const registerSchema = z.object({
-  email: instituteEmailSchema,
-  password: passwordSchema,
-  fullName: z.string().min(MIN_FULL_NAME_LENGTH).max(MAX_FULL_NAME_LENGTH),
-});
+export const registerSchema = z
+  .object({
+    email: instituteEmailSchema,
+    password: passwordSchema,
+    fullName: z.string().min(MIN_FULL_NAME_LENGTH).max(MAX_FULL_NAME_LENGTH),
+  })
+  .extend(studentDetailsFieldsSchema.shape)
+  .refine((details) => details.rollNumber.startsWith(details.branch), {
+    path: ['rollNumber'],
+    message: 'This roll number belongs to a different branch',
+  });
 
 export const loginSchema = z.object({
   email: z.email(),

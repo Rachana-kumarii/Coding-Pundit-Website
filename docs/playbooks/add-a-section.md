@@ -64,7 +64,7 @@ export async function UpcomingEventsSection() {
         </h2>
 
         {events.length === 0 ? (
-          <p className="text-muted">{UPCOMING_EVENTS_SECTION_EMPTY_MESSAGE}</p>
+          <p className="text-muted-foreground">{UPCOMING_EVENTS_SECTION_EMPTY_MESSAGE}</p>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (

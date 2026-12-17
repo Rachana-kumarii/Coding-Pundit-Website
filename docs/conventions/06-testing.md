@@ -15,18 +15,18 @@ need maintaining forever.
 
 ## What to test, by kind of code
 
-| Code                                | Level              | Required?     |
-| ----------------------------------- | ------------------ | ------------- |
-| Pure functions, date/format helpers | Unit               | **Yes**       |
-| Zod schemas in `@pundit/contracts`  | Unit               | **Yes**       |
-| API services (business rules)       | Unit               | **Yes**       |
-| API endpoints, including authz      | Integration        | **Yes**       |
-| Permission and role logic           | Unit + integration | **Yes, both** |
-| Forms with validation               | Component          | Yes           |
-| Custom hooks with logic             | Unit               | Yes           |
-| Presentational components           | —                  | **No**        |
-| Layout and styling                  | —                  | No            |
-| Critical user journeys              | E2E                | Phase 4       |
+| Code                                | Level              | Required?                                 |
+| ----------------------------------- | ------------------ | ----------------------------------------- |
+| Pure functions, date/format helpers | Unit               | **Yes**                                   |
+| Zod schemas in `@pundit/contracts`  | Unit               | **Yes**                                   |
+| API services (business rules)       | Unit               | **Yes**                                   |
+| API endpoints, including authz      | Integration        | **Yes**                                   |
+| Permission and role logic           | Unit + integration | **Yes, both**                             |
+| Forms with validation               | Component          | Yes                                       |
+| Custom hooks with logic             | Unit               | Yes                                       |
+| Presentational components           | —                  | **No**                                    |
+| Layout and styling                  | —                  | No                                        |
+| Critical user journeys              | E2E                | Auth baseline now; wider Phase 4 journeys |
 
 ### Why the "no" row
 
@@ -50,12 +50,12 @@ path.
 
 ## Tools
 
-| Level                | Tool                                       |
-| -------------------- | ------------------------------------------ |
-| Unit and integration | Vitest                                     |
-| API integration      | Vitest + Fastify `app.inject()`            |
-| Component            | Vitest + Testing Library (when we need it) |
-| E2E                  | Playwright (Phase 4)                       |
+| Level                | Tool                                               |
+| -------------------- | -------------------------------------------------- |
+| Unit and integration | Vitest                                             |
+| API integration      | Vitest + Fastify `app.inject()`                    |
+| Component            | Vitest + Testing Library (when we need it)         |
+| E2E                  | Playwright (auth baseline; wider Phase 4 journeys) |
 
 ## API tests
 
@@ -156,14 +156,16 @@ pnpm --filter @pundit/api test:watch
 
 CI runs `pnpm test` on every PR. A failing test blocks merge.
 
-## E2E — Phase 4
+## E2E — Auth baseline and Phase 4
 
-Playwright, for the few journeys where a break is a crisis:
+Playwright covers the auth session path now and stays limited to the few
+journeys where a break is a crisis:
 
+- A member registers with student details and waits for admin approval
+- An approved member signs in, refreshes a session, and signs out
 - A visitor loads the homepage and opens an event
-- A member registers, is approved, and signs in
 - An editor creates a draft and publishes it
 - A non-admin cannot reach the roles screen
 
-E2E tests are slow and go flaky if overused. Keep the list short and about
-things that must never break.
+The CMS journeys remain Phase 4, when the CMS is built. E2E tests are slow and
+go flaky if overused. Keep the list short and about things that must never break.

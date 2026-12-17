@@ -1,3 +1,4 @@
 export * from './app.error';
-export * from './error.interface';
+export type * from './error.interface';
+export * from './has-status-code';
 export * from './http.errors';

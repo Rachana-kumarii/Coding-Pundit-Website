@@ -3,6 +3,8 @@ import { mkdir, writeFile, access } from 'node:fs/promises';
 import { join } from 'node:path';
 import { argv, exit } from 'node:process';
 
+import { format, resolveConfig } from 'prettier';
+
 const APPS = { web: 'apps/web', cms: 'apps/cms' };
 
 function usage(message) {
@@ -56,7 +58,9 @@ export const ${prefix}_EMPTY_MESSAGE = 'Nothing here yet.';
 `,
 
   [`${name}.tsx`]: isClient
-    ? `import { ${prefix}_EMPTY_MESSAGE, ${prefix}_HEADING } from './${name}.constants';
+    ? `import { EmptyState } from '@pundit/ui';
+
+import { ${prefix}_EMPTY_MESSAGE, ${prefix}_HEADING } from './${name}.constants';
 import type { ${pascal(slot)}Item } from './${name}.interface';
 import { ${pascal(slot)}View } from './${name}.view';
 
@@ -65,10 +69,12 @@ export async function ${name}() {
 
   if (items.length === 0) {
     return (
-      <section className="px-6 py-16">
-        <div className="mx-auto max-w-5xl">
-          <h2 className="text-foreground mb-8 text-2xl font-semibold">{${prefix}_HEADING}</h2>
-          <p className="text-muted">{${prefix}_EMPTY_MESSAGE}</p>
+      <section className="py-24 sm:py-28">
+        <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+          <h2 className="text-foreground mb-8 text-3xl font-semibold tracking-tight">
+            {${prefix}_HEADING}
+          </h2>
+          <EmptyState title={${prefix}_EMPTY_MESSAGE} />
         </div>
       </section>
     );
@@ -77,17 +83,20 @@ export async function ${name}() {
   return <${pascal(slot)}View items={items} />;
 }
 `
-    : `import { ${prefix}_EMPTY_MESSAGE, ${prefix}_HEADING } from './${name}.constants';
+    : `import { EmptyState } from '@pundit/ui';
+
+import { ${prefix}_EMPTY_MESSAGE, ${prefix}_HEADING } from './${name}.constants';
 
 export async function ${name}() {
   const items: unknown[] = [];
 
   return (
-    <section className="px-6 py-16">
-      <div className="mx-auto max-w-5xl">
-        <h2 className="text-foreground mb-8 text-2xl font-semibold">{${prefix}_HEADING}</h2>
-
-        {items.length === 0 ? <p className="text-muted">{${prefix}_EMPTY_MESSAGE}</p> : null}
+    <section className="py-24 sm:py-28">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        <h2 className="text-foreground mb-8 text-3xl font-semibold tracking-tight">
+          {${prefix}_HEADING}
+        </h2>
+        {items.length === 0 && <EmptyState title={${prefix}_EMPTY_MESSAGE} />}
       </div>
     </section>
   );
@@ -112,8 +121,8 @@ import type { ${pascal(slot)}ViewProps } from './${name}.interface';
 
 export function ${pascal(slot)}View({ items }: ${pascal(slot)}ViewProps) {
   return (
-    <section className="px-6 py-16">
-      <div className="mx-auto max-w-5xl">
+    <section className="py-24 sm:py-28">
+      <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
         <ul>
           {items.map((item) => (
             <li key={item.id}>{item.id}</li>
@@ -135,7 +144,11 @@ try {
 
 await mkdir(dir, { recursive: true });
 await Promise.all(
-  Object.entries(files).map(([file, contents]) => writeFile(join(dir, file), contents)),
+  Object.entries(files).map(async ([file, contents]) => {
+    const filepath = join(dir, file);
+    const options = await resolveConfig(filepath);
+    await writeFile(filepath, await format(contents, { ...options, filepath }));
+  }),
 );
 
 console.log(`\n  Created ${dir}\n`);

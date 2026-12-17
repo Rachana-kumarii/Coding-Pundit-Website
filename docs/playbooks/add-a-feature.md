@@ -100,8 +100,12 @@ export async function getRecentAnnouncements(
 its body is an implementation detail that changes exactly once, in Phase 3, to:
 
 ```ts
-return apiFetch<Announcement[]>(`/announcements?limit=${limit}&sort=-publishedAt`);
+return apiFetch(`/announcements?limit=${limit}&sort=-publishedAt`, z.array(announcementSchema));
 ```
+
+`announcementSchema` comes from `@pundit/contracts`. `apiFetch` validates the
+response against it, so a field the API renamed fails loudly here instead of
+rendering `undefined` three components later.
 
 Nothing that calls it changes. → [ADR-0008](../decisions/0008-data-source-boundary.md)
 

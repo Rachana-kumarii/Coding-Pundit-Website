@@ -11,7 +11,7 @@ nearly every PR anyone opens, maintainers included. It is the process working.
 
 ## Before you open one
 
-- [ ] `pnpm lint && pnpm typecheck && pnpm test` pass
+- [ ] `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` pass
 - [ ] Branch is rebased on the latest `develop`
 - [ ] You read your own diff (`git diff develop...HEAD`)
 - [ ] No leftover `console.log`, commented-out experiments, or unrelated files

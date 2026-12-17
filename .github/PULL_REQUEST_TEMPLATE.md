@@ -26,7 +26,7 @@ Closes #
 ## Checklist
 
 - [ ] Branch is up to date with `develop`
-- [ ] `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass locally
+- [ ] `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, and `pnpm test` pass locally
 - [ ] Code sits in the right layer (route / section / feature / component / package)
 - [ ] No code comments — the explanation is in a name, a file suffix, or `docs/`
 - [ ] Each file has one responsibility, named by its suffix (`*.interface.ts`, `*.schema.ts`, `*.constants.ts`, ...)

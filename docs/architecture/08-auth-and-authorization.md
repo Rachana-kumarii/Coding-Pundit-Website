@@ -32,10 +32,14 @@ Collapsing any two produces a specific bug:
 
 ### Registration
 
-A member registers with their institute email and a password.
+A member registers with their full name, institute email, password, roll number,
+branch, and current study year.
 
 - Email must end in `@nitap.ac.in`. This is a weak first filter, not the real
   gate — anyone at the institute could sign up. The real gate is approval.
+- The roll number is normalized to uppercase, must match the selected branch,
+  and is unique to one account. Branch and study year are validated against the
+  shared contract before they are stored.
 - Password: minimum 12 characters. Length beats complexity theatre; a
   memorable passphrase is stronger than `P@ssw0rd!` and less likely to be reused.
 - Hashed with **Argon2id**. Never MD5, SHA-256, or anything fast — a fast hash

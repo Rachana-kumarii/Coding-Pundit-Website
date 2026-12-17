@@ -1,0 +1,36 @@
+export const LOGO_MARK_VIEW_BOX = '370 230 520 330';
+
+export const LOGO_MARK_INK_PATHS = [
+  {
+    id: 'hair',
+    d: 'M452 470V372C452 306 500 262 566 252C650 240 735 268 783 326C808 358 816 400 816 470ZM514 434V404C532 410 550 409 566 398V434Z',
+  },
+  { id: 'tuft', d: 'M532 270C536 250 552 238 574 236C562 246 558 258 560 268Z' },
+  {
+    id: 'left-frame',
+    d: 'M466 468C466 449 478 432 498 432H620C632 432 640 442 640 456V520C640 538 626 552 608 552H498C480 552 466 538 466 520ZM488 458V514C488 524 496 530 506 530H602C612 530 618 524 618 514V458Z',
+  },
+  {
+    id: 'right-frame',
+    d: 'M645 456C645 442 653 432 666 432H770C788 432 800 446 800 464V520C800 538 786 552 768 552H676C658 552 645 538 645 520ZM667 458V514C667 524 674 530 684 530H762C772 530 778 524 778 514V458Z',
+  },
+] as const;
+
+export const LOGO_MARK_LENSES =
+  'M488 458H618V514C618 524 612 530 602 530H506C496 530 488 524 488 514ZM667 458H778V514C778 524 772 530 762 530H684C674 530 667 524 667 514Z';
+
+export const LOGO_MARK_EYES = [
+  { id: 'left', cx: 566, cy: 490 },
+  { id: 'right', cx: 697, cy: 490 },
+] as const;
+
+export const LOGO_MARK_ACCENT_POINTS = [
+  { id: 'slash', points: '642,426 670,426 602,554 574,554' },
+  { id: 'open-bracket', points: '444,420 377,485 444,550 444,516 414,485 444,454' },
+  { id: 'close-bracket', points: '818,420 885,485 818,550 818,516 848,485 818,454' },
+] as const;
+
+export const LOGO_MARK_TONE_CLASSES = {
+  dark: { ink: 'fill-brand-ink', paper: 'fill-white' },
+  light: { ink: 'fill-ink-foreground', paper: 'fill-ink' },
+} as const;

@@ -1,13 +1,9 @@
 import type { ApiSuccessResponse, PaginatedResponse, PaginationMeta } from '@pundit/contracts';
 
+import type { PaginationInput } from './http.interface';
+
 export function ok<TData>(data: TData): ApiSuccessResponse<TData> {
   return { data };
-}
-
-interface PaginationInput {
-  page: number;
-  limit: number;
-  total: number;
 }
 
 export function paginated<TItem>(

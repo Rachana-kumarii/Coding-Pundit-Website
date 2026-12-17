@@ -13,11 +13,8 @@ export async function LatestNewsSection() {
 
   if (articles.length === 0) {
     return (
-      <section
-        aria-label={LATEST_NEWS_SECTION_LABEL}
-        className="border-border bg-surface-muted border-b"
-      >
-        <p className="text-muted mx-auto max-w-5xl px-6 py-4 text-sm">
+      <section aria-label={LATEST_NEWS_SECTION_LABEL} className="border-border bg-card border-y">
+        <p className="text-muted-foreground mx-auto max-w-6xl px-5 py-5 text-sm sm:px-8">
           {LATEST_NEWS_SECTION_EMPTY_MESSAGE}
         </p>
       </section>

@@ -1,53 +1,62 @@
-@import 'tailwindcss';
+@import '@pundit/ui/styles.css';
+@source "../../../../packages/ui/src";
 
-:root {
-  --background: #f7f8f5;
-  --foreground: #171717;
-  --primary-green: #087443;
-  --primary-green-hover: #06663a;
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-space-grotesk), var(--font-geist-sans), ui-sans-serif, sans-serif;
 }
 
-@theme {
-  --color-primary: #123524;
-  --color-deep-green: #071d14;
-  --color-nitap-green: #087443;
-  --color-accent: #f2b632;
-  --color-cream: #fff8e7;
-  --color-card-green: #102d20;
+@keyframes intro-fallback {
+  to {
+    visibility: visible;
+  }
 }
 
-* {
-  box-sizing: border-box;
+@keyframes preloader-fallback {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
 
-html {
-  scroll-behavior: smooth;
-  background: #f7f8f5;
-}
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
 
-body {
-  background: #f7f8f5;
-  color: #171717;
-  font-family: Arial, Helvetica, sans-serif;
-}
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
 
-button {
-  cursor: pointer;
-}
+  ::selection {
+    @apply bg-primary/15 text-foreground;
+  }
 
-button,
-input {
-  font-family: inherit;
-}
+  [data-preloader] {
+    display: none;
+  }
 
-#community,
-#highlights {
-  scroll-margin-top: 30px;
+  html[data-intro='pending'] [data-preloader] {
+    display: flex;
+    animation: preloader-fallback 0.6s 8s forwards;
+  }
+
+  html[data-intro] [data-hero-intro] {
+    visibility: hidden;
+    animation: intro-fallback 0s 8s forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
 }
