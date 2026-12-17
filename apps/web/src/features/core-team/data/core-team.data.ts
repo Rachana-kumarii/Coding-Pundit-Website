@@ -1,6 +1,6 @@
 import type { CoreTeamMember } from '../interfaces/core-team-member.interface';
 
-export const coreTeamMembers: CoreTeamMember[] = [
+const coreTeamMembersWithoutDummyContacts: CoreTeamMember[] = [
   {
     name: 'Vinay Pal',
     slug: 'vinay-pal',
@@ -11,6 +11,19 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
+  },
+  {
+    name: 'Riya Yadav',
+    slug: 'riya-yadav',
+    designation: 'Lead',
+    initials: 'RY',
+    bio: 'Core team lead at Coding Pundit, NIT Arunachal Pradesh.',
+    branch: null,
+    avatarUrl: null,
+    github: null,
+    linkedin: null,
+    email: null,
   },
   {
     name: 'Abhay',
@@ -22,6 +35,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Aditya Singh',
@@ -33,6 +47,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Nitin Raghvan',
@@ -44,6 +59,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Piyush Ojha',
@@ -55,6 +71,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Ayushi',
@@ -66,6 +83,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Payal Kumari',
@@ -77,6 +95,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Shashikant Kumar',
@@ -88,6 +107,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Shashank Upadhyay',
@@ -99,6 +119,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Rachana Kumari',
@@ -110,6 +131,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Golam Mansur Habib',
@@ -121,6 +143,7 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
   {
     name: 'Mahak Rao',
@@ -132,5 +155,21 @@ export const coreTeamMembers: CoreTeamMember[] = [
     avatarUrl: null,
     github: null,
     linkedin: null,
+    email: null,
   },
 ];
+
+const DUMMY_CONTACT_DETAILS = {
+  github: (slug: string) => `https://github.com/coding-pundit-demo-${slug}`,
+  linkedin: (slug: string) => `https://www.linkedin.com/in/coding-pundit-demo-${slug}`,
+  email: (slug: string) => `${slug}@example.com`,
+};
+
+export const coreTeamMembers: CoreTeamMember[] = coreTeamMembersWithoutDummyContacts.map(
+  (member) => ({
+    ...member,
+    github: DUMMY_CONTACT_DETAILS.github(member.slug),
+    linkedin: DUMMY_CONTACT_DETAILS.linkedin(member.slug),
+    email: DUMMY_CONTACT_DETAILS.email(member.slug),
+  }),
+);

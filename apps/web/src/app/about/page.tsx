@@ -6,6 +6,7 @@ import { JoinSection } from '@/sections/about/join';
 import { ClubJourneySection } from '@/sections/about/journey';
 import { MissionVisionSection } from '@/sections/about/mission-vision';
 import { ClubStorySection } from '@/sections/about/story';
+import { TestimonialsSection } from '@/sections/about/testimonials';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -20,6 +21,7 @@ export default function AboutPage() {
       <ClubStorySection />
       <ClubJourneySection />
       <CoreTeamSection />
+      <TestimonialsSection />
       <JoinSection />
     </>
   );

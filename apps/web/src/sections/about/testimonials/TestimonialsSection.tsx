@@ -28,7 +28,7 @@ export function TestimonialsSection() {
         <div className="grid gap-5 md:grid-cols-3">
           {TESTIMONIALS.map((item) => (
             <Card
-              key={item.initials}
+              key={item.role}
               className="reveal group relative p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl sm:p-7"
             >
               <div className="mb-6 flex items-start justify-between">

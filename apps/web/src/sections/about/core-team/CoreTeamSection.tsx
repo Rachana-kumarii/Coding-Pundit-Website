@@ -1,3 +1,6 @@
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+
 import { ContentColumn, SectionHeader } from '@/components';
 import { CoreTeamMemberCard, getCoreTeamMembers } from '@/features/core-team';
 
@@ -24,6 +27,15 @@ export async function CoreTeamSection() {
               <CoreTeamMemberCard member={member} />
             </div>
           ))}
+        </div>
+        <div className="mt-8 flex justify-end">
+          <Link
+            href="/core-team"
+            className="text-muted-foreground hover:text-primary inline-flex items-center gap-2 text-sm transition-colors"
+          >
+            View all members
+            <ArrowRight className="size-4" />
+          </Link>
         </div>
       </ContentColumn>
     </section>
