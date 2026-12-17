@@ -18,7 +18,7 @@ export async function EventsGallerySection() {
   if (photos.length === 0) return null;
 
   return (
-    <section className="py-24 sm:py-32">
+    <section id="events-gallery" className="py-24 sm:py-32">
       <ContentColumn>
         <SectionHeader
           eyebrow={EVENTS_GALLERY_EYEBROW}

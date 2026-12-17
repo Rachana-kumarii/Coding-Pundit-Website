@@ -1,5 +1,6 @@
 import { PageHeader } from '@/components';
 import { EventsNav, getAllEvents, isUpcomingEvent } from '@/features/events';
+import { getGalleryPhotos } from '@/features/gallery';
 
 import {
   FILTER_BAR_SECTION_DESCRIPTION,
@@ -10,7 +11,10 @@ import type { FilterBarEventItem } from './FilterBarSection.interface';
 import { FilterBarView } from './FilterBarSection.view';
 
 export async function FilterBarSection() {
-  const events = await getAllEvents();
+  // The page should still render its empty state and static sections when the
+  // events API is unavailable (for example, when the API isn't running locally).
+  const events = await getAllEvents().catch(() => []);
+  const photos = await getGalleryPhotos(4);
 
   const items: FilterBarEventItem[] = events.map((event) => ({
     event,
@@ -26,7 +30,7 @@ export async function FilterBarSection() {
       >
         <EventsNav activeTab="events" />
       </PageHeader>
-      <FilterBarView items={items} />
+      <FilterBarView items={items} photos={photos} />
     </>
   );
 }

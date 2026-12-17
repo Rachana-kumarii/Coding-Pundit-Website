@@ -1,4 +1,5 @@
 import type { Event } from '@/features/events';
+import type { GalleryPhoto } from '@/features/gallery';
 
 export interface FilterBarEventItem {
   event: Event;
@@ -7,4 +8,5 @@ export interface FilterBarEventItem {
 
 export interface FilterBarViewProps {
   items: FilterBarEventItem[];
+  photos: GalleryPhoto[];
 }
