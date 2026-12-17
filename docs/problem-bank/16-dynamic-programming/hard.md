@@ -151,7 +151,7 @@ Use increasing chain lengths to fill the DP table.
 | 6   | `3 / 40 20 30 10`      | `14000`         |
 | 7   | `4 / 5 10 3 12 5`      | `405`           |
 | 8   | `4 / 2 3 4 5 6`        | `124`           |
-| 9   | `5 / 10 30 5 60 10 20` | `5000`          |
+| 9   | `5 / 10 30 5 60 10 20` | `6500`          |
 | 10  | `3 / 100 10 100 10`    | `20000`         |
 
 ### Complexity Analysis
@@ -363,12 +363,12 @@ Try every balloon as the last balloon to burst in that interval.
 | --- | --------------- | --------------- |
 | 1   | `0 /`           | `0`             |
 | 2   | `1 / 5`         | `5`             |
-| 3   | `2 / 3 4`       | `12`            |
+| 3   | `2 / 3 4`       | `16`            |
 | 4   | `3 / 1 2 3`     | `12`            |
 | 5   | `4 / 3 1 5 8`   | `167`           |
 | 6   | `3 / 1 1 1`     | `3`             |
-| 7   | `3 / 2 4 3`     | `36`            |
-| 8   | `4 / 1 5 2 6`   | `90`            |
+| 7   | `3 / 2 4 3`     | `33`            |
+| 8   | `4 / 1 5 2 6`   | `102`           |
 | 9   | `3 / 0 5 0`     | `5`             |
 | 10  | `5 / 1 2 3 4 5` | `110`           |
 
@@ -483,7 +483,7 @@ When all cities have been visited, add the cost of returning to city 0.
 | 7   | `3 / 0 5 9 / 6 0 2 / 3 4 0`                             | `10`            |
 | 8   | `4 / 0 2 9 10 / 1 0 6 4 / 15 7 0 8 / 6 3 12 0`          | `21`            |
 | 9   | `3 / 0 100 1 / 1 0 100 / 100 1 0`                       | `3`             |
-| 10  | `4 / 0 5 9 4 / 5 0 10 3 / 9 10 0 8 / 4 3 8 0`           | `21`            |
+| 10  | `4 / 0 5 9 4 / 5 0 10 3 / 9 10 0 8 / 4 3 8 0`           | `25`            |
 
 ### Complexity Analysis
 
@@ -596,8 +596,8 @@ If the substring exists in the dictionary, update the DP state.
 | 6   | `leetcode / 2 / leet / code`                                        | `2`             |
 | 7   | `applepenapple / 2 / apple / pen`                                   | `3`             |
 | 8   | `catsandog / 4 / cats / dog / sand / and`                           | `-1`            |
-| 9   | `pineapplepenapple / 5 / apple / pen / applepen / pine / pineapple` | `2`             |
-| 10  | `abcd / 3 / ab / bc / cd`                                           | `-1`            |
+| 9   | `pineapplepenapple / 5 / apple / pen / applepen / pine / pineapple` | `3`             |
+| 10  | `abcd / 3 / ab / bc / cd`                                           | `2`             |
 
 ### Complexity Analysis
 

@@ -365,7 +365,7 @@ After sorting, concatenate all strings. If the first character is `0`, return `"
 | 5   | Same digits               | `3` / `12 12 12`             | `121212`              |
 | 6   | Different lengths         | `3` / `54 546 548`           | `54854654`            |
 | 7   | Large values              | `3` / `999 99 9`             | `999999`              |
-| 8   | Prefix relationship       | `3` / `121 12 1212`          | `121211212`           |
+| 8   | Prefix relationship       | `3` / `121 12 1212`          | `121212121`           |
 | 9   | Zero with positive values | `3` / `0 10 2`               | `2100`                |
 | 10  | Maximum allowed values    | `2` / `1000000000 999999999` | `9999999991000000000` |
 

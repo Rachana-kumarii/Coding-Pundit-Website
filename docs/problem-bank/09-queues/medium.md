@@ -245,7 +245,7 @@ aabcbd
 ### Sample Output
 
 ```text
-a#bbdd
+a#bbcc
 ```
 
 ### Explanation
@@ -254,8 +254,8 @@ a#bbdd
 - After `aa`, no non-repeating character exists.
 - After `aab`, the answer is `b`.
 - After `aabc`, the answer remains `b`.
-- After `aabcb`, the answer remains `b`.
-- After `aabcbd`, the first non-repeating character becomes `d`.
+- After `aabcb`, `b` has repeated, so the answer becomes `c`.
+- After `aabcbd`, the answer remains `c`.
 
 ### Hint
 
@@ -266,15 +266,15 @@ Maintain a frequency array and a queue of characters. Remove characters from the
 | No. | Input                    | Expected Output |
 | --- | ------------------------ | --------------- |
 | 1   | `4` followed by `abcd`   | `aaaa`          |
-| 2   | `4` followed by `aabb`   | `a#bb`          |
-| 3   | `5` followed by `abcba`  | `aaaa#`         |
+| 2   | `4` followed by `aabb`   | `a#b#`          |
+| 3   | `5` followed by `abcba`  | `aaaac`         |
 | 4   | `3` followed by `aaa`    | `a##`           |
-| 5   | `5` followed by `aabcc`  | `a#bb#`         |
-| 6   | `6` followed by `aabcbd` | `a#bbdd`        |
+| 5   | `5` followed by `aabcc`  | `a#bbb`         |
+| 6   | `6` followed by `aabcbd` | `a#bbcc`        |
 | 7   | `4` followed by `zzxy`   | `z#xx`          |
 | 8   | `5` followed by `abcde`  | `aaaaa`         |
-| 9   | `6` followed by `abacbd` | `aabbdd`        |
-| 10  | `5` followed by `aabbc`  | `a#bbc`         |
+| 9   | `6` followed by `abacbd` | `aabbcc`        |
+| 10  | `5` followed by `aabbc`  | `a#b#c`         |
 
 ### Complexity Analysis
 

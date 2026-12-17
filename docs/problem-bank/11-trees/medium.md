@@ -324,7 +324,7 @@ Calculate height and update the diameter in the same recursive traversal.
 | 3   | `3 / 1 2 3`                    | `2`             |
 | 4   | `7 / 1 2 3 4 5 -1 6`           | `4`             |
 | 5   | `5 / 1 2 3 -1 4`               | `3`             |
-| 6   | `7 / 1 2 3 -1 -1 4 5`          | `4`             |
+| 6   | `7 / 1 2 3 -1 -1 4 5`          | `3`             |
 | 7   | `7 / 1 2 3 4 -1 -1 5`          | `4`             |
 | 8   | `7 / 1 -1 2 -1 3 -1 4`         | `3`             |
 | 9   | `5 / 10 -1 20 -1 30`           | `2`             |
@@ -421,7 +421,7 @@ An efficient solution should calculate the height and check balance together ins
 | 5   | `5 / 1 2 3 -1 4`       | `YES`           |
 | 6   | `7 / 1 2 3 -1 -1 4 5`  | `YES`           |
 | 7   | `7 / 1 2 3 4 -1 -1 5`  | `YES`           |
-| 8   | `7 / 1 2 -1 3 -1 4`    | `NO`            |
+| 8   | `6 / 1 2 -1 3 -1 4`    | `NO`            |
 | 9   | `7 / 1 -1 2 -1 3 -1 4` | `NO`            |
 | 10  | `7 / 1 2 3 4 5 6 7`    | `YES`           |
 

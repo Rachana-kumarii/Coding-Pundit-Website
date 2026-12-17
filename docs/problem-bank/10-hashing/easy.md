@@ -358,7 +358,7 @@ After counting, traverse the string again and print the first character whose fr
 | 4   | `leetcode`  | `l`             |
 | 5   | `aabbc`     | `c`             |
 | 6   | `abcabcde`  | `d`             |
-| 7   | `aAbA`      | `b`             |
+| 7   | `aAbA`      | `a`             |
 | 8   | `zxyzzx`    | `y`             |
 | 9   | `abcd`      | `a`             |
 | 10  | `aabbccdde` | `e`             |
@@ -452,7 +452,7 @@ Then use a hash map to count the frequency of each character in the first string
 | 4   | `a / b`                 | `NO`            |
 | 5   | `aabb / abab`           | `YES`           |
 | 6   | `aabb / abbb`           | `NO`            |
-| 7   | `Dormitory / Dirtyroom` | `NO`            |
+| 7   | `Dormitory / Dirtyroom` | `YES`           |
 | 8   | `abc / abcd`            | `NO`            |
 | 9   | `Aab / aba`             | `NO`            |
 | 10  | `triangle / integral`   | `YES`           |

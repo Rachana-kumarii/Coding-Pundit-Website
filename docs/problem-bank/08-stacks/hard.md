@@ -93,7 +93,7 @@ Use a monotonic increasing stack of indices. When a shorter bar is found, calcul
 | 7   | `5` followed by `6 2 5 4 5`                        | `12`            |
 | 8   | `3` followed by `1000000000 1000000000 1000000000` | `3000000000`    |
 | 9   | `5` followed by `2 4 2 1 10`                       | `10`            |
-| 10  | `7` followed by `3 1 3 2 2 2 4`                    | `8`             |
+| 10  | `7` followed by `3 1 3 2 2 2 4`                    | `10`            |
 
 ### Complexity Analysis
 
@@ -165,9 +165,9 @@ Use a monotonic decreasing stack of indices. When a taller bar appears, it may f
 | 4   | `5` followed by `1 2 3 4 5`                | `0`             |
 | 5   | `5` followed by `5 4 3 2 1`                | `0`             |
 | 6   | `6` followed by `3 0 0 0 0 3`              | `12`            |
-| 7   | `7` followed by `2 0 2 0 2 0 2`            | `4`             |
+| 7   | `7` followed by `2 0 2 0 2 0 2`            | `6`             |
 | 8   | `4` followed by `0 0 0 0`                  | `0`             |
-| 9   | `6` followed by `5 0 1 0 2 5`              | `14`            |
+| 9   | `6` followed by `5 0 1 0 2 5`              | `17`            |
 | 10  | `12` followed by `0 1 0 2 1 0 1 3 2 1 2 1` | `6`             |
 
 ### Complexity Analysis
@@ -244,7 +244,7 @@ Treat each row as the base of a histogram. Maintain the height of consecutive 1s
 | 7   | `4 4` followed by `1 1 0 0`, `1 1 0 0`, `0 0 1 1`, `0 0 1 1`         | `4`             |
 | 8   | `2 4` followed by `1 1 1 0`, `1 1 1 1`                               | `6`             |
 | 9   | `4 5` followed by `1 0 1 0 0`, `1 0 1 1 1`, `1 1 1 1 1`, `1 0 0 1 0` | `6`             |
-| 10  | `3 2` followed by `1 1`, `1 0`, `1 1`                                | `2`             |
+| 10  | `3 2` followed by `1 1`, `1 0`, `1 1`                                | `3`             |
 
 ### Complexity Analysis
 
@@ -331,10 +331,10 @@ Use two monotonic stack passes to find the nearest smaller element on the left a
 | 4   | `3` followed by `1 2 3`                 | `10`            |
 | 5   | `3` followed by `3 2 1`                 | `10`            |
 | 6   | `4` followed by `3 1 2 4`               | `17`            |
-| 7   | `4` followed by `2 2 1 2`               | `13`            |
-| 8   | `3` followed by `5 1 5`                 | `13`            |
-| 9   | `2` followed by `1000000000 1000000000` | `999999993`     |
-| 10  | `5` followed by `4 3 2 1 5`             | `35`            |
+| 7   | `4` followed by `2 2 1 2`               | `14`            |
+| 8   | `3` followed by `5 1 5`                 | `14`            |
+| 9   | `2` followed by `1000000000 1000000000` | `999999986`     |
+| 10  | `5` followed by `4 3 2 1 5`             | `29`            |
 
 ### Complexity Analysis
 

@@ -366,7 +366,7 @@ If neither option is possible, print `NO`.
 | 7   | `4 / 5 10 10 20`       | `NO`            |
 | 8   | `5 / 5 5 10 10 20`     | `NO`            |
 | 9   | `6 / 5 5 5 10 20 20`   | `NO`            |
-| 10  | `7 / 5 5 5 5 10 20 20` | `YES`           |
+| 10  | `7 / 5 5 5 5 10 20 20` | `NO`            |
 
 ### Complexity Analysis
 
@@ -428,8 +428,8 @@ The denomination order in the second line must be:
 ### Sample Output
 
 ```text
-7
-1 1 2 1 0 0 1 1 0
+8
+1 1 2 1 0 0 1 1 1
 ```
 
 ### Explanation
@@ -444,26 +444,11 @@ Using the largest denominations:
 - One 50 coin.
 - One 5 coin.
 - One 2 coin.
-
-Total:
-
-`2000 + 500 + 100 + 100 + 50 + 5 + 2 = 2757`
-
-This leaves 1 remaining, so one 1 coin is also required.
-
-The correct minimum-coin combination is:
-
-- One 2000 coin.
-- One 500 coin.
-- Two 100 coins.
-- One 50 coin.
-- One 5 coin.
-- One 2 coin.
 - One 1 coin.
 
 Total:
 
-`2000 + 500 + 200 + 50 + 5 + 2 + 1 = 2758`
+`2000 + 500 + 100 + 100 + 50 + 5 + 2 + 1 = 2758`
 
 Therefore, the minimum number of coins is 8.
 
@@ -491,9 +476,9 @@ Add the count to the total number of coins.
 | 4   | `5`    | `1 / 0 0 0 0 0 0 1 0 0` |
 | 5   | `18`   | `4 / 0 0 0 0 0 1 1 1 1` |
 | 6   | `50`   | `1 / 0 0 0 1 0 0 0 0 0` |
-| 7   | `99`   | `8 / 0 0 0 1 2 0 1 2 0` |
+| 7   | `99`   | `6 / 0 0 0 1 2 0 1 2 0` |
 | 8   | `125`  | `3 / 0 0 1 0 1 0 1 0 0` |
-| 9   | `1000` | `1 / 0 2 0 0 0 0 0 0 0` |
+| 9   | `1000` | `2 / 0 2 0 0 0 0 0 0 0` |
 | 10  | `2758` | `8 / 1 1 2 1 0 0 1 1 1` |
 
 ### Complexity Analysis
@@ -612,9 +597,9 @@ Stop when the truck is full.
 | 5   | `3 4 / 1 3 / 2 2 / 3 1`         | `8`             |
 | 6   | `3 10 / 2 5 / 3 4 / 1 3`        | `25`            |
 | 7   | `3 2 / 5 1 / 5 10 / 5 100`      | `200`           |
-| 8   | `4 5 / 1 10 / 1 10 / 2 5 / 3 1` | `35`            |
+| 8   | `4 5 / 1 10 / 1 10 / 2 5 / 3 1` | `31`            |
 | 9   | `3 100 / 2 7 / 3 4 / 5 1`       | `31`            |
-| 10  | `3 4 / 0 100 / 2 0 / 5 3`       | `6`             |
+| 10  | `3 4 / 0 100 / 2 0 / 5 3`       | `12`            |
 
 ### Complexity Analysis
 

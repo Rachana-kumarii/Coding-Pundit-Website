@@ -159,7 +159,7 @@ Use floating-point arithmetic for the final answer.
 | 7   | `3 15 / 10 5 / 20 10 / 30 15`          | `30.00`         |
 | 8   | `3 10 / 100 5 / 50 5 / 30 10`          | `150.00`        |
 | 9   | `2 7 / 10 3 / 14 4`                    | `24.00`         |
-| 10  | `4 10 / 100 10 / 100 10 / 50 5 / 60 3` | `160.00`        |
+| 10  | `4 10 / 100 10 / 100 10 / 50 5 / 60 3` | `130.00`        |
 
 ### Complexity Analysis
 
@@ -278,7 +278,7 @@ A Disjoint Set Union structure can optimize the process of finding available slo
 | 7   | `5 / 2 100 / 1 19 / 2 27 / 1 25 / 3 15` | `3 142`         |
 | 8   | `4 / 1 5 / 2 10 / 3 15 / 4 20`          | `4 50`          |
 | 9   | `5 / 1 50 / 1 40 / 1 30 / 1 20 / 1 10`  | `1 50`          |
-| 10  | `5 / 2 60 / 2 50 / 1 40 / 3 30 / 3 20`  | `3 150`         |
+| 10  | `5 / 2 60 / 2 50 / 1 40 / 3 30 / 3 20`  | `3 140`         |
 
 ### Complexity Analysis
 
@@ -492,7 +492,7 @@ If i becomes greater than farthest, return `NO`.
 | 7   | `6 / 1 1 1 1 1 0`     | `YES`           |
 | 8   | `6 / 2 0 0 0 0 1`     | `NO`            |
 | 9   | `7 / 4 0 0 0 0 0 1`   | `NO`            |
-| 10  | `8 / 2 0 2 0 1 0 1 0` | `YES`           |
+| 10  | `8 / 2 0 2 0 1 0 1 0` | `NO`            |
 
 ### Complexity Analysis
 
@@ -611,7 +611,7 @@ To guarantee the smallest valid index, process stations in increasing order and 
 | 7   | `4 / 0 0 5 0 / 1 2 2 0`     | `2`             |
 | 8   | `5 / 4 0 0 0 0 / 2 1 1 0 0` | `0`             |
 | 9   | `4 / 1 2 3 4 / 2 2 2 4`     | `1`             |
-| 10  | `5 / 2 0 3 0 0 / 1 2 2 1 1` | `2`             |
+| 10  | `5 / 2 0 3 0 0 / 1 2 2 1 1` | `-1`            |
 
 ### Complexity Analysis
 

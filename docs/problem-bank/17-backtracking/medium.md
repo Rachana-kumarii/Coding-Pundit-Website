@@ -141,18 +141,18 @@ Stop exploring a branch when the current element exceeds the remaining target.
 
 ### Test Cases
 
-| No. | Input                | Expected Output           |
-| --- | -------------------- | ------------------------- |
-| 1   | `1 5 / 5`            | `5`                       |
-| 2   | `1 3 / 5`            | `-1`                      |
-| 3   | `4 5 / 1 1 2 3`      | `1 1 3; 2 3`              |
-| 4   | `5 8 / 2 3 5 6 7`    | `2 6; 3 5`                |
-| 5   | `6 10 / 1 1 1 2 2 5` | `1 1 1 2 5; 1 2 2 5; 5 5` |
-| 6   | `5 9 / 1 2 3 4 5`    | `1 3 5; 2 3 4; 4 5`       |
-| 7   | `4 6 / 2 2 2 2`      | `2 2 2`                   |
-| 8   | `5 7 / 1 2 3 4 5`    | `1 2 4; 2 5; 3 4`         |
-| 9   | `4 15 / 3 5 7 9`     | `3 5 7`                   |
-| 10  | `5 20 / 5 5 5 5 5`   | `5 5 5 5`                 |
+| No. | Input                | Expected Output      |
+| --- | -------------------- | -------------------- |
+| 1   | `1 5 / 5`            | `5`                  |
+| 2   | `1 3 / 5`            | `-1`                 |
+| 3   | `4 5 / 1 1 2 3`      | `1 1 3; 2 3`         |
+| 4   | `5 8 / 2 3 5 6 7`    | `2 6; 3 5`           |
+| 5   | `6 10 / 1 1 1 2 2 5` | `1 1 1 2 5; 1 2 2 5` |
+| 6   | `5 9 / 1 2 3 4 5`    | `1 3 5; 2 3 4; 4 5`  |
+| 7   | `4 6 / 2 2 2 2`      | `2 2 2`              |
+| 8   | `5 7 / 1 2 3 4 5`    | `1 2 4; 2 5; 3 4`    |
+| 9   | `4 15 / 3 5 7 9`     | `3 5 7`              |
+| 10  | `5 20 / 5 5 5 5 5`   | `5 5 5 5`            |
 
 ### Complexity Analysis
 
@@ -363,18 +363,18 @@ If a character is equal to the previous character and the previous occurrence ha
 
 ### Test Cases
 
-| No. | Input   | Expected Output                                                                                                                                                                                        |
-| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | `a`     | `a`                                                                                                                                                                                                    |
-| 2   | `aa`    | `aa`                                                                                                                                                                                                   |
-| 3   | `ab`    | `ab; ba`                                                                                                                                                                                               |
-| 4   | `aab`   | `aab; aba; baa`                                                                                                                                                                                        |
-| 5   | `aabb`  | `aabb; abab; abba; baab; baba; bbaa`                                                                                                                                                                   |
-| 6   | `abc`   | `abc; acb; bac; bca; cab; cba`                                                                                                                                                                         |
-| 7   | `aba`   | `aab; aba; baa`                                                                                                                                                                                        |
-| 8   | `aabc`  | `aabc; aacb; abac; abca; acab; acba; baac; baca; bcaa; caab; caba; cbaa`                                                                                                                               |
-| 9   | `aaa`   | `aaa`                                                                                                                                                                                                  |
-| 10  | `aabbc` | `aabbc; aabcb; aacbb; ababc; abacb; abb ac; ab bca; acabb; acbab; acbba; baabc; baacb; babac; babca; bacab; bacba; bbaac; bbaca; bbcaa; bcaab; bcaba; bcbaa; caabb; cabab; cabba; cbaab; cbaba; cbbaa` |
+| No. | Input   | Expected Output                                                                                                                                                                                                    |
+| --- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | `a`     | `a`                                                                                                                                                                                                                |
+| 2   | `aa`    | `aa`                                                                                                                                                                                                               |
+| 3   | `ab`    | `ab; ba`                                                                                                                                                                                                           |
+| 4   | `aab`   | `aab; aba; baa`                                                                                                                                                                                                    |
+| 5   | `aabb`  | `aabb; abab; abba; baab; baba; bbaa`                                                                                                                                                                               |
+| 6   | `abc`   | `abc; acb; bac; bca; cab; cba`                                                                                                                                                                                     |
+| 7   | `aba`   | `aab; aba; baa`                                                                                                                                                                                                    |
+| 8   | `aabc`  | `aabc; aacb; abac; abca; acab; acba; baac; baca; bcaa; caab; caba; cbaa`                                                                                                                                           |
+| 9   | `aaa`   | `aaa`                                                                                                                                                                                                              |
+| 10  | `aabbc` | `aabbc; aabcb; aacbb; ababc; abacb; abbac; abbca; abcab; abcba; acabb; acbab; acbba; baabc; baacb; babac; babca; bacab; bacba; bbaac; bbaca; bbcaa; bcaab; bcaba; bcbaa; caabb; cabab; cabba; cbaab; cbaba; cbbaa` |
 
 ### Complexity Analysis
 
@@ -484,13 +484,13 @@ If all characters are matched, return `YES`.
 | 1   | `1 1 / a / a`                       | `YES`           |
 | 2   | `1 1 / a / b`                       | `NO`            |
 | 3   | `2 2 / ab / cd / ab`                | `YES`           |
-| 4   | `2 2 / ab / cd / ac`                | `NO`            |
-| 5   | `3 3 / abc / def / ghi / abe`       | `NO`            |
+| 4   | `2 2 / ab / cd / ac`                | `YES`           |
+| 5   | `3 3 / abc / def / ghi / abe`       | `YES`           |
 | 6   | `3 4 / abce / sfcs / adee / abcced` | `YES`           |
 | 7   | `3 4 / abce / sfcs / adee / see`    | `YES`           |
 | 8   | `2 3 / aaa / aaa / aaaaa`           | `YES`           |
-| 9   | `2 3 / abc / def / abf`             | `YES`           |
-| 10  | `3 3 / abc / def / ghi / abcf`      | `NO`            |
+| 9   | `2 3 / abc / def / abf`             | `NO`            |
+| 10  | `3 3 / abc / def / ghi / abcf`      | `YES`           |
 
 ### Complexity Analysis
 
@@ -583,18 +583,18 @@ When the entire string has been processed, print the current partition.
 
 ### Test Cases
 
-| No. | Input     | Expected Output                                 |
-| --- | --------- | ----------------------------------------------- |
-| 1   | `a`       | `a`                                             |
-| 2   | `aa`      | `a a; aa`                                       |
-| 3   | `ab`      | `a b`                                           |
-| 4   | `aab`     | `a a b; aa b`                                   |
-| 5   | `aba`     | `a b a; aba`                                    |
-| 6   | `aaa`     | `a a a; a aa; aa a; aaa`                        |
-| 7   | `abba`    | `a b b a; a bb a; abba`                         |
-| 8   | `abc`     | `a b c`                                         |
-| 9   | `racecar` | `r a c e c a r; r a cec a r; r acecar; racecar` |
-| 10  | `aabb`    | `a a b b; a a bb; aa b b; aa bb`                |
+| No. | Input     | Expected Output                                  |
+| --- | --------- | ------------------------------------------------ |
+| 1   | `a`       | `a`                                              |
+| 2   | `aa`      | `a a; aa`                                        |
+| 3   | `ab`      | `a b`                                            |
+| 4   | `aab`     | `a a b; aa b`                                    |
+| 5   | `aba`     | `a b a; aba`                                     |
+| 6   | `aaa`     | `a a a; a aa; aa a; aaa`                         |
+| 7   | `abba`    | `a b b a; a bb a; abba`                          |
+| 8   | `abc`     | `a b c`                                          |
+| 9   | `racecar` | `r a c e c a r; r a cec a r; r aceca r; racecar` |
+| 10  | `aabb`    | `a a b b; a a bb; aa b b; aa bb`                 |
 
 ### Complexity Analysis
 

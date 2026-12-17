@@ -549,7 +549,7 @@ Print the resulting Min Heap as a space-separated array.
 ### Sample Output
 
 ```text
-2 5 7 10 9 8
+2 8 5 10 9 7
 ```
 
 ### Explanation
@@ -564,7 +564,7 @@ Continue moving upward until the Min Heap property is restored.
 
 The resulting heap is:
 
-`2 5 7 10 9 8`
+`2 8 5 10 9 7`
 
 ### Hint
 
@@ -583,12 +583,12 @@ This operation is also called sift-up or heapify-up.
 | 2   | `1 / 5 / 2`               | `2 5`               |
 | 3   | `1 / 5 / 8`               | `5 8`               |
 | 4   | `3 / 2 4 3 / 1`           | `1 2 3 4`           |
-| 5   | `5 / 5 8 7 10 9 / 2`      | `2 5 7 10 9 8`      |
+| 5   | `5 / 5 8 7 10 9 / 2`      | `2 8 5 10 9 7`      |
 | 6   | `5 / 5 8 7 10 9 / 12`     | `5 8 7 10 9 12`     |
 | 7   | `4 / 10 15 12 20 / 5`     | `5 10 12 20 15`     |
 | 8   | `3 / -1 2 3 / -5`         | `-5 -1 3 2`         |
-| 9   | `6 / 4 8 6 12 10 9 / 3`   | `3 4 6 8 10 9 12`   |
-| 10  | `5 / 20 30 25 40 35 / 10` | `10 20 25 40 35 30` |
+| 9   | `6 / 4 8 6 12 10 9 / 3`   | `3 8 4 12 10 9 6`   |
+| 10  | `5 / 20 30 25 40 35 / 10` | `10 30 20 40 35 25` |
 
 ### Complexity Analysis
 

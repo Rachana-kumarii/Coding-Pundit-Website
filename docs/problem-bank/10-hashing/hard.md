@@ -203,9 +203,9 @@ Initially, store remainder 0 at index -1.
 | 2   | `1 5 / 10`          | `1`             |
 | 3   | `4 5 / 1 2 3 4`     | `4`             |
 | 4   | `5 3 / 2 7 6 1 4`   | `4`             |
-| 5   | `5 4 / 1 2 3 4 5`   | `4`             |
+| 5   | `5 4 / 1 2 3 4 5`   | `3`             |
 | 6   | `5 3 / -1 2 3 -3 1` | `4`             |
-| 7   | `4 7 / 1 2 3 4`     | `0`             |
+| 7   | `4 7 / 1 2 3 4`     | `2`             |
 | 8   | `6 5 / 5 0 0 0 0 1` | `5`             |
 | 9   | `5 1 / 1 -2 3 -4 5` | `5`             |
 | 10  | `6 4 / 2 2 2 2 2 2` | `6`             |
@@ -301,8 +301,8 @@ Use a frequency hash map to maintain the current window.
 | 6   | `5 2 / 1 1 2 2 3`      | `6`             |
 | 7   | `4 3 / 1 2 3 4`        | `2`             |
 | 8   | `4 5 / 1 2 3 4`        | `0`             |
-| 9   | `5 2 / -1 -2 -1 -2 -1` | `9`             |
-| 10  | `6 2 / 1 2 1 3 2 2`    | `8`             |
+| 9   | `5 2 / -1 -2 -1 -2 -1` | `10`            |
+| 10  | `6 2 / 1 2 1 3 2 2`    | `6`             |
 
 ### Complexity Analysis
 
@@ -401,7 +401,7 @@ Then shrink the left side as much as possible while keeping the window valid.
 | 6   | `ab / aab`                | `-1`            |
 | 7   | `abac / c`                | `c`             |
 | 8   | `AAABBC / AABC`           | `AABBC`         |
-| 9   | `aAaBb / AB`              | `Ab`            |
+| 9   | `aAaBb / AB`              | `AaB`           |
 | 10  | `cabwefgewcwaefgcf / cae` | `cwae`          |
 
 ### Complexity Analysis
@@ -498,7 +498,7 @@ After checking, insert the current element into the frequency map.
 | 7   | `4 3 / 1 2 3 0`                                       | `2`             |
 | 8   | `5 7 / 0 7 1 6 2`                                     | `2`             |
 | 9   | `4 100 / 1 2 3 4`                                     | `0`             |
-| 10  | `5 1073741823 / 0 1073741823 1 1073741822 1073741823` | `4`             |
+| 10  | `5 1073741823 / 0 1073741823 1 1073741822 1073741823` | `3`             |
 
 ### Complexity Analysis
 

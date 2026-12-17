@@ -25,7 +25,7 @@ This section contains advanced searching problems based on Binary Search, Binary
 
 ---
 
-# Problem 1: Kth Element of Two Sorted Arrays
+## Problem 1: Kth Element of Two Sorted Arrays
 
 **Difficulty:** Hard
 
@@ -93,7 +93,7 @@ Use binary search to find a correct partition between the two arrays. Make sure 
 | 7   | [10,20,30], [5,15,25,35]; k=5 | 25              |
 | 8   | [-5,-3,0], [-4,-2,1]; k=3     | -3              |
 | 9   | [1], [2,3,4,5]; k=2           | 2               |
-| 10  | [3,6,9], [1,2,4,5]; k=5       | 4               |
+| 10  | [3,6,9], [1,2,4,5]; k=5       | 5               |
 
 ### Complexity Analysis
 
@@ -102,7 +102,7 @@ Use binary search to find a correct partition between the two arrays. Make sure 
 
 ---
 
-# Problem 2: Allocate Minimum Number of Pages
+## Problem 2: Allocate Minimum Number of Pages
 
 **Difficulty:** Hard
 
@@ -185,7 +185,7 @@ Search for the answer between the largest single book and the sum of all pages. 
 
 ---
 
-# Problem 3: Aggressive Cows
+## Problem 3: Aggressive Cows
 
 **Difficulty:** Hard
 
@@ -266,7 +266,7 @@ Sort the stall positions first. Then use binary search to find the largest dista
 
 ---
 
-# Problem 4: Minimum Days to Make M Bouquets
+## Problem 4: Minimum Days to Make M Bouquets
 
 **Difficulty:** Hard
 

@@ -109,20 +109,20 @@ Print `EMPTY` if the tree is empty.
 ### Sample Output
 
 ```text
-16
+17
 ```
 
 ### Explanation
 
 The maximum-sum path is:
 
-`4 → 2 → 1 → 3 → 6`
+`5 → 2 → 1 → 3 → 6`
 
 Its sum is:
 
-4 + 2 + 1 + 3 + 6 = 16
+5 + 2 + 1 + 3 + 6 = 17
 
-Therefore, the maximum path sum is 16.
+Therefore, the maximum path sum is 17.
 
 ### Hint
 
@@ -146,13 +146,13 @@ Remember that a path can pass through a node using both its left and right subtr
 | 1   | `0`                      | `EMPTY`         |
 | 2   | `1 / 5`                  | `5`             |
 | 3   | `3 / 1 2 3`              | `6`             |
-| 4   | `7 / 1 2 3 4 5 -1 6`     | `16`            |
+| 4   | `7 / 1 2 3 4 5 -1 6`     | `17`            |
 | 5   | `5 / 1 2 3 -1 4`         | `10`            |
 | 6   | `7 / 1 2 3 -1 -1 4 5`    | `12`            |
 | 7   | `3 / -2 -3 -4`           | `-2`            |
 | 8   | `5 / 10 2 10 20 1`       | `42`            |
-| 9   | `5 / 5 4 8 11 13`        | `28`            |
-| 10  | `7 / 10 2 10 20 1 -2 15` | `42`            |
+| 9   | `5 / 5 4 8 11 13`        | `30`            |
+| 10  | `7 / 10 2 10 20 1 -2 15` | `57`            |
 
 ### Complexity Analysis
 
@@ -373,7 +373,7 @@ A useful approach is to convert the tree into an undirected graph.
 | --- | ------------------------- | --------------- |
 | 1   | `0 / 5`                   | `-1`            |
 | 2   | `1 / 5 / 5`               | `0`             |
-| 3   | `3 / 1 2 3 / 2`           | `1`             |
+| 3   | `3 / 1 2 3 / 2`           | `2`             |
 | 4   | `7 / 1 2 3 4 5 -1 6 / 2`  | `3`             |
 | 5   | `5 / 1 2 3 -1 4 / 4`      | `3`             |
 | 6   | `7 / 1 2 3 -1 -1 4 5 / 4` | `3`             |

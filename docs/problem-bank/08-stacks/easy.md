@@ -326,7 +326,7 @@ Use an auxiliary stack to transfer all elements from the original stack. Transfe
 | 3   | `4` followed by `10 20 30 40` | `10 20 30 40`   |
 | 4   | `0`                           | `EMPTY`         |
 | 5   | `2` followed by `-1 -2`       | `-1 -2`         |
-| 6   | `5` followed by `1 1 2 2 3`   | `1 2 2 1 1`     |
+| 6   | `5` followed by `1 1 2 2 3`   | `1 1 2 2 3`     |
 | 7   | `3` followed by `7 8 9`       | `7 8 9`         |
 | 8   | `2` followed by `100 200`     | `100 200`       |
 | 9   | `4` followed by `-5 0 5 10`   | `-5 0 5 10`     |

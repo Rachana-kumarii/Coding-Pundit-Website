@@ -83,7 +83,7 @@ getHits 301
 
 ```text
 3
-4
+3
 ```
 
 ### Explanation
@@ -93,8 +93,6 @@ At timestamp 4, the hits at timestamps 1, 2, and 3 are valid.
 At timestamp 301, the valid interval is `(1, 301]`. The hit at timestamp 1 is excluded, while the hits at 2, 3, and 300 are included.
 
 Therefore, the answers are 3 and 3.
-
-**Correction:** The second sample output must be `3`, not `4`.
 
 ### Hint
 
@@ -113,7 +111,7 @@ The remaining queue size represents the number of valid hits.
 | 3   | `4 / hit 10 / hit 20 / hit 30 / getHits 40`                         | `3`             |
 | 4   | `4 / hit 1 / hit 2 / hit 3 / getHits 301`                           | `2`             |
 | 5   | `5 / hit 1 / hit 100 / hit 200 / hit 300 / getHits 301`             | `3`             |
-| 6   | `5 / hit 1 / hit 2 / hit 3 / hit 4 / getHits 304`                   | `3`             |
+| 6   | `5 / hit 1 / hit 2 / hit 3 / hit 4 / getHits 304`                   | `0`             |
 | 7   | `6 / hit 10 / hit 10 / hit 10 / getHits 10 / hit 11 / getHits 11`   | `3, 4`          |
 | 8   | `5 / hit 50 / hit 150 / hit 250 / hit 350 / getHits 350`            | `3`             |
 | 9   | `6 / hit 100 / hit 200 / hit 300 / hit 400 / hit 401 / getHits 401` | `4`             |
@@ -218,7 +216,7 @@ Maintain their sizes so that insertion and deletion at the middle can be perform
 | 1   | `2 / popFront / popBack`                                                             | `-1, -1`        |
 | 2   | `4 / pushFront 5 / popFront / popFront / popBack`                                    | `5, -1, -1`     |
 | 3   | `4 / pushBack 10 / pushBack 20 / popMiddle / popBack`                                | `20, 10`        |
-| 4   | `5 / pushFront 1 / pushMiddle 2 / pushBack 3 / popMiddle / popFront`                 | `2, 1`          |
+| 4   | `5 / pushFront 1 / pushMiddle 2 / pushBack 3 / popMiddle / popFront`                 | `1, 2`          |
 | 5   | `6 / pushBack 1 / pushBack 2 / pushBack 3 / pushBack 4 / popMiddle / popMiddle`      | `3, 2`          |
 | 6   | `6 / pushMiddle 10 / pushMiddle 20 / pushMiddle 30 / popFront / popBack / popMiddle` | `20, 10, 30`    |
 | 7   | `5 / pushFront 7 / pushBack 8 / pushMiddle 9 / popFront / popMiddle`                 | `7, 8`          |

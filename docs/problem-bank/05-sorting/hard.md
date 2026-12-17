@@ -101,7 +101,7 @@ Be careful when multiplying an element by 2, especially when using integer types
 | 5   | Negative numbers | `3` / `-5 -5 -5`                           | `3`             |
 | 6   | Single element   | `1` / `5`                                  | `0`             |
 | 7   | Zero values      | `4` / `0 0 0 0`                            | `0`             |
-| 8   | Mixed values     | `4` / `5 1 2 1`                            | `4`             |
+| 8   | Mixed values     | `4` / `5 1 2 1`                            | `3`             |
 | 9   | Large values     | `3` / `1000000000 -1000000000 -1000000000` | `3`             |
 | 10  | Maximum count    | `4` / `8 4 2 1`                            | `3`             |
 
@@ -270,7 +270,7 @@ The resulting position mapping forms cycles. A cycle of length L requires exactl
 | 7   | Negative values       | `4` / `-1 -3 -2 0`               | `2`             |
 | 8   | Multiple cycles       | `6` / `4 3 2 1 6 5`              | `3`             |
 | 9   | Mixed values          | `5` / `10 50 30 20 40`           | `2`             |
-| 10  | Large values          | `3` / `1000000000 -1000000000 0` | `1`             |
+| 10  | Large values          | `3` / `1000000000 -1000000000 0` | `2`             |
 
 **Time Complexity:** O(N log N) – Sorting the copied array takes O(N log N), and cycle detection takes O(N).  
 **Space Complexity:** O(N) – A sorted copy and visited information are required.
