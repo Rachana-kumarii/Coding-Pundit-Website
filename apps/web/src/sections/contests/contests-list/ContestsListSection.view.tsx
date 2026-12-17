@@ -2,22 +2,27 @@
 
 import { useState } from 'react';
 
-import { ContestCard, getPastContests, getUpcomingContests } from '@/features/contests';
+import { ContestCard } from '@/features/contests';
+import type { Contest } from '@/features/contests';
 
 type ContestTab = 'upcoming' | 'past';
 
-export function ContestsListSection() {
-  const [activeTab, setActiveTab] = useState<ContestTab>('upcoming');
+interface ContestsListSectionViewProps {
+  upcomingContests: Contest[];
+  pastContests: Contest[];
+}
 
-  const upcomingContests = getUpcomingContests();
-  const pastContests = getPastContests();
+export function ContestsListSectionView({
+  upcomingContests,
+  pastContests,
+}: ContestsListSectionViewProps) {
+  const [activeTab, setActiveTab] = useState<ContestTab>('upcoming');
 
   const visibleContests = activeTab === 'upcoming' ? upcomingContests : pastContests;
 
   return (
     <div className="min-h-screen bg-[#F7F8F5] text-[#243B32]">
       <section className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
-        {/* Page Heading */}
         <div className="mb-10">
           <p className="mb-3 text-sm font-bold uppercase tracking-wider text-[#64756D]">
             Coding Pundit Community
@@ -31,10 +36,10 @@ export function ContestsListSection() {
           </p>
         </div>
 
-        {/* Contest Tabs */}
         <div className="mb-8 flex flex-wrap gap-3 border-b border-[#DCE5DD]">
           <button
             type="button"
+            aria-pressed={activeTab === 'upcoming'}
             onClick={() => setActiveTab('upcoming')}
             className={`border-b-[3px] px-4 py-3 text-sm font-semibold transition-colors ${
               activeTab === 'upcoming'
@@ -47,6 +52,7 @@ export function ContestsListSection() {
 
           <button
             type="button"
+            aria-pressed={activeTab === 'past'}
             onClick={() => setActiveTab('past')}
             className={`border-b-[3px] px-4 py-3 text-sm font-semibold transition-colors ${
               activeTab === 'past'
@@ -58,7 +64,6 @@ export function ContestsListSection() {
           </button>
         </div>
 
-        {/* Contest Cards */}
         {visibleContests.length > 0 ? (
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {visibleContests.map((contest) => (
