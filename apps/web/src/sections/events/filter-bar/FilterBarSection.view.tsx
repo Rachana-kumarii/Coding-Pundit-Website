@@ -28,7 +28,7 @@ import {
   FILTER_BAR_SECTION_SEARCH_PLACEHOLDER,
   FILTER_BAR_STATUS_OPTIONS,
 } from './FilterBarSection.constants';
-import type { FilterBarViewProps } from './FilterBarSection.interface';
+import type { FilterBarEventItem, FilterBarViewProps } from './FilterBarSection.interface';
 import type { FilterBarStatus } from './FilterBarSection.types';
 import { toFilterBarStatus } from './to-filter-bar-status';
 
