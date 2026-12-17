@@ -125,7 +125,7 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
         ) : null}
       </div>
 
-      {items.some(({ isUpcoming }) => !isUpcoming) && (
+      {pastItems.length > 0 && (
         <section aria-labelledby="past-events-heading">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
