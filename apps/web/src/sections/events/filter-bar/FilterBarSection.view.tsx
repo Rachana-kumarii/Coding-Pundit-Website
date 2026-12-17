@@ -8,11 +8,20 @@ import { type FormEvent, useState } from 'react';
 import { cn, EmptyState } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
+import { siteConfig } from '@/config';
 import { EVENT_CATEGORIES, EventCard } from '@/features/events';
 
 import {
   FILTER_BAR_ALL_CATEGORIES,
   FILTER_BAR_FIELD_CLASSES,
+  FILTER_BAR_GALLERY_DESCRIPTION,
+  FILTER_BAR_GALLERY_HEADING,
+  FILTER_BAR_GALLERY_LINK_LABEL,
+  FILTER_BAR_ORGANIZE_DESCRIPTION,
+  FILTER_BAR_ORGANIZE_HEADING,
+  FILTER_BAR_ORGANIZE_LINK_LABEL,
+  FILTER_BAR_PAST_EVENTS_DESCRIPTION,
+  FILTER_BAR_PAST_EVENTS_HEADING,
   FILTER_BAR_SECTION_EMPTY_MESSAGE,
   FILTER_BAR_SECTION_EMPTY_TITLE,
   FILTER_BAR_SECTION_SEARCH_BUTTON,
@@ -34,12 +43,21 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
     setQuery(draftQuery.trim().toLowerCase());
   }
 
-  const visibleItems = items.filter(
+  const matchesSearchAndCategory = ({ event }: FilterBarEventItem) =>
+    (category === FILTER_BAR_ALL_CATEGORIES.value || event.category === category) &&
+    `${event.title} ${event.summary} ${event.location}`.toLowerCase().includes(query);
+
+  const upcomingItems = items.filter(
     ({ event, isUpcoming }) =>
       isUpcoming &&
       (status === 'all' || status === 'upcoming') &&
-      (category === FILTER_BAR_ALL_CATEGORIES.value || event.category === category) &&
-      `${event.title} ${event.summary} ${event.location}`.toLowerCase().includes(query),
+      matchesSearchAndCategory({ event, isUpcoming }),
+  );
+  const pastItems = items.filter(
+    ({ event, isUpcoming }) =>
+      !isUpcoming &&
+      (status === 'all' || status === 'past') &&
+      matchesSearchAndCategory({ event, isUpcoming }),
   );
 
   return (
@@ -92,19 +110,19 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
       </div>
 
       <div className="mt-10">
-        {visibleItems.length === 0 ? (
+        {upcomingItems.length === 0 && pastItems.length === 0 ? (
           <EmptyState
             icon={<CalendarSearch />}
             title={FILTER_BAR_SECTION_EMPTY_TITLE}
             description={FILTER_BAR_SECTION_EMPTY_MESSAGE}
           />
-        ) : (
+        ) : upcomingItems.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleItems.map(({ event, isUpcoming }) => (
+            {upcomingItems.map(({ event, isUpcoming }) => (
               <EventCard key={event.id} event={event} isUpcoming={isUpcoming} />
             ))}
           </div>
-        )}
+        ) : null}
       </div>
 
       {items.some(({ isUpcoming }) => !isUpcoming) && (
@@ -115,20 +133,17 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
                 id="past-events-heading"
                 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
               >
-                Past events
+                {FILTER_BAR_PAST_EVENTS_HEADING}
               </h2>
               <p className="text-muted-foreground mt-2 text-sm">
-                Catch up on sessions and events from the community.
+                {FILTER_BAR_PAST_EVENTS_DESCRIPTION}
               </p>
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {items
-              .filter(({ isUpcoming }) => !isUpcoming)
-              .slice(0, 6)
-              .map(({ event }) => (
-                <EventCard key={event.id} event={event} isUpcoming={false} />
-              ))}
+            {pastItems.map(({ event }) => (
+              <EventCard key={event.id} event={event} isUpcoming={false} />
+            ))}
           </div>
         </section>
       )}
@@ -141,17 +156,15 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
                 id="events-gallery-heading"
                 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"
               >
-                Event gallery
+                {FILTER_BAR_GALLERY_HEADING}
               </h2>
-              <p className="text-muted-foreground mt-2 text-sm">
-                A few moments from our past events.
-              </p>
+              <p className="text-muted-foreground mt-2 text-sm">{FILTER_BAR_GALLERY_DESCRIPTION}</p>
             </div>
             <Link
               href="/#events-gallery"
               className="text-primary inline-flex items-center gap-2 text-sm font-medium hover:underline"
             >
-              View gallery <ArrowRight className="size-4" />
+              {FILTER_BAR_GALLERY_LINK_LABEL} <ArrowRight className="size-4" />
             </Link>
           </div>
           <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
@@ -178,16 +191,16 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
 
       <aside className="border-primary/20 bg-primary/5 rounded-2xl border px-6 py-8 sm:px-10 sm:py-10">
         <h2 className="font-display text-2xl font-semibold tracking-tight">
-          Want to organize an event?
+          {FILTER_BAR_ORGANIZE_HEADING}
         </h2>
         <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6">
-          Have an idea for a workshop, talk or hackathon? Let’s make it happen together.
+          {FILTER_BAR_ORGANIZE_DESCRIPTION}
         </p>
         <Link
-          href="mailto:codingpundit@nitap.ac.in"
+          href={`mailto:${siteConfig.contactEmail}`}
           className="bg-primary text-primary-foreground mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium transition hover:opacity-90"
         >
-          Propose an event <ArrowRight className="size-4" />
+          {FILTER_BAR_ORGANIZE_LINK_LABEL} <ArrowRight className="size-4" />
         </Link>
       </aside>
     </ContentColumn>
