@@ -1,7 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import argon2 from 'argon2';
-import { Resend } from 'resend';
 import { SignJWT, jwtVerify } from 'jose';
 
 import type {
@@ -235,7 +234,7 @@ export async function requestPasswordReset(input: ForgotPasswordDto): Promise<vo
   const email = input.email.trim().toLowerCase();
   const user = await findAuthUserByEmail(email);
 
-  if (!user || !env.RESEND_API_KEY) {
+  if (!user || !env.BREVO_API_KEY) {
     return;
   }
 
@@ -253,20 +252,30 @@ export async function requestPasswordReset(input: ForgotPasswordDto): Promise<vo
   const resetUrl = new URL('/reset-password', env.WEB_APP_URL);
   resetUrl.searchParams.set('token', rawToken);
 
-  const resend = new Resend(env.RESEND_API_KEY);
-
-  const { error } = await resend.emails.send({
-    from: env.EMAIL_FROM,
-    to: user.email,
-    subject: 'Reset your Coding Pundit password',
-    text: `Use this link to reset your password: ${resetUrl.toString()}\n\nThis link expires in 30 minutes.`,
-    html: `<p>We received a request to reset your Coding Pundit password.</p>
-      <p><a href="${resetUrl.toString()}">Reset your password</a></p>
-      <p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>`,
+  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: {
+      'api-key': env.BREVO_API_KEY,
+      'Content-Type': 'application/json',
+      accept: 'application/json',
+    },
+    body: JSON.stringify({
+      sender: {
+        name: env.EMAIL_FROM_NAME,
+        email: env.EMAIL_FROM_ADDRESS,
+      },
+      to: [{ email: user.email }],
+      subject: 'Reset your Coding Pundit password',
+      textContent: `Use this link to reset your password: ${resetUrl.toString()}\n\nThis link expires in 30 minutes.`,
+      htmlContent: `<p>We received a request to reset your Coding Pundit password.</p>
+        <p><a href="${resetUrl.toString()}">Reset your password</a></p>
+        <p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>`,
+    }),
   });
 
-  if (error) {
-    throw new Error('Unable to send password reset email');
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`Brevo email request failed (${response.status}): ${errorBody}`);
   }
 }
 

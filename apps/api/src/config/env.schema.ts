@@ -30,8 +30,9 @@ export const envSchema = z.object({
     (value) => (value === '' ? undefined : value),
     z.string().min(1).optional(),
   ),
-  RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().min(1).default('Coding Pundit <onboarding@resend.dev>'),
+  BREVO_API_KEY: z.string().optional(),
+  EMAIL_FROM_NAME: z.string().default('Coding Pundit'),
+  EMAIL_FROM_ADDRESS: z.string().email().default('nitin.raghvan@gmail.com'),
   WEB_APP_URL: z.string().url().default('http://localhost:3000'),
   SESSION_SECRET: z
     .string()

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
@@ -58,6 +59,12 @@ export function LoginForm() {
           aria-describedby={errors.email ? 'email-error' : undefined}
         />
       </FormField>
+
+      <div className="-mb-2 flex justify-end">
+        <Link href="/forgot-password" className="text-primary text-sm font-medium hover:underline">
+          Forgot password?
+        </Link>
+      </div>
 
       <FormField id="password" label="Password" error={errors.password}>
         <Input
