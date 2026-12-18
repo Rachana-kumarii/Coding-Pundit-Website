@@ -11,9 +11,10 @@ import {
 
 interface EventRegistrationProps {
   eventId: string;
+  compact?: boolean;
 }
 
-export function EventRegistration({ eventId }: EventRegistrationProps) {
+export function EventRegistration({ eventId, compact = false }: EventRegistrationProps) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -64,10 +65,7 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
   }
 
   return (
-    <section
-      id="registration"
-      className="border-border bg-muted/30 mt-8 scroll-mt-24 rounded-xl border p-5"
-    >
+    <section className="border-border bg-muted/30 mt-8 rounded-xl border p-5">
       <h2 className="text-lg font-semibold">Event registration</h2>
 
       {loading ? (
