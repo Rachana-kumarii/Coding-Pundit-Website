@@ -87,3 +87,70 @@ export async function deleteAuthSessionsByTokenHash(tokenHash: string): Promise<
     where: { tokenHash },
   });
 }
+
+export async function createPasswordResetToken(data: {
+  tokenHash: string;
+  userId: string;
+  expiresAt: Date;
+}) {
+  return prisma.passwordResetToken.create({ data });
+}
+
+export async function findPasswordResetTokenByHash(tokenHash: string) {
+  return prisma.passwordResetToken.findUnique({
+    where: { tokenHash },
+    include: {
+      user: {
+        include: userInclude,
+      },
+    },
+  });
+}
+
+export async function resetPasswordWithToken(data: {
+  tokenId: string;
+  userId: string;
+  passwordHash: string;
+}) {
+  return prisma.$transaction(async (tx) => {
+    const consumed = await tx.passwordResetToken.updateMany({
+      where: {
+        id: data.tokenId,
+        userId: data.userId,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      data: { usedAt: new Date() },
+    });
+
+    if (consumed.count !== 1) {
+      return false;
+    }
+
+    await tx.user.update({
+      where: { id: data.userId },
+      data: { passwordHash: data.passwordHash },
+    });
+
+    await tx.passwordResetToken.updateMany({
+      where: {
+        userId: data.userId,
+        usedAt: null,
+      },
+      data: { usedAt: new Date() },
+    });
+
+    await tx.session.deleteMany({
+      where: { userId: data.userId },
+    });
+
+    return true;
+  });
+}
+
+export async function invalidatePasswordResetTokens(userId: string): Promise<{ count: number }> {
+  return prisma.passwordResetToken.updateMany({
+    where: { userId, usedAt: null },
+    data: { usedAt: new Date() },
+  });
+}

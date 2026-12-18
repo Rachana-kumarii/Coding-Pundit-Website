@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import { prisma } from '@pundit/db';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -307,5 +307,72 @@ describe('Authentication API', () => {
     });
 
     expect(refresh.statusCode).toBe(401);
+  });
+
+  it('resets password with a valid token and invalidates sessions', async () => {
+    const email = newEmail();
+    await register(email);
+    await activateUser(email);
+
+    const login = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      payload: { email, password },
+    });
+    const refreshCookie = getCookiePair(login, 'pundit_refresh');
+
+    const token = randomUUID();
+    await prisma.passwordResetToken.create({
+      data: {
+        tokenHash: createHash('sha256').update(token).digest('hex'),
+        userId: (await prisma.user.findUniqueOrThrow({ where: { email } })).id,
+        expiresAt: new Date(Date.now() + 30 * 60 * 1000),
+      },
+    });
+
+    const reset = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/reset-password',
+      payload: { token, password: 'NewStrongPassword123' },
+    });
+
+    expect(reset.statusCode).toBe(200);
+
+    const oldSession = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/refresh',
+      headers: { cookie: refreshCookie },
+    });
+    expect(oldSession.statusCode).toBe(401);
+
+    const newLogin = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/login',
+      payload: { email, password: 'NewStrongPassword123' },
+    });
+    expect(newLogin.statusCode).toBe(200);
+  });
+
+  it('rejects an expired password reset token', async () => {
+    const email = newEmail();
+    await register(email);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const token = randomUUID();
+
+    await prisma.passwordResetToken.create({
+      data: {
+        tokenHash: createHash('sha256').update(token).digest('hex'),
+        userId: user.id,
+        expiresAt: new Date(Date.now() - 1000),
+      },
+    });
+
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/reset-password',
+      payload: { token, password: 'NewStrongPassword123' },
+    });
+
+    expect(response.statusCode).toBe(401);
   });
 });

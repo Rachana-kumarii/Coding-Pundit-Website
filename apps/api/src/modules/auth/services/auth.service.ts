@@ -1,9 +1,18 @@
 import { createHash, randomBytes } from 'node:crypto';
 
 import argon2 from 'argon2';
+import { Resend } from 'resend';
 import { SignJWT, jwtVerify } from 'jose';
 
-import type { CurrentUser, LoginDto, Permission, RegisterDto, StudyYear } from '@pundit/contracts';
+import type {
+  CurrentUser,
+  ForgotPasswordDto,
+  LoginDto,
+  Permission,
+  RegisterDto,
+  ResetPasswordDto,
+  StudyYear,
+} from '@pundit/contracts';
 
 import { env } from '@/config';
 import { ConflictError, ForbiddenError, UnauthenticatedError } from '@/lib/errors';
@@ -17,6 +26,10 @@ import {
   findAuthUserByEmail,
   findAuthUserById,
   updateAuthSession,
+  createPasswordResetToken,
+  findPasswordResetTokenByHash,
+  invalidatePasswordResetTokens,
+  resetPasswordWithToken,
 } from '../repositories/auth.repository';
 
 const ACCESS_TOKEN_TTL = 15 * 60;
@@ -215,3 +228,69 @@ export async function getCurrentUserFromAccessToken(token: string) {
 
   return toCurrentUser(user);
 }
+
+const PASSWORD_RESET_TOKEN_TTL = 30 * 60;
+
+export async function requestPasswordReset(input: ForgotPasswordDto): Promise<void> {
+  const email = input.email.trim().toLowerCase();
+  const user = await findAuthUserByEmail(email);
+
+  if (!user || !env.RESEND_API_KEY) {
+    return;
+  }
+
+  await invalidatePasswordResetTokens(user.id);
+
+  const rawToken = randomBytes(32).toString('base64url');
+  const tokenHash = hashToken(rawToken);
+
+  await createPasswordResetToken({
+    tokenHash,
+    userId: user.id,
+    expiresAt: new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL * 1000),
+  });
+
+  const resetUrl = new URL('/reset-password', env.WEB_APP_URL);
+  resetUrl.searchParams.set('token', rawToken);
+
+  const resend = new Resend(env.RESEND_API_KEY);
+
+  const { error } = await resend.emails.send({
+    from: env.EMAIL_FROM,
+    to: user.email,
+    subject: 'Reset your Coding Pundit password',
+    text: `Use this link to reset your password: ${resetUrl.toString()}\n\nThis link expires in 30 minutes.`,
+    html: `<p>We received a request to reset your Coding Pundit password.</p>
+      <p><a href="${resetUrl.toString()}">Reset your password</a></p>
+      <p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>`,
+  });
+
+  if (error) {
+    throw new Error('Unable to send password reset email');
+  }
+}
+
+export async function resetUserPassword(input: ResetPasswordDto): Promise<void> {
+  const tokenHash = hashToken(input.token);
+  const resetToken = await findPasswordResetTokenByHash(tokenHash);
+
+  if (!resetToken || resetToken.usedAt || resetToken.expiresAt <= new Date()) {
+    throw new UnauthenticatedError('Invalid or expired password reset link');
+  }
+
+  const passwordHash = await argon2.hash(input.password, {
+    type: argon2.argon2id,
+  });
+
+  const updated = await resetPasswordWithToken({
+    tokenId: resetToken.id,
+    userId: resetToken.userId,
+    passwordHash,
+  });
+
+  if (!updated) {
+    throw new UnauthenticatedError('Invalid or expired password reset link');
+  }
+}
+
+export const PASSWORD_RESET_TOKEN_TTL_SECONDS = PASSWORD_RESET_TOKEN_TTL;
