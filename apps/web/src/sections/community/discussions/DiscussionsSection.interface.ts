@@ -1,3 +1,5 @@
+import type { DiscussionLink } from '@/features/community';
+
 export interface DiscussionListItem {
   id: string;
   title: string;
@@ -5,11 +7,13 @@ export interface DiscussionListItem {
   categoryId: string;
   categoryName: string;
   tag: string;
+  link: DiscussionLink;
 }
 
 export interface DiscussionCategoryOption {
   id: string;
   name: string;
+  count: number;
 }
 
 export interface DiscussionsViewProps {

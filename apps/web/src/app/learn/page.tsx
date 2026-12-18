@@ -13,9 +13,10 @@ export default function LearnPage() {
   return (
     <>
       <PageHeader
+        size="compact"
         eyebrow="Learning hub"
-        title="Learn. Build. Become a better developer."
-        description="Structured learning paths to help you master computer science fundamentals, build real projects and grow as a developer."
+        title="Learn by doing, one small step at a time."
+        description="Open a lesson, run the code, move on. We remember where you stopped."
       />
       <LearnTracksSection />
     </>

@@ -1,21 +1,19 @@
+import { CalendarPlus } from 'lucide-react';
+
+import { buttonVariants } from '@pundit/ui';
+
+import { getContestCalendarUrl } from '../../lib/get-contest-calendar-url';
+import { formatContestDate } from '../../lib/format-contest-date';
 import type { Contest } from '../../interfaces/contest.interface';
 
 interface ContestCardProps {
   contest: Contest;
+  isPast?: boolean;
 }
 
-export function ContestCard({ contest }: ContestCardProps) {
-  const startDate = new Intl.DateTimeFormat('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'Asia/Kolkata',
-  }).format(new Date(contest.startsAt));
-
+export function ContestCard({ contest, isPast = false }: ContestCardProps) {
   return (
-    <article className="border-border bg-card flex flex-col gap-4 rounded-2xl border p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md sm:p-6">
+    <article className="border-border bg-card rounded-card flex flex-col gap-4 border p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-muted-foreground text-sm font-medium">{contest.platform}</span>
 
@@ -32,22 +30,34 @@ export function ContestCard({ contest }: ContestCardProps) {
 
       <div className="border-border mt-auto flex flex-wrap items-center justify-between gap-3 border-t pt-4">
         <div>
-          <p className="text-foreground text-sm font-semibold">{startDate}</p>
+          <p className="text-foreground text-sm font-semibold">
+            {formatContestDate(contest.startsAt)}
+          </p>
 
           <p className="text-muted-foreground mt-1 text-xs">{contest.duration}</p>
         </div>
 
-        {contest.registrationUrl ? (
+        {contest.registrationUrl && !isPast ? (
           <a
             href={contest.registrationUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-primary text-primary-foreground rounded-lg px-4 py-2.5 text-sm font-semibold transition hover:opacity-90"
+            className={buttonVariants({ size: 'sm' })}
           >
-            View Details
+            View details
           </a>
+        ) : isPast ? (
+          <span className="text-muted-foreground text-sm font-medium">Finished</span>
         ) : (
-          <span className="text-muted-foreground text-sm font-medium">Details coming soon</span>
+          <a
+            href={getContestCalendarUrl(contest)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          >
+            <CalendarPlus />
+            Add to calendar
+          </a>
         )}
       </div>
     </article>

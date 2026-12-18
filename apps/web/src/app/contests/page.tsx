@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { ContestsListSection } from '@/sections/contests/contests-list/ContestsListSection';
+import { ContestsListSection } from '@/sections/contests/contests-list';
 
 export const revalidate = 3600;
 

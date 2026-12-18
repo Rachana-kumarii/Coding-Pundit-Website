@@ -1,6 +1,13 @@
+import type { Route } from 'next';
+
 export interface DiscussionCategory {
   id: string;
   name: string;
+}
+
+export interface DiscussionLink {
+  label: string;
+  href: Route;
 }
 
 export interface Discussion {
@@ -9,4 +16,5 @@ export interface Discussion {
   excerpt: string;
   categoryId: DiscussionCategory['id'];
   tag: string;
+  link: DiscussionLink;
 }

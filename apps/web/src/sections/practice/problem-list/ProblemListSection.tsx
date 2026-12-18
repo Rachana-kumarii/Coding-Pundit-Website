@@ -17,9 +17,10 @@ export async function ProblemListSection() {
   return (
     <>
       <PageHeader
+        size="compact"
         eyebrow="DSA practice"
         title="Sharpen your problem-solving skills."
-        description="Practice data structures and algorithms, track your progress and prepare for technical interviews."
+        description="Not sure where to begin? Just solve the one we picked for you."
       />
       <ProblemListView problems={problems} hasError={hasError} />
     </>
