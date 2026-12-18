@@ -1,1 +1,1 @@
-﻿export { GoogleAuthButton } from './GoogleAuthButton';
+export { GoogleAuthButton } from './GoogleAuthButton';

@@ -15,8 +15,8 @@ export function LoginSection() {
       <h1 className="text-foreground text-3xl font-semibold tracking-tight">{LOGIN_TITLE}</h1>
       <p className="text-muted-foreground mt-2">{LOGIN_DESCRIPTION}</p>
       <div className="mt-8">
-        <GoogleAuthButton />
         <LoginForm />
+        <GoogleAuthButton />
       </div>
       <p className="text-muted-foreground mt-8 text-center text-sm">
         {LOGIN_SWITCH_PROMPT}{' '}

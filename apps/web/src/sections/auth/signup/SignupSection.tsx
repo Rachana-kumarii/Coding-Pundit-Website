@@ -15,8 +15,8 @@ export function SignupSection() {
       <h1 className="text-foreground text-3xl font-semibold tracking-tight">{SIGNUP_TITLE}</h1>
       <p className="text-muted-foreground mt-2">{SIGNUP_DESCRIPTION}</p>
       <div className="mt-8">
-        <GoogleAuthButton />
         <SignupForm />
+        <GoogleAuthButton />
       </div>
       <p className="text-muted-foreground mt-8 text-center text-sm">
         {SIGNUP_SWITCH_PROMPT}{' '}
