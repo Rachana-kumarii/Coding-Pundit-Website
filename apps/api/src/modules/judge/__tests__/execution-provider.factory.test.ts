@@ -15,6 +15,8 @@ function createConfig(overrides: Partial<Env> = {}): Env {
     DATABASE_URL: 'postgresql://test:test@localhost:5432/test',
     CODE_EXECUTION_PROVIDER: 'mock',
     SESSION_SECRET: 'a'.repeat(32),
+    EMAIL_FROM: 'Coding Pundit <onboarding@resend.dev>',
+    WEB_APP_URL: 'http://localhost:3000',
     CORS_ORIGINS: ['http://localhost:3000'],
     ...overrides,
   };
