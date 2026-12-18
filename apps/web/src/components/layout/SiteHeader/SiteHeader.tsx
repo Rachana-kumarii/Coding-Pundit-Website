@@ -41,7 +41,9 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
           scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
         },
       );
+
       const active = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+
       gsap.set(indicatorRef.current, {
         x: active?.offsetLeft ?? 0,
         width: active?.offsetWidth ?? 0,
@@ -54,6 +56,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
   useGSAP(
     () => {
       if (!isMenuOpen || !window.matchMedia(MOTION_OK_QUERY).matches) return;
+
       gsap.from('[data-menu-item]', {
         y: 24,
         autoAlpha: 0,
@@ -76,20 +79,26 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
   };
 
   const closeMenu = () => setIsMenuOpen(false);
+
   const handleLogout = async () => {
     if (await onLogout()) setIsMenuOpen(false);
   };
+
   const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+
   const isRaised = isScrolled || isMenuOpen;
+
   const canManageContent =
     currentUser?.isSuperAdmin ||
     currentUser?.permissions.some(
       (permission) => permission === 'content:read' || permission === 'content:write',
     ) ||
     false;
+
   const roleLabel = currentUser?.isSuperAdmin
     ? 'Super Admin'
     : currentUser?.roles.map((role) => role.name).join(', ') || 'Student';
+
   const initials =
     currentUser?.fullName
       .split(' ')
@@ -97,6 +106,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
       .slice(0, 2)
       .map((part) => part[0]?.toUpperCase())
       .join('') || 'U';
+
   const profileLinks: { href: Route; label: string }[] = [
     { href: '/settings/profile', label: 'My Profile & Settings' },
     { href: '/learn', label: 'My Learning' },
@@ -109,10 +119,12 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
           { href: '/admin/events' as Route, label: 'Manage Events' },
         ]
       : []),
-  ] as const;
+  ];
+
+  const logoutButtonClass = cn(buttonVariants({ size: 'sm' }), 'w-full rounded-full');
 
   return (
-    <header ref={ref} className="sticky top-0 z-50 h-20 px-3 pt-3 sm:px-5">
+    <header ref={ref} className="sticky top-0 z-50 h-20 w-full min-w-0 px-3 pt-3 sm:px-5">
       <div
         ref={progressRef}
         className="from-primary to-gold fixed inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-gradient-to-r"
@@ -120,15 +132,17 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
 
       <div
         className={cn(
-          'mx-auto flex h-14 items-center justify-between gap-6 rounded-full border pl-4 pr-2 transition-all duration-700 ease-[var(--ease-out-expo)]',
+          'mx-auto flex h-14 w-full min-w-0 items-center justify-between gap-2 rounded-full border pl-3 pr-2 transition-all duration-700 ease-[var(--ease-out-expo)] sm:gap-3 sm:pl-4',
           isRaised
             ? 'border-border bg-card/75 max-w-5xl shadow-lg shadow-black/5 backdrop-blur-xl'
             : 'max-w-6xl border-transparent bg-transparent',
         )}
       >
-        <SiteLogo />
+        <div className="shrink-0">
+          <SiteLogo />
+        </div>
 
-        <nav aria-label="Primary" className="hidden md:block">
+        <nav aria-label="Primary" className="hidden min-w-0 flex-1 justify-center xl:flex">
           <ul
             ref={navRef}
             className="relative flex items-center"
@@ -141,6 +155,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
               aria-hidden="true"
               className="bg-secondary absolute left-0 top-0 h-full rounded-full opacity-0"
             />
+
             {primaryNav.map((item) => (
               <li key={item.href}>
                 <Link
@@ -149,7 +164,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                   onMouseEnter={(event) => moveIndicator(event.currentTarget)}
                   onFocus={(event) => moveIndicator(event.currentTarget)}
                   className={cn(
-                    'hover:text-foreground relative block rounded-full px-4 py-2 text-sm transition-colors',
+                    'hover:text-foreground relative block rounded-full px-2.5 py-2 text-sm transition-colors 2xl:px-3',
                     isActive(item.href)
                       ? 'text-secondary-foreground font-medium'
                       : 'text-muted-foreground',
@@ -162,7 +177,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-1 md:flex">
+        <div className="hidden shrink-0 items-center gap-1 xl:flex">
           {currentUser ? (
             <details className="group relative">
               <summary className="hover:bg-secondary flex cursor-pointer list-none items-center gap-2 rounded-full px-2 py-1.5">
@@ -174,12 +189,14 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                   ▾
                 </span>
               </summary>
+
               <div className="bg-card border-border absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border p-3 shadow-xl">
                 <div className="border-border border-b px-3 pb-3">
                   <p className="truncate text-sm font-semibold">{currentUser.fullName}</p>
                   <p className="text-muted-foreground truncate text-xs">{currentUser.email}</p>
                   <p className="text-primary mt-1 text-xs font-medium">{roleLabel}</p>
                 </div>
+
                 <div className="py-2">
                   {profileLinks.map((item) => (
                     <Link
@@ -191,11 +208,8 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                     </Link>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
-                >
+
+                <button type="button" onClick={handleLogout} className={logoutButtonClass}>
                   Log out
                 </button>
               </div>
@@ -208,6 +222,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
               >
                 {accountNav.login.label}
               </Link>
+
               <Link
                 href={accountNav.signup.href}
                 className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
@@ -226,7 +241,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
           aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
           className={cn(
             buttonVariants({ variant: 'ghost', size: 'icon' }),
-            'rounded-full md:hidden',
+            'shrink-0 rounded-full xl:hidden',
           )}
         >
           {isMenuOpen ? <X /> : <Menu />}
@@ -238,7 +253,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
           <nav
             id="mobile-menu"
             aria-label="Mobile"
-            className="border-border bg-card/95 motion-safe:animate-fade-in mx-auto mt-2 flex max-w-5xl flex-col gap-1 rounded-3xl border p-3 shadow-xl backdrop-blur-xl md:hidden"
+            className="border-border bg-card/95 motion-safe:animate-fade-in mx-auto mt-2 flex max-h-[calc(100dvh-6rem)] w-full max-w-6xl flex-col gap-1 overflow-y-auto rounded-3xl border p-3 shadow-xl backdrop-blur-xl xl:hidden"
           >
             {primaryNav.map((item) => (
               <Link
@@ -257,18 +272,21 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                 {item.label}
               </Link>
             ))}
+
             {currentUser ? (
               <div data-menu-item className="border-border mt-2 border-t pt-3">
                 <div className="flex items-center gap-3 px-3 pb-3">
                   <span className="bg-primary text-primary-foreground flex size-10 items-center justify-center rounded-full text-sm font-semibold">
                     {initials}
                   </span>
+
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold">{currentUser.fullName}</p>
                     <p className="text-muted-foreground truncate text-xs">{currentUser.email}</p>
                     <p className="text-primary text-xs font-medium">{roleLabel}</p>
                   </div>
                 </div>
+
                 <div className="grid grid-cols-2 gap-1">
                   {profileLinks.map((item) => (
                     <Link
@@ -281,10 +299,11 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                     </Link>
                   ))}
                 </div>
+
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className={cn(buttonVariants({ variant: 'outline' }), 'mt-3 w-full')}
+                  className={cn(logoutButtonClass, 'mt-3')}
                 >
                   Log out
                 </button>
@@ -298,6 +317,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                 >
                   {accountNav.login.label}
                 </Link>
+
                 <Link
                   href={accountNav.signup.href}
                   onClick={closeMenu}
@@ -310,6 +330,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
           </nav>
         )}
       </div>
+
       {sessionError && (
         <p role="alert" className="text-destructive mx-auto mt-2 max-w-5xl text-right text-xs">
           {sessionError}
