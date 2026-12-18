@@ -26,6 +26,10 @@
     scroll-padding-top: 6rem;
   }
 
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }

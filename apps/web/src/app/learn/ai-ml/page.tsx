@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
-import { CurriculumSection, AI_ML_TRACK } from '@/sections/learn/curriculum';
+import { getLearnTrack } from '@/features/learn';
+import { CurriculumSection } from '@/sections/learn/curriculum';
 
-export const metadata: Metadata = {
-  title: AI_ML_TRACK.title,
-  description: AI_ML_TRACK.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const track = await getLearnTrack('ai-ml');
 
-export default function AiMlPage() {
-  return <CurriculumSection track={AI_ML_TRACK} />;
+  return { title: track?.title, description: track?.description };
+}
+
+export default async function AiMlPage() {
+  const track = await getLearnTrack('ai-ml');
+
+  if (!track) notFound();
+
+  return <CurriculumSection track={track} />;
 }

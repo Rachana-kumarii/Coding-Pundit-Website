@@ -1,14 +1,20 @@
 'use client';
 
-import Link from 'next/link';
 import type { Route } from 'next';
-import { Search, Code2 } from 'lucide-react';
+import Link from 'next/link';
+import { ArrowRight, CheckCircle2, Code2, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
-import { cn, EmptyState } from '@pundit/ui';
+import { buttonVariants, EmptyState, Input } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
-import { getUserProblemProgress } from '@/features/problems';
+import {
+  DIFFICULTIES,
+  DIFFICULTY_LABELS,
+  DifficultyBadge,
+  getNextProblem,
+  getUserProblemProgress,
+} from '@/features/problems';
 import type { Problem, ProblemProgress } from '@/features/problems';
 import { getActiveSession } from '@/features/auth';
 
@@ -17,15 +23,13 @@ interface ProblemListViewProps {
   hasError: boolean;
 }
 
-const FIELD_CLASSES =
-  'border-border bg-background text-foreground h-11 rounded-lg border px-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15';
-
-const DIFFICULTIES = ['ALL', 'EASY', 'MEDIUM', 'HARD'] as const;
+const FILTERS = ['ALL', ...DIFFICULTIES] as const;
 
 export function ProblemListView({ problems, hasError }: ProblemListViewProps) {
   const [search, setSearch] = useState('');
-  const [difficulty, setDifficulty] = useState<(typeof DIFFICULTIES)[number]>('ALL');
+  const [difficulty, setDifficulty] = useState<(typeof FILTERS)[number]>('ALL');
   const [progress, setProgress] = useState<ProblemProgress[]>([]);
+  const [isProgressReady, setIsProgressReady] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -40,7 +44,9 @@ export function ProblemListView({ problems, hasError }: ProblemListViewProps) {
 
         if (active) setProgress(userProgress);
       } catch {
-        // Keep the public problem list usable if progress is unavailable.
+        if (active) setProgress([]);
+      } finally {
+        if (active) setIsProgressReady(true);
       }
     }
 
@@ -74,139 +80,149 @@ export function ProblemListView({ problems, hasError }: ProblemListViewProps) {
     });
   }, [problems, search, difficulty]);
 
-  const counts = {
-    total: problems.length,
-    easy: problems.filter((problem) => problem.difficulty === 'EASY').length,
-    medium: problems.filter((problem) => problem.difficulty === 'MEDIUM').length,
-    hard: problems.filter((problem) => problem.difficulty === 'HARD').length,
+  const nextProblem = getNextProblem(problems, progressByProblemId);
+
+  const countByFilter = {
+    ALL: problems.length,
+    EASY: problems.filter((problem) => problem.difficulty === 'EASY').length,
+    MEDIUM: problems.filter((problem) => problem.difficulty === 'MEDIUM').length,
+    HARD: problems.filter((problem) => problem.difficulty === 'HARD').length,
   };
 
-  return (
-    <ContentColumn className="py-12 sm:py-16">
-      <div className="grid gap-3 sm:grid-cols-4">
-        {[
-          { label: 'Total problems', value: counts.total },
-          { label: 'Easy', value: counts.easy },
-          { label: 'Medium', value: counts.medium },
-          { label: 'Hard', value: counts.hard },
-        ].map((item) => (
-          <div key={item.label} className="border-border bg-card rounded-xl border p-4">
-            <p className="text-muted-foreground text-sm">{item.label}</p>
-            <p className="text-foreground mt-2 text-2xl font-semibold tabular-nums">{item.value}</p>
-          </div>
-        ))}
-      </div>
+  if (problems.length === 0) {
+    return (
+      <ContentColumn className="py-10 sm:py-12">
+        <EmptyState
+          icon={<Code2 />}
+          title={hasError ? 'Unable to load problems' : 'No problems published yet'}
+          description={
+            hasError
+              ? 'Please try again in a little while.'
+              : 'Published coding problems will appear here once they are added.'
+          }
+        />
+        <div className="mt-6 text-center">
+          <Link href="/learn/dsa" className={buttonVariants()}>
+            Learn DSA meanwhile
+            <ArrowRight />
+          </Link>
+        </div>
+      </ContentColumn>
+    );
+  }
 
-      <div className="border-border bg-card mt-8 flex flex-col gap-3 rounded-xl border p-4 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="text-muted-foreground absolute left-3 top-1/2 size-4 -translate-y-1/2" />
-          <input
+  return (
+    <ContentColumn className="space-y-8 py-10 sm:py-12">
+      {!isProgressReady && (
+        <div
+          aria-hidden="true"
+          className="bg-muted rounded-card h-56 motion-safe:animate-pulse sm:h-40"
+        />
+      )}
+
+      {isProgressReady && nextProblem && (
+        <Link
+          href={`/practice/${nextProblem.problem.slug}` as Route}
+          className="bg-ink text-ink-foreground rounded-card focus-visible:outline-primary group flex min-h-56 flex-col justify-between gap-6 p-6 focus-visible:outline-2 focus-visible:outline-offset-4 sm:min-h-40 sm:flex-row sm:items-center sm:p-8"
+        >
+          <div className="min-w-0">
+            <p className="text-gold font-mono text-xs uppercase tracking-[0.2em]">
+              {nextProblem.isStarted ? 'Finish what you started' : 'Solve this next'}
+            </p>
+            <h2 className="mt-3 text-2xl font-semibold tracking-tight">
+              {nextProblem.problem.title}
+            </h2>
+            <p className="text-ink-foreground/70 mt-2 text-sm">
+              {[
+                DIFFICULTY_LABELS[nextProblem.problem.difficulty],
+                ...nextProblem.problem.tags.slice(0, 2).map(({ tag }) => tag.name),
+              ].join(' · ')}
+            </p>
+          </div>
+          <span className={buttonVariants({ variant: 'light', size: 'lg' })}>
+            {nextProblem.isStarted ? 'Continue' : 'Start solving'}
+            <ArrowRight className="transition-transform group-hover:translate-x-1" />
+          </span>
+        </Link>
+      )}
+
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div role="group" aria-label="Filter by difficulty" className="flex flex-wrap gap-2">
+          {FILTERS.map((item) => (
+            <button
+              key={item}
+              type="button"
+              aria-pressed={difficulty === item}
+              onClick={() => setDifficulty(item)}
+              className={buttonVariants({
+                variant: difficulty === item ? 'primary' : 'outline',
+                size: 'sm',
+              })}
+            >
+              {item === 'ALL' ? 'All' : DIFFICULTY_LABELS[item]}
+              <span className="tabular-nums opacity-70">{countByFilter[item]}</span>
+            </button>
+          ))}
+        </div>
+        <div className="relative lg:w-80">
+          <Search className="text-muted-foreground pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2" />
+          <Input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search problems or topics..."
+            placeholder="Search problems or topics"
             aria-label="Search problems"
-            className={cn(FIELD_CLASSES, 'w-full pl-9')}
+            className="pl-11"
           />
         </div>
-
-        <select
-          value={difficulty}
-          onChange={(event) => setDifficulty(event.target.value as (typeof DIFFICULTIES)[number])}
-          aria-label="Filter by difficulty"
-          className={cn(FIELD_CLASSES, 'sm:w-44')}
-        >
-          {DIFFICULTIES.map((item) => (
-            <option key={item} value={item}>
-              {item === 'ALL' ? 'All difficulties' : item}
-            </option>
-          ))}
-        </select>
       </div>
 
-      <div className="mt-8">
-        {hasError ? (
-          <EmptyState
-            icon={<Code2 />}
-            title="Unable to load problems"
-            description="The problem service is currently unavailable. Please try again later."
-          />
-        ) : visibleProblems.length === 0 ? (
-          <EmptyState
-            icon={<Code2 />}
-            title={problems.length === 0 ? 'No problems published yet' : 'No matching problems'}
-            description={
-              problems.length === 0
-                ? 'Published coding problems will appear here once they are added.'
-                : 'Try changing your search or difficulty filter.'
-            }
-          />
-        ) : (
-          <div className="border-border overflow-hidden rounded-xl border">
-            <div className="bg-muted/40 text-muted-foreground hidden grid-cols-[minmax(0,1fr)_120px_100px] gap-4 px-5 py-3 text-xs font-medium uppercase tracking-wide sm:grid">
-              <span>Problem</span>
-              <span>Difficulty</span>
-              <span className="text-right">Topics</span>
-            </div>
+      {visibleProblems.length === 0 ? (
+        <EmptyState
+          icon={<Code2 />}
+          title="No matching problems"
+          description="Try another search or difficulty."
+        />
+      ) : (
+        <ul className="border-border bg-card divide-border rounded-card divide-y overflow-hidden border">
+          {visibleProblems.map((problem) => {
+            const status = progressByProblemId.get(problem.id)?.status;
 
-            <div className="divide-border divide-y">
-              {visibleProblems.map((problem) => (
+            return (
+              <li key={problem.id}>
                 <Link
-                  key={problem.id}
                   href={`/practice/${problem.slug}` as Route}
-                  className="hover:bg-muted/30 grid gap-3 px-5 py-4 transition sm:grid-cols-[minmax(0,1fr)_120px_100px] sm:items-center sm:gap-4"
+                  className="hover:bg-muted/60 focus-visible:bg-muted group flex items-center gap-4 px-5 py-4 transition-colors focus-visible:outline-none"
                 >
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-foreground font-medium">{problem.title}</p>
-                      {progressByProblemId.get(problem.id)?.status === 'SOLVED' && (
-                        <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-600">
-                          Solved
-                        </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-foreground flex items-center gap-2 font-medium">
+                      {problem.title}
+                      {status === 'SOLVED' && (
+                        <CheckCircle2
+                          aria-label="Solved"
+                          className="text-primary size-4 shrink-0"
+                        />
                       )}
-                      {progressByProblemId.get(problem.id)?.status === 'ATTEMPTED' && (
-                        <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs font-medium">
+                      {status === 'ATTEMPTED' && (
+                        <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs">
                           Attempted
                         </span>
                       )}
-                    </div>
-                    <p className="text-muted-foreground mt-1 line-clamp-2 text-sm">
-                      {problem.description}
+                    </p>
+                    <p className="text-muted-foreground mt-1 truncate text-sm">
+                      {problem.tags.length > 0
+                        ? problem.tags.map(({ tag }) => tag.name).join(' · ')
+                        : problem.description}
                     </p>
                   </div>
-
-                  <span
-                    className={cn(
-                      'w-fit rounded-full px-2.5 py-1 text-xs font-medium',
-                      problem.difficulty === 'EASY' && 'bg-emerald-500/10 text-emerald-600',
-                      problem.difficulty === 'MEDIUM' && 'bg-amber-500/10 text-amber-600',
-                      problem.difficulty === 'HARD' && 'bg-rose-500/10 text-rose-600',
-                    )}
-                  >
-                    {problem.difficulty}
-                  </span>
-
-                  <div className="flex flex-wrap justify-start gap-1 sm:justify-end">
-                    {problem.tags.slice(0, 2).map(({ tag }) => (
-                      <span
-                        key={tag.id}
-                        className="bg-muted text-muted-foreground rounded-md px-2 py-1 text-xs"
-                      >
-                        {tag.name}
-                      </span>
-                    ))}
-                    {problem.tags.length > 2 && (
-                      <span className="text-muted-foreground self-center text-xs">
-                        +{problem.tags.length - 2}
-                      </span>
-                    )}
-                  </div>
+                  <DifficultyBadge difficulty={problem.difficulty} />
+                  <ArrowRight className="text-muted-foreground group-hover:text-primary hidden size-4 shrink-0 transition-transform group-hover:translate-x-1 sm:block" />
                 </Link>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </ContentColumn>
   );
 }

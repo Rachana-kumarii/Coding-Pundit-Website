@@ -7,11 +7,16 @@ export const FILTER_BAR_SECTION_DESCRIPTION =
 
 export const FILTER_BAR_SECTION_SEARCH_PLACEHOLDER = 'Search events...';
 
-export const FILTER_BAR_SECTION_SEARCH_BUTTON = 'Search';
-
 export const FILTER_BAR_SECTION_EMPTY_TITLE = 'No events match';
 
 export const FILTER_BAR_SECTION_EMPTY_MESSAGE = 'Try another search, status or category.';
+
+export const FILTER_BAR_NO_EVENTS_TITLE = 'No events announced yet';
+
+export const FILTER_BAR_NO_EVENTS_MESSAGE =
+  'New workshops, contests and talks will show up here as soon as they are announced.';
+
+export const FILTER_BAR_UPCOMING_EVENTS_HEADING = 'Upcoming events';
 
 export const FILTER_BAR_PAST_EVENTS_HEADING = 'Past events';
 
@@ -20,7 +25,7 @@ export const FILTER_BAR_PAST_EVENTS_DESCRIPTION =
 
 export const FILTER_BAR_GALLERY_HEADING = 'Event gallery';
 
-export const FILTER_BAR_GALLERY_DESCRIPTION = 'A few moments from our past events.';
+export const FILTER_BAR_GALLERY_DESCRIPTION = 'Tap a photo to see it in full.';
 
 export const FILTER_BAR_GALLERY_LINK_LABEL = 'View gallery';
 
@@ -34,7 +39,7 @@ export const FILTER_BAR_ORGANIZE_LINK_LABEL = 'Propose an event';
 export const FILTER_BAR_ALL_CATEGORIES = { value: 'all', label: 'All Categories' } as const;
 
 export const FILTER_BAR_STATUS_OPTIONS = [
-  { value: 'all', label: 'All Events' },
+  { value: 'all', label: 'All' },
   { value: 'upcoming', label: 'Upcoming' },
   { value: 'past', label: 'Past' },
 ] as const;

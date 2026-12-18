@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
-import { CurriculumSection, DSA_TRACK } from '@/sections/learn/curriculum';
+import { getLearnTrack } from '@/features/learn';
+import { CurriculumSection } from '@/sections/learn/curriculum';
 
-export const metadata: Metadata = {
-  title: DSA_TRACK.title,
-  description: DSA_TRACK.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const track = await getLearnTrack('dsa');
 
-export default function DsaPage() {
-  return <CurriculumSection track={DSA_TRACK} />;
+  return { title: track?.title, description: track?.description };
+}
+
+export default async function DsaPage() {
+  const track = await getLearnTrack('dsa');
+
+  if (!track) notFound();
+
+  return <CurriculumSection track={track} />;
 }

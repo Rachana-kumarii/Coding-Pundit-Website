@@ -22,6 +22,7 @@ export async function FilterBarSection({ children }: FilterBarSectionProps) {
   return (
     <>
       <PageHeader
+        size="compact"
         eyebrow={FILTER_BAR_SECTION_EYEBROW}
         title={FILTER_BAR_SECTION_HEADING}
         description={FILTER_BAR_SECTION_DESCRIPTION}

@@ -17,6 +17,7 @@ export const placeholderDiscussions: Discussion[] = [
       'Which patterns make array problems click — two pointers, prefix sums, or sliding windows?',
     categoryId: 'dsa',
     tag: 'LeetCode',
+    link: { label: 'Practise problems', href: '/practice' },
   },
   {
     id: '2',
@@ -24,6 +25,7 @@ export const placeholderDiscussions: Discussion[] = [
     excerpt: 'A step-by-step walkthrough for a first deployment, from repository to live URL.',
     categoryId: 'web',
     tag: 'React',
+    link: { label: 'Open web resources', href: '/learn/resources#web-development' },
   },
   {
     id: '3',
@@ -31,5 +33,6 @@ export const placeholderDiscussions: Discussion[] = [
     excerpt: 'Looking for suggestions on scope and tech stack for an AI-powered study assistant.',
     categoryId: 'projects',
     tag: 'AI/ML',
+    link: { label: 'See project ideas', href: '/learn/resources#projects' },
   },
 ];

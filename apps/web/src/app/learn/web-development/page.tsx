@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 
-import { CurriculumSection, WEB_DEVELOPMENT_TRACK } from '@/sections/learn/curriculum';
+import { getLearnTrack } from '@/features/learn';
+import { CurriculumSection } from '@/sections/learn/curriculum';
 
-export const metadata: Metadata = {
-  title: WEB_DEVELOPMENT_TRACK.title,
-  description: WEB_DEVELOPMENT_TRACK.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const track = await getLearnTrack('web-development');
 
-export default function WebDevelopmentPage() {
-  return <CurriculumSection track={WEB_DEVELOPMENT_TRACK} />;
+  return { title: track?.title, description: track?.description };
+}
+
+export default async function WebDevelopmentPage() {
+  const track = await getLearnTrack('web-development');
+
+  if (!track) notFound();
+
+  return <CurriculumSection track={track} />;
 }

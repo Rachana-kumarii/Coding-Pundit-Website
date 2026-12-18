@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 
+import { env } from '@/lib/env';
+
 interface EventShareActionsProps {
   title: string;
   slug: string;
@@ -10,7 +12,7 @@ interface EventShareActionsProps {
 export function EventShareActions({ title, slug }: EventShareActionsProps) {
   const [copied, setCopied] = useState(false);
 
-  const eventUrl = `${window.location.origin}/events/${encodeURIComponent(slug)}`;
+  const eventUrl = `${env.siteUrl}/events/${encodeURIComponent(slug)}`;
 
   async function copyLink() {
     try {
@@ -27,7 +29,7 @@ export function EventShareActions({ title, slug }: EventShareActionsProps) {
       try {
         await navigator.share({ title, text: `Check out this event: ${title}`, url: eventUrl });
       } catch {
-        // User cancelled the native share dialog.
+        return;
       }
     } else {
       await copyLink();

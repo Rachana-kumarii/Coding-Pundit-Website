@@ -29,11 +29,20 @@ export async function DiscussionsSection() {
     categoryId: discussion.categoryId,
     categoryName: categoryNames.get(discussion.categoryId) ?? discussion.categoryId,
     tag: discussion.tag,
+    link: discussion.link,
   }));
+
+  const categoryOptions = categories
+    .map((category) => ({
+      ...category,
+      count: items.filter((item) => item.categoryId === category.id).length,
+    }))
+    .filter((category) => category.count > 0);
 
   return (
     <>
       <PageHeader
+        size="compact"
         eyebrow={DISCUSSIONS_EYEBROW}
         title={DISCUSSIONS_TITLE}
         description={DISCUSSIONS_DESCRIPTION}
@@ -43,8 +52,8 @@ export async function DiscussionsSection() {
           {DISCUSSIONS_PREVIEW_NOTICE}
         </Badge>
       </PageHeader>
-      <ContentColumn className="py-16">
-        <DiscussionsView categories={categories} discussions={items} />
+      <ContentColumn className="py-10 sm:py-12">
+        <DiscussionsView categories={categoryOptions} discussions={items} />
       </ContentColumn>
     </>
   );
