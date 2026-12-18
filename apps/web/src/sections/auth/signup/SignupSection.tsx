@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { SignupForm } from '@/features/auth';
+import { GoogleAuthButton, SignupForm } from '@/features/auth';
 
 import {
   SIGNUP_DESCRIPTION,
@@ -15,6 +15,7 @@ export function SignupSection() {
       <h1 className="text-foreground text-3xl font-semibold tracking-tight">{SIGNUP_TITLE}</h1>
       <p className="text-muted-foreground mt-2">{SIGNUP_DESCRIPTION}</p>
       <div className="mt-8">
+        <GoogleAuthButton />
         <SignupForm />
       </div>
       <p className="text-muted-foreground mt-8 text-center text-sm">

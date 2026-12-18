@@ -21,4 +21,7 @@ export const env = {
       'http://localhost:3000',
     );
   },
+  get isGoogleAuthEnabled(): boolean {
+    return process.env.NEXT_PUBLIC_ENABLE_GOOGLE_AUTH === 'true';
+  },
 };
