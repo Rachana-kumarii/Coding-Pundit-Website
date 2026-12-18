@@ -7,10 +7,10 @@ import {
   FILTER_BAR_SECTION_EYEBROW,
   FILTER_BAR_SECTION_HEADING,
 } from './FilterBarSection.constants';
-import type { FilterBarEventItem } from './FilterBarSection.interface';
+import type { FilterBarEventItem, FilterBarSectionProps } from './FilterBarSection.interface';
 import { FilterBarView } from './FilterBarSection.view';
 
-export async function FilterBarSection() {
+export async function FilterBarSection({ children }: FilterBarSectionProps) {
   const events = await getAllEvents().catch(() => []);
   const photos = await getGalleryPhotos(4);
 
@@ -28,6 +28,7 @@ export async function FilterBarSection() {
       >
         <EventsNav activeTab="events" />
       </PageHeader>
+      {children}
       <FilterBarView items={items} photos={photos} />
     </>
   );

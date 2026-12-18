@@ -20,11 +20,5 @@ export const placeholderEvents: Event[] = [
     startsAt: '2026-10-26T13:30:00.000Z',
     location: 'Computer Centre Lab 2',
     coverImageUrl: null,
-    type: 'Contest',
-    audience: 'All years',
-    seatsLeft: 40,
-    registrationOpen: true,
-    registrationUrl: '/register',
-    detailsUrl: '/events',
   },
 ];

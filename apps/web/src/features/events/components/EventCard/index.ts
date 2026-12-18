@@ -1,2 +1,2 @@
-export { EventCard, FeaturedEventCard } from './EventCard';
+export { EventCard } from './EventCard';
 export type { EventCardProps } from './EventCard.interface';

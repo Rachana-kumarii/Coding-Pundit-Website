@@ -9,10 +9,4 @@ export interface Event {
   startsAt: string;
   location: string;
   coverImageUrl: string | null;
-  type?: string;
-  audience?: string;
-  seatsLeft?: number;
-  registrationOpen?: boolean;
-  registrationUrl?: string;
-  detailsUrl?: string;
 }
