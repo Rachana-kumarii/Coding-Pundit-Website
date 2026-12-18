@@ -1,9 +1,8 @@
 import type { Metadata } from 'next';
-import Script from 'next/script';
 import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 
-import { PRELOADER_SCRIPT, SiteFooter } from '@/components';
+import { InlineScript, PRELOADER_SCRIPT, SiteFooter } from '@/components';
 import { siteConfig } from '@/config';
 import { AuthAwareSiteHeader } from '@/features/auth';
 import { env } from '@/lib/env';
@@ -41,11 +40,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable}`}
     >
       <head>
-        <Script
-          id="preloader-script"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: PRELOADER_SCRIPT }}
-        />
+        <InlineScript html={PRELOADER_SCRIPT} />
       </head>
       <body className="flex min-h-screen flex-col">
         <AuthAwareSiteHeader />
