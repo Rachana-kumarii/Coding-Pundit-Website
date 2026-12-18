@@ -29,13 +29,16 @@ export async function getUpcomingEvents(
   limit: number = DEFAULT_UPCOMING_EVENTS_LIMIT,
 ): Promise<Event[]> {
   return (await fetchAllEvents())
-    .filter(isUpcomingEvent)
+    .filter((event) => isUpcomingEvent(event))
     .sort(byStartDateAscending)
     .slice(0, limit);
 }
 
 export async function getPastEvents(limit?: number): Promise<Event[]> {
-  return (await fetchAllEvents()).filter(isPastEvent).sort(byStartDateDescending).slice(0, limit);
+  return (await fetchAllEvents())
+    .filter((event) => isPastEvent(event))
+    .sort(byStartDateDescending)
+    .slice(0, limit);
 }
 
 export async function getAllEvents(): Promise<Event[]> {

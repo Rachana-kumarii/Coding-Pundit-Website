@@ -64,7 +64,10 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
   }
 
   return (
-    <section className="border-border bg-muted/30 mt-8 rounded-xl border p-5">
+    <section
+      id="registration"
+      className="border-border bg-muted/30 mt-8 scroll-mt-24 rounded-xl border p-5"
+    >
       <h2 className="text-lg font-semibold">Event registration</h2>
 
       {loading ? (
