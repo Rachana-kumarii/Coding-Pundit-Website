@@ -130,10 +130,10 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
 
       <div
         className={cn(
-          'mx-auto flex h-14 w-full min-w-0 max-w-6xl items-center justify-between gap-2 rounded-full border pl-3 pr-2 transition-all duration-700 ease-[var(--ease-out-expo)] sm:gap-3 sm:pl-4',
+          'mx-auto flex h-14 w-full min-w-0 items-center justify-between gap-2 rounded-full border pl-3 pr-2 transition-all duration-700 ease-[var(--ease-out-expo)] sm:gap-3 sm:pl-4',
           isRaised
-            ? 'border-border bg-card/75 shadow-lg shadow-black/5 backdrop-blur-xl'
-            : 'border-transparent bg-transparent',
+            ? 'border-border bg-card/75 max-w-5xl shadow-lg shadow-black/5 backdrop-blur-xl'
+            : 'max-w-6xl border-transparent bg-transparent',
         )}
       >
         <div className="shrink-0">
@@ -255,7 +255,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
           <nav
             id="mobile-menu"
             aria-label="Mobile"
-            className="border-border bg-card/95 motion-safe:animate-fade-in mx-auto mt-2 flex w-full max-w-6xl flex-col gap-1 rounded-3xl border p-3 shadow-xl backdrop-blur-xl xl:hidden"
+            className="border-border bg-card/95 motion-safe:animate-fade-in mx-auto mt-2 flex max-h-[calc(100dvh-6rem)] w-full max-w-6xl flex-col gap-1 overflow-y-auto rounded-3xl border p-3 shadow-xl backdrop-blur-xl xl:hidden"
           >
             {primaryNav.map((item) => (
               <Link
