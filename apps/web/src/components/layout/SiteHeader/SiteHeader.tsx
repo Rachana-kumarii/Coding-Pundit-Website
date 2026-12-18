@@ -121,6 +121,8 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
       : []),
   ];
 
+  const logoutButtonClass = cn(buttonVariants({ size: 'sm' }), 'w-full rounded-full');
+
   return (
     <header ref={ref} className="sticky top-0 z-50 h-20 w-full min-w-0 px-3 pt-3 sm:px-5">
       <div
@@ -207,11 +209,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'w-full')}
-                >
+                <button type="button" onClick={handleLogout} className={logoutButtonClass}>
                   Log out
                 </button>
               </div>
@@ -305,7 +303,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className={cn(buttonVariants({ variant: 'outline' }), 'mt-3 w-full')}
+                  className={cn(logoutButtonClass, 'mt-3')}
                 >
                   Log out
                 </button>
