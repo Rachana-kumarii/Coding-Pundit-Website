@@ -3,102 +3,17 @@
 import { useState } from 'react';
 import { CheckCircle2, ChevronDown, Lightbulb } from 'lucide-react';
 
-type Difficulty = 'Easy' | 'Medium' | 'Hard';
+import { DIFFICULTY_STYLES, PRACTICE_PROBLEMS } from './DsaIntroductionSection.constants';
+import type { PracticeDifficulty } from './DsaIntroductionSection.interface';
 
-const problems: {
-  id: number;
-  title: string;
-  difficulty: Difficulty;
-  topic: string;
-  description: string;
-  example: string;
-  hint: string;
-  solution: string;
-}[] = [
-  {
-    id: 1,
-    title: 'Find the Largest Element',
-    difficulty: 'Easy',
-    topic: 'Arrays',
-    description: 'Given an array of integers, find and return the largest element.',
-    example: 'Input: [10, 25, 8, 40, 15]\nOutput: 40',
-    hint: 'Assume the first element is the largest, then compare every element.',
-    solution:
-      'Initialize max with the first element. Traverse the array and update max whenever a larger element is found.',
-  },
-  {
-    id: 2,
-    title: 'Reverse an Array',
-    difficulty: 'Easy',
-    topic: 'Arrays',
-    description: 'Given an array, reverse its elements without using another array.',
-    example: 'Input: [1, 2, 3, 4, 5]\nOutput: [5, 4, 3, 2, 1]',
-    hint: 'Use two pointers: one at the beginning and one at the end.',
-    solution:
-      'Swap the elements at both pointers, move the left pointer forward and the right pointer backward until they meet.',
-  },
-  {
-    id: 3,
-    title: 'Two Sum',
-    difficulty: 'Medium',
-    topic: 'Arrays',
-    description:
-      'Given an array and a target, return the indices of two numbers whose sum equals the target.',
-    example: 'Input: nums = [2, 7, 11, 15], target = 9\nOutput: [0, 1]',
-    hint: 'For each number, think about the value needed to reach the target.',
-    solution:
-      'Use a HashMap to store previously visited numbers and their indices. For each number, check whether target minus that number is already stored.',
-  },
-  {
-    id: 4,
-    title: 'Maximum Subarray Sum',
-    difficulty: 'Medium',
-    topic: 'Arrays',
-    description: 'Find the maximum sum of a contiguous subarray.',
-    example: 'Input: [-2, 1, -3, 4, -1, 2, 1]\nOutput: 6',
-    hint: 'Consider Kadane’s algorithm. Decide whether to extend the current subarray or start a new one.',
-    solution:
-      'Maintain currentSum and maxSum. At each element, update currentSum to the maximum of the current element or currentSum plus the current element. Update maxSum.',
-  },
-  {
-    id: 5,
-    title: 'Trapping Rain Water',
-    difficulty: 'Hard',
-    topic: 'Arrays',
-    description:
-      'Given an array representing elevation heights, calculate how much rainwater can be trapped.',
-    example: 'Input: [0, 1, 0, 2, 1, 0, 1, 3]\nOutput: 5',
-    hint: 'Think about the maximum height to the left and right of each position.',
-    solution:
-      'Use two pointers with leftMax and rightMax. Process the side with the smaller height and accumulate the difference between its maximum boundary and current height.',
-  },
-  {
-    id: 6,
-    title: 'Longest Substring Without Repeating Characters',
-    difficulty: 'Hard',
-    topic: 'Strings',
-    description: 'Find the length of the longest substring that contains no repeated characters.',
-    example: 'Input: "abcabcbb"\nOutput: 3',
-    hint: 'Use a sliding window and track the last position of each character.',
-    solution:
-      'Maintain a window with two pointers. When a repeated character appears inside the current window, move the left pointer past its previous occurrence.',
-  },
-];
-
-export function PracticeSection() {
-  const [filter, setFilter] = useState<'All' | Difficulty>('All');
+export function PracticeProblems() {
+  const [filter, setFilter] = useState<'All' | PracticeDifficulty>('All');
   const [expanded, setExpanded] = useState<number | null>(null);
   const [completed, setCompleted] = useState<number[]>([]);
 
-  const filteredProblems = problems.filter(
+  const filteredProblems = PRACTICE_PROBLEMS.filter(
     (problem) => filter === 'All' || problem.difficulty === filter,
   );
-
-  const difficultyStyles: Record<Difficulty, string> = {
-    Easy: 'text-green-600 bg-green-500/10',
-    Medium: 'text-yellow-600 bg-yellow-500/10',
-    Hard: 'text-red-600 bg-red-500/10',
-  };
 
   return (
     <section className="space-y-6">
@@ -144,7 +59,7 @@ export function PracticeSection() {
               </div>
 
               <span
-                className={`rounded-full px-3 py-1 text-xs font-semibold ${difficultyStyles[problem.difficulty]}`}
+                className={`rounded-full px-3 py-1 text-xs font-semibold ${DIFFICULTY_STYLES[problem.difficulty]}`}
               >
                 {problem.difficulty}
               </span>

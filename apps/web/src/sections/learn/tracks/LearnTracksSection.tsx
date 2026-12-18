@@ -1,3 +1,4 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 import { ArrowRight, BrainCircuit, Code2, Database, LibraryBig } from 'lucide-react';
 
@@ -95,7 +96,7 @@ export function LearnTracksSection() {
               <div className="border-border mt-7 flex items-center justify-between border-t pt-5">
                 <span className="text-muted-foreground text-xs">{track.level}</span>
                 <Link
-                  href={`/learn/${track.id}`}
+                  href={`/learn/${track.id}` as Route}
                   className="text-primary inline-flex items-center gap-2 text-sm font-medium"
                 >
                   Explore path

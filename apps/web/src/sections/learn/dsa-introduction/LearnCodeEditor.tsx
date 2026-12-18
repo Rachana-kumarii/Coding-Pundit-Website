@@ -7,6 +7,8 @@ import { runCode } from '@/features/problems';
 
 import type { ExecutionResult } from '@pundit/contracts/judge';
 
+import { JAVA_TEMPLATE } from './DsaIntroductionSection.constants';
+
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
   loading: () => (
@@ -15,18 +17,6 @@ const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
     </div>
   ),
 });
-
-const JAVA_TEMPLATE = `import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-
-        // Write your Java code here
-
-        System.out.println("Hello, Coding Pundit!");
-    }
-}`;
 
 export function LearnCodeEditor() {
   const [sourceCode, setSourceCode] = useState(JAVA_TEMPLATE);

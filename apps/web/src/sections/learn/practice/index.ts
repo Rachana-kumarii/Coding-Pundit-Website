@@ -1,1 +1,0 @@
-export { PracticeSection } from './PracticeSection';
