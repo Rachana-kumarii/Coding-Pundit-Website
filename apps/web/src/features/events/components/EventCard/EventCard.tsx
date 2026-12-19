@@ -6,19 +6,20 @@ import { Badge, Card, cn } from '@pundit/ui';
 import { EVENT_CATEGORIES } from '../../constants/event.constants';
 import { formatEventDate } from '../../lib/format-event-date';
 import { getEventDateParts } from '../../lib/get-event-date-parts';
+import { EventRegistration } from '../EventRegistration';
 
 import type { EventCardProps } from './EventCard.interface';
 
-export function EventCard({ event, isUpcoming }: EventCardProps) {
+export function EventCard({ event, isUpcoming, showRegistration = false }: EventCardProps) {
   const { day, month } = getEventDateParts(event.startsAt);
   const category = EVENT_CATEGORIES.find((item) => item.value === event.category);
 
   return (
-    <Link
-      href={`/events/${event.slug}`}
-      className="focus-visible:outline-primary group block h-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4"
-    >
-      <Card className="hover:border-primary/40 group relative h-full overflow-hidden transition-colors">
+    <Card className="hover:border-primary/40 group relative flex h-full flex-col overflow-hidden transition-colors">
+      <Link
+        href={`/events/${event.slug}`}
+        className="focus-visible:outline-primary rounded-card flex flex-1 flex-col focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
         <div className="flex items-start gap-5 p-6">
           <div
             className={cn(
@@ -63,7 +64,13 @@ export function EventCard({ event, isUpcoming }: EventCardProps) {
             {event.location}
           </span>
         </div>
-      </Card>
-    </Link>
+      </Link>
+
+      {showRegistration && isUpcoming && (
+        <div className="px-6 pb-6 pt-2">
+          <EventRegistration eventId={event.id} compact />
+        </div>
+      )}
+    </Card>
   );
 }

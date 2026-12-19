@@ -1,6 +1,10 @@
 'use client';
 
+import { CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
+
+import { Button, buttonVariants } from '@pundit/ui';
 
 import { getActiveSession } from '@/features/auth';
 import {
@@ -11,9 +15,10 @@ import {
 
 interface EventRegistrationProps {
   eventId: string;
+  compact?: boolean;
 }
 
-export function EventRegistration({ eventId }: EventRegistrationProps) {
+export function EventRegistration({ eventId, compact = false }: EventRegistrationProps) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [authenticated, setAuthenticated] = useState(false);
@@ -61,6 +66,37 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (compact) {
+    return (
+      <div>
+        {loading ? (
+          <Button size="sm" className="w-full" disabled>
+            Register
+          </Button>
+        ) : !authenticated ? (
+          <Link href="/login" className={buttonVariants({ size: 'sm', className: 'w-full' })}>
+            Log in to register
+          </Link>
+        ) : status?.isRegistered ? (
+          <p className="text-primary flex h-9 items-center justify-center gap-2 text-sm font-medium">
+            <CheckCircle2 className="size-4" />
+            You&apos;re registered
+          </p>
+        ) : (
+          <Button size="sm" className="w-full" onClick={handleRegister} disabled={submitting}>
+            {submitting ? 'Registering...' : 'Register'}
+          </Button>
+        )}
+
+        {error && (
+          <p role="alert" className="text-destructive mt-2 text-xs">
+            {error}
+          </p>
+        )}
+      </div>
+    );
   }
 
   return (
