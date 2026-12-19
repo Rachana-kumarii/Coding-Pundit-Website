@@ -6,3 +6,4 @@ export * from './judge';
 export * from './problems';
 export * from './submissions';
 export * from './events';
+export * from './daily-challenge';
