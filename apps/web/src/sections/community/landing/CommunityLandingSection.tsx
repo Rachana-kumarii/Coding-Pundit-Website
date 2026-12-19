@@ -1,3 +1,4 @@
+import type { Route } from 'next';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -15,14 +16,13 @@ import {
 
 import { siteConfig } from '@/config/site.config';
 
-const communityTiles = [
-  {
-    title: 'Discussions',
-    description: 'Share ideas, exchange knowledge and connect with fellow developers.',
-    icon: MessageSquare,
-    href: '/community/discussions',
-    available: true,
-  },
+const communityTiles: {
+  title: string;
+  description: string;
+  icon: typeof MessageSquare;
+  href?: Route;
+  available: boolean;
+}[] = [
   {
     title: 'Doubt Corner',
     description: 'Get help with programming concepts, errors and tricky problems.',
