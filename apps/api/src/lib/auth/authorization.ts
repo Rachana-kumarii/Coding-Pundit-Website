@@ -6,6 +6,18 @@ import { getCurrentUserFromAccessToken } from '@/modules/auth/services/auth.serv
 
 const ACCESS_COOKIE = 'pundit_access';
 
+export async function getOptionalAuthenticatedUser(request: FastifyRequest) {
+  const token = request.cookies[ACCESS_COOKIE];
+
+  if (!token) return null;
+
+  try {
+    return await getCurrentUserFromAccessToken(token);
+  } catch {
+    return null;
+  }
+}
+
 export async function getAuthenticatedUser(request: FastifyRequest) {
   const token = request.cookies[ACCESS_COOKIE];
 

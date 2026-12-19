@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   description: 'Solve data structures and algorithms problems with Coding Pundit.',
 };
 
-export default function PracticePage() {
-  return <ProblemListSection />;
+interface PracticePageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+export default async function PracticePage({ searchParams }: PracticePageProps) {
+  const params = await searchParams;
+  return <ProblemListSection searchParams={params} />;
 }
