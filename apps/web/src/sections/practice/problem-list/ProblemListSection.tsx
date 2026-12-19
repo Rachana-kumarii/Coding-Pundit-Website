@@ -1,51 +1,23 @@
 import { PageHeader } from '@/components';
 import { getProblemDifficultyCounts, getProblems } from '@/features/problems';
-import type { Problem, ProblemListFilters } from '@/features/problems';
 
+import { EMPTY_PROBLEM_PAGE, PROBLEM_LIST_PAGE_SIZE } from './ProblemListSection.constants';
+import type { ProblemListSectionProps } from './ProblemListSection.interface';
 import { ProblemListView } from './ProblemListSection.view';
-
-interface ProblemListSectionProps {
-  searchParams: Record<string, string | string[] | undefined>;
-}
+import { parseProblemFilters } from './parse-problem-filters';
 
 export async function ProblemListSection({ searchParams }: ProblemListSectionProps) {
-  const readParam = (key: string) => {
-    const value = searchParams[key];
-    return Array.isArray(value) ? value[0] : value;
-  };
+  const filters = parseProblemFilters(searchParams);
 
-  const rawPage = Number(readParam('page') ?? 1);
-  const page = Number.isInteger(rawPage) && rawPage > 0 ? rawPage : 1;
-  const rawDifficulty = readParam('difficulty');
-  const difficulty =
-    rawDifficulty === 'EASY' || rawDifficulty === 'MEDIUM' || rawDifficulty === 'HARD'
-      ? rawDifficulty
-      : undefined;
-
-  const rawProgress = readParam('progress');
-  const progress = rawProgress === 'SOLVED' || rawProgress === 'UNSOLVED' ? rawProgress : undefined;
-
-  const initialFilters: ProblemListFilters = {
-    page,
-    search: readParam('search')?.trim() || undefined,
-    difficulty,
-    tag: readParam('tag')?.trim() || undefined,
-    progress,
-  };
-
-  let problems: Problem[] = [];
-  let pagination = { page: 1, limit: 20, total: 0, totalPages: 0 };
+  let problemPage = EMPTY_PROBLEM_PAGE;
   let difficultyCounts = { ALL: 0, EASY: 0, MEDIUM: 0, HARD: 0 };
   let hasError = false;
 
   try {
-    const [result, counts] = await Promise.all([
-      getProblems({ ...initialFilters, page, limit: 20 }),
+    [problemPage, difficultyCounts] = await Promise.all([
+      getProblems({ ...filters, progress: undefined, limit: PROBLEM_LIST_PAGE_SIZE }),
       getProblemDifficultyCounts(),
     ]);
-    problems = result.data;
-    pagination = result.pagination;
-    difficultyCounts = counts;
   } catch {
     hasError = true;
   }
@@ -59,11 +31,9 @@ export async function ProblemListSection({ searchParams }: ProblemListSectionPro
         description="Not sure where to begin? Just solve the one we picked for you."
       />
       <ProblemListView
-        key={JSON.stringify(initialFilters)}
-        problems={problems}
-        pagination={pagination}
+        problemPage={problemPage}
         difficultyCounts={difficultyCounts}
-        initialFilters={initialFilters}
+        filters={filters}
         hasError={hasError}
       />
     </>

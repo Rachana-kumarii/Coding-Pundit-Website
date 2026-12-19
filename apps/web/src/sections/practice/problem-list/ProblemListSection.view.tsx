@@ -2,208 +2,120 @@
 
 import type { Route } from 'next';
 import Link from 'next/link';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowRight, CheckCircle2, Code2, Search } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { buttonVariants, EmptyState, Input } from '@pundit/ui';
+import { buttonVariants, cn, EmptyState, Input } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
 import {
   DIFFICULTIES,
   DIFFICULTY_LABELS,
   DifficultyBadge,
-  getNextProblem,
   getProblemTopics,
-  getUserProblemProgress,
 } from '@/features/problems';
-import type {
-  Problem,
-  ProblemListFilters,
-  ProblemProgress,
-  ProblemTopic,
-} from '@/features/problems';
-import { getActiveSession } from '@/features/auth';
+import type { ProblemTopic } from '@/features/problems';
 
-interface ProblemListViewProps {
-  problems: Problem[];
-  pagination: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-  difficultyCounts: {
-    ALL: number;
-    EASY: number;
-    MEDIUM: number;
-    HARD: number;
-  };
-  initialFilters: ProblemListFilters;
-  hasError: boolean;
-}
+import { NextProblemCard } from './NextProblemCard';
+import { EMPTY_PROBLEM_PAGE, PROBLEM_LIST_SELECT_CLASSES } from './ProblemListSection.constants';
+import type { ProblemListViewProps } from './ProblemListSection.interface';
+import { usePracticeProgress } from './use-practice-progress';
+import { useProblemFilters } from './use-problem-filters';
 
 const FILTERS = ['ALL', ...DIFFICULTIES] as const;
 
 export function ProblemListView({
-  problems,
-  pagination,
+  problemPage,
   difficultyCounts,
-  initialFilters,
+  filters,
   hasError,
 }: ProblemListViewProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-
-  const [search, setSearch] = useState(initialFilters.search ?? '');
-  const [difficulty, setDifficulty] = useState<(typeof FILTERS)[number]>(
-    initialFilters.difficulty ?? 'ALL',
-  );
-  const [tag, setTag] = useState(initialFilters.tag ?? '');
-  const [progressFilter, setProgressFilter] = useState(initialFilters.progress ?? '');
   const [topics, setTopics] = useState<ProblemTopic[]>([]);
-  const [progress, setProgress] = useState<ProblemProgress[]>([]);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isProgressReady, setIsProgressReady] = useState(false);
-
-  const updateUrl = useCallback(
-    (updates: Record<string, string | undefined>) => {
-      const params = new URLSearchParams(searchParams.toString());
-
-      for (const [key, value] of Object.entries(updates)) {
-        if (value) params.set(key, value);
-        else params.delete(key);
-      }
-
-      const query = params.toString();
-      router.push(`${pathname}${query ? `?${query}` : ''}` as Route, {
-        scroll: false,
-      });
-    },
-    [pathname, router, searchParams],
-  );
+  const { activeFilters, applyFilters, changeSearch, isPending, resetFilters, search } =
+    useProblemFilters(filters);
+  const { filtered, isReady, nextProblem, progressByProblemId, session } =
+    usePracticeProgress(filters);
 
   useEffect(() => {
     let active = true;
 
-    async function loadData() {
-      try {
-        const [session, availableTopics] = await Promise.all([
-          getActiveSession(),
-          getProblemTopics(),
-        ]);
-
-        if (!active) return;
-
-        setTopics(availableTopics);
-
-        if (session) {
-          setIsAuthenticated(true);
-          const userProgress = await getUserProblemProgress();
-
-          if (active) setProgress(userProgress);
-        }
-      } catch {
-        if (active) setProgress([]);
-      } finally {
-        if (active) setIsProgressReady(true);
-      }
-    }
-
-    void loadData();
+    getProblemTopics()
+      .then((items) => {
+        if (active) setTopics(items);
+      })
+      .catch(() => undefined);
 
     return () => {
       active = false;
     };
   }, []);
 
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (search.trim() !== (initialFilters.search ?? '')) {
-        updateUrl({ search: search.trim() || undefined, page: undefined });
-      }
-    }, 350);
+  if (hasError || difficultyCounts.ALL === 0) {
+    return (
+      <ContentColumn className="py-10 sm:py-12">
+        <EmptyState
+          icon={<Code2 />}
+          title={hasError ? 'Unable to load problems' : 'No problems published yet'}
+          description={
+            hasError
+              ? 'Please try again in a little while.'
+              : 'Published coding problems will appear here once they are added.'
+          }
+        />
+        <div className="mt-6 text-center">
+          <Link href="/learn/dsa" className={buttonVariants()}>
+            Learn DSA meanwhile
+            <ArrowRight />
+          </Link>
+        </div>
+      </ContentColumn>
+    );
+  }
 
-    return () => window.clearTimeout(timer);
-  }, [search, initialFilters.search, updateUrl]);
-
-  const progressByProblemId = useMemo(
-    () => new Map(progress.map((item) => [item.problem.id, item])),
-    [progress],
+  const usesProgressFilter = Boolean(filters.progress) && session !== 'guest';
+  const isListLoading = usesProgressFilter && !filtered;
+  const hasListError = usesProgressFilter && filtered?.problemPage === null;
+  const { data: problems, pagination } = usesProgressFilter
+    ? (filtered?.problemPage ?? EMPTY_PROBLEM_PAGE)
+    : problemPage;
+  const hasFilters = Boolean(
+    activeFilters.search || activeFilters.difficulty || activeFilters.tag || activeFilters.progress,
   );
-
-  const nextProblem = getNextProblem(problems, progressByProblemId);
-
-  const countByFilter = difficultyCounts;
-
-  const resetFilters = () => {
-    setSearch('');
-    setDifficulty('ALL');
-    setTag('');
-    setProgressFilter('');
-    updateUrl({
-      search: undefined,
-      difficulty: undefined,
-      tag: undefined,
-      progress: undefined,
-      page: undefined,
-    });
-  };
 
   return (
     <ContentColumn className="space-y-8 py-10 sm:py-12">
-      {isProgressReady && nextProblem && (
-        <Link
-          href={`/practice/${nextProblem.problem.slug}` as Route}
-          className="bg-ink text-ink-foreground rounded-card focus-visible:outline-primary group flex min-h-56 flex-col justify-between gap-6 p-6 focus-visible:outline-2 focus-visible:outline-offset-4 sm:min-h-40 sm:flex-row sm:items-center sm:p-8"
-        >
-          <div className="min-w-0">
-            <p className="text-gold font-mono text-xs uppercase tracking-[0.2em]">
-              {nextProblem.isStarted ? 'Finish what you started' : 'Solve this next'}
-            </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-tight">
-              {nextProblem.problem.title}
-            </h2>
-            <p className="text-ink-foreground/70 mt-2 text-sm">
-              {[
-                DIFFICULTY_LABELS[nextProblem.problem.difficulty],
-                ...nextProblem.problem.tags.slice(0, 2).map(({ tag }) => tag.name),
-              ].join(' · ')}
-            </p>
-          </div>
-          <span className={buttonVariants({ variant: 'light', size: 'lg' })}>
-            {nextProblem.isStarted ? 'Continue' : 'Start solving'}
-            <ArrowRight className="transition-transform group-hover:translate-x-1" />
-          </span>
-        </Link>
+      {!isReady && (
+        <div
+          aria-hidden="true"
+          className="bg-muted rounded-card h-56 motion-safe:animate-pulse sm:h-40"
+        />
       )}
 
-      {!isProgressReady && (
-        <div aria-hidden="true" className="bg-muted rounded-card h-24 motion-safe:animate-pulse" />
+      {isReady && nextProblem && (
+        <NextProblemCard problem={nextProblem.problem} isStarted={nextProblem.isStarted} />
       )}
 
       <div className="space-y-4">
         <div role="group" aria-label="Filter by difficulty" className="flex flex-wrap gap-2">
-          {FILTERS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={difficulty === item}
-              onClick={() => {
-                const value = item === 'ALL' ? undefined : item;
-                setDifficulty(item);
-                updateUrl({ difficulty: value, page: undefined });
-              }}
-              className={buttonVariants({
-                variant: difficulty === item ? 'primary' : 'outline',
-                size: 'sm',
-              })}
-            >
-              {item === 'ALL' ? 'All' : DIFFICULTY_LABELS[item]}
-              <span className="tabular-nums opacity-70">{countByFilter[item]}</span>
-            </button>
-          ))}
+          {FILTERS.map((item) => {
+            const isActive = (activeFilters.difficulty ?? 'ALL') === item;
+
+            return (
+              <button
+                key={item}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => applyFilters({ difficulty: item === 'ALL' ? undefined : item })}
+                className={buttonVariants({
+                  variant: isActive ? 'primary' : 'outline',
+                  size: 'sm',
+                })}
+              >
+                {item === 'ALL' ? 'All' : DIFFICULTY_LABELS[item]}
+                <span className="tabular-nums opacity-70">{difficultyCounts[item]}</span>
+              </button>
+            );
+          })}
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -212,21 +124,19 @@ export function ProblemListView({
             <Input
               type="search"
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => changeSearch(event.target.value)}
               placeholder="Search problems or topics"
               aria-label="Search problems or topics"
+              maxLength={100}
               className="pl-11"
             />
           </div>
 
           <select
-            value={tag}
-            onChange={(event) => {
-              setTag(event.target.value);
-              updateUrl({ tag: event.target.value || undefined, page: undefined });
-            }}
+            value={activeFilters.tag ?? ''}
+            onChange={(event) => applyFilters({ tag: event.target.value || undefined })}
             aria-label="Filter by topic"
-            className="border-input bg-background text-foreground focus-visible:outline-primary h-10 w-full rounded-md border px-3 text-sm focus-visible:outline-2"
+            className={PROBLEM_LIST_SELECT_CLASSES}
           >
             <option value="">All topics</option>
             {topics.map((topic) => (
@@ -236,52 +146,64 @@ export function ProblemListView({
             ))}
           </select>
 
-          {isAuthenticated && (
+          {session === 'member' && (
             <select
-              value={progressFilter}
-              onChange={(event) => {
-                setProgressFilter(event.target.value);
-                updateUrl({
-                  progress: event.target.value || undefined,
-                  page: undefined,
-                });
-              }}
+              value={activeFilters.progress ?? ''}
+              onChange={(event) =>
+                applyFilters({
+                  progress:
+                    event.target.value === 'SOLVED' || event.target.value === 'UNSOLVED'
+                      ? event.target.value
+                      : undefined,
+                })
+              }
               aria-label="Filter by solving status"
-              className="border-input bg-background text-foreground focus-visible:outline-primary h-10 w-full rounded-md border px-3 text-sm focus-visible:outline-2"
+              className={PROBLEM_LIST_SELECT_CLASSES}
             >
-              <option value="">All statuses</option>
+              <option value="">Solved and unsolved</option>
               <option value="SOLVED">Solved</option>
               <option value="UNSOLVED">Unsolved</option>
             </select>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-muted-foreground text-sm">{pagination.total} problems found</p>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="text-primary text-sm font-medium underline-offset-4 hover:underline"
-          >
-            Reset filters
-          </button>
+        <div className="flex min-h-5 flex-wrap items-center justify-between gap-3">
+          <p role="status" className="text-muted-foreground text-sm">
+            {isListLoading
+              ? 'Loading problems...'
+              : `${pagination.total} ${pagination.total === 1 ? 'problem' : 'problems'} found`}
+          </p>
+          {hasFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-primary cursor-pointer text-sm font-medium underline-offset-4 hover:underline"
+            >
+              Reset filters
+            </button>
+          )}
         </div>
       </div>
 
-      {hasError ? (
-        <EmptyState
-          icon={<Code2 />}
-          title="Unable to load problems"
-          description="Try again in a little while."
-        />
+      {isListLoading ? (
+        <div aria-hidden="true" className="bg-muted rounded-card h-80 motion-safe:animate-pulse" />
       ) : problems.length === 0 ? (
         <EmptyState
           icon={<Code2 />}
-          title="No matching problems"
-          description="Try another search or reset your filters."
+          title={hasListError ? 'Unable to load problems' : 'No matching problems'}
+          description={
+            hasListError
+              ? 'Please try again in a little while.'
+              : 'Try another search or reset your filters.'
+          }
         />
       ) : (
-        <ul className="border-border bg-card divide-border rounded-card divide-y overflow-hidden border">
+        <ul
+          className={cn(
+            'border-border bg-card divide-border rounded-card divide-y overflow-hidden border transition-opacity',
+            isPending && 'opacity-60',
+          )}
+        >
           {problems.map((problem) => {
             const status = progressByProblemId.get(problem.id)?.status;
 
@@ -323,7 +245,7 @@ export function ProblemListView({
 
       {pagination.totalPages > 1 && (
         <nav
-          aria-label="Problem pagination"
+          aria-label="Problem pages"
           className="flex flex-wrap items-center justify-between gap-3"
         >
           <p className="text-muted-foreground text-sm">
@@ -332,31 +254,24 @@ export function ProblemListView({
           <div className="flex gap-2">
             <button
               type="button"
-              disabled={pagination.page <= 1}
-              onClick={() => updateUrl({ page: String(pagination.page - 1) })}
+              disabled={isPending || pagination.page <= 1}
+              onClick={() =>
+                applyFilters({ page: Math.min(pagination.page - 1, pagination.totalPages) })
+              }
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
               Previous
             </button>
             <button
               type="button"
-              disabled={pagination.page >= pagination.totalPages}
-              onClick={() => updateUrl({ page: String(pagination.page + 1) })}
+              disabled={isPending || pagination.page >= pagination.totalPages}
+              onClick={() => applyFilters({ page: pagination.page + 1 })}
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >
               Next
             </button>
           </div>
         </nav>
-      )}
-
-      {!hasError && problems.length === 0 && pagination.total === 0 && (
-        <div className="text-center">
-          <Link href="/learn/dsa" className={buttonVariants()}>
-            Learn DSA meanwhile
-            <ArrowRight />
-          </Link>
-        </div>
       )}
     </ContentColumn>
   );

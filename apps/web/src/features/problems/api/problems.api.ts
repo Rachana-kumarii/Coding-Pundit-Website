@@ -21,7 +21,9 @@ export interface ProblemListFilters {
   progress?: 'SOLVED' | 'UNSOLVED';
 }
 
-export async function getProblems(filters: ProblemListFilters = {}) {
+export type ProblemPage = Awaited<ReturnType<typeof apiFetchPaginated<Problem>>>;
+
+export async function getProblems(filters: ProblemListFilters = {}): Promise<ProblemPage> {
   const params = new URLSearchParams({
     page: String(filters.page ?? 1),
     limit: String(filters.limit ?? 100),
