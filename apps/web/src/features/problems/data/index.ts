@@ -1,6 +1,1 @@
-export {
-  mockDailyChallengeStreak,
-  mockTopSolvers,
-  mockDailyChallengeStreakResponse,
-  mockTopSolversResponse,
-} from './daily-challenge.data';
+export * from './daily-challenge.data';

@@ -1,19 +1,44 @@
 import { describe, expect, it } from 'vitest';
 
+import { dailyChallengeSchema } from './daily-challenge.schema';
 import { streakSchema } from './streak.schema';
 import { topSolverSchema, topSolversResponseSchema } from './top-solvers.schema';
+
+describe('dailyChallengeSchema', () => {
+  const valid = {
+    number: 47,
+    slug: 'pair-with-target-sum',
+    title: 'Pair With Target Sum',
+    difficulty: 'EASY',
+    topics: ['Arrays'],
+    summary: 'Find two numbers that add up to a target.',
+    estimatedMinutes: 15,
+    solvedCount: 0,
+    resetsAt: '2026-12-19T18:30:00Z',
+  };
+
+  it('accepts a valid daily challenge', () => {
+    expect(dailyChallengeSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it('rejects a challenge without a slug', () => {
+    expect(dailyChallengeSchema.safeParse({ ...valid, slug: undefined }).success).toBe(false);
+  });
+});
 
 describe('streakSchema', () => {
   const valid = {
     currentStreak: 3,
     longestStreak: 5,
-    weeks: [
-      {
-        weekStartDate: '2026-12-07T00:00:00Z',
-        weekEndDate: '2026-12-13T23:59:59Z',
-        challengesCompleted: 5,
-        challengesAttempted: 7,
-      },
+    problemsSolved: 12,
+    week: [
+      { day: 'MON', isSolved: true },
+      { day: 'TUE', isSolved: true },
+      { day: 'WED', isSolved: true },
+      { day: 'THU', isSolved: false },
+      { day: 'FRI', isSolved: false },
+      { day: 'SAT', isSolved: false },
+      { day: 'SUN', isSolved: false },
     ],
     lastSolvedAt: '2026-12-12T10:00:00Z',
   };
@@ -33,6 +58,10 @@ describe('streakSchema', () => {
     expect(streakSchema.safeParse({ ...valid, currentStreak: -1 }).success).toBe(false);
   });
 
+  it('rejects a week with missing days', () => {
+    expect(streakSchema.safeParse({ ...valid, week: valid.week.slice(1) }).success).toBe(false);
+  });
+
   it('accepts null lastSolvedAt', () => {
     const result = streakSchema.safeParse({ ...valid, lastSolvedAt: null });
 
@@ -47,8 +76,8 @@ describe('topSolverSchema', () => {
     fullName: 'Student One',
     avatarUrl: 'https://example.com/avatar.png',
     rollNumber: 'ME25B001',
-    score: 1420,
-    challengesSolved: 12,
+    timeTakenSeconds: 272,
+    status: 'SOLVED',
   };
 
   it('accepts a valid top solver', () => {
@@ -78,8 +107,8 @@ describe('topSolversResponseSchema', () => {
           fullName: 'Student One',
           avatarUrl: null,
           rollNumber: null,
-          score: 1420,
-          challengesSolved: 12,
+          timeTakenSeconds: 272,
+          status: 'SOLVED',
         },
       ],
     });

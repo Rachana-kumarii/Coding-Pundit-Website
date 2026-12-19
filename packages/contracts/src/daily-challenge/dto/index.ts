@@ -1,1 +1,1 @@
-﻿export * from './daily-challenge.dto';
+export * from './daily-challenge.dto';

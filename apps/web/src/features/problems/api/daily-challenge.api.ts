@@ -1,6 +1,11 @@
-import type { Streak, TopSolver } from '@pundit/contracts';
+import type { DailyChallenge, Streak, TopSolver } from '@pundit/contracts';
 
-import { mockDailyChallengeStreak, mockTopSolvers } from '../data/daily-challenge.data';
+import { mockDailyChallenge, mockDailyChallengeStreak, mockTopSolvers } from '../data';
+import { getDailyResetTime } from '../lib/get-daily-reset-time';
+
+export async function getDailyChallenge(): Promise<DailyChallenge> {
+  return { ...mockDailyChallenge, resetsAt: getDailyResetTime() };
+}
 
 export async function getDailyChallengeStreak(): Promise<Streak> {
   return mockDailyChallengeStreak;

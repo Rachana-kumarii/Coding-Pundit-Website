@@ -1,3 +1,3 @@
-export const MAX_STREAK_WEEKS_DISPLAYED = 12;
+export const STREAK_WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'] as const;
 
-export const DAILY_CHALLENGE_DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'] as const;
+export const DAILY_SOLVE_STATUSES = ['SOLVED', 'ATTEMPTED'] as const;

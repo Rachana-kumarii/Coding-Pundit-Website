@@ -1,14 +1,19 @@
-﻿import type { z } from 'zod';
+import type { z } from 'zod';
 
 import type {
-  streakWeekSchema,
-  streakSchema,
+  dailyChallengeResponseSchema,
+  dailyChallengeSchema,
+  streakDaySchema,
   streakResponseSchema,
+  streakSchema,
   topSolverSchema,
   topSolversResponseSchema,
 } from '../schemas';
 
-export type StreakWeek = z.infer<typeof streakWeekSchema>;
+export type DailyChallenge = z.infer<typeof dailyChallengeSchema>;
+export type DailyChallengeResponse = z.infer<typeof dailyChallengeResponseSchema>;
+
+export type StreakDay = z.infer<typeof streakDaySchema>;
 export type Streak = z.infer<typeof streakSchema>;
 export type StreakResponse = z.infer<typeof streakResponseSchema>;
 

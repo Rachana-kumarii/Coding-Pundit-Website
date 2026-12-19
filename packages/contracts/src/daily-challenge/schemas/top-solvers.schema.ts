@@ -1,4 +1,6 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
+
+import { DAILY_SOLVE_STATUSES } from '../constants';
 
 export const topSolverSchema = z.object({
   id: z.uuid(),
@@ -6,10 +8,8 @@ export const topSolverSchema = z.object({
   fullName: z.string(),
   avatarUrl: z.string().url().nullable(),
   rollNumber: z.string().nullable(),
-  score: z.number().int().nonnegative(),
-  challengesSolved: z.number().int().nonnegative(),
+  timeTakenSeconds: z.number().int().nonnegative(),
+  status: z.enum(DAILY_SOLVE_STATUSES),
 });
 
-export const topSolversResponseSchema = z.object({
-  data: z.array(topSolverSchema),
-});
+export const topSolversResponseSchema = z.object({ data: z.array(topSolverSchema) });
