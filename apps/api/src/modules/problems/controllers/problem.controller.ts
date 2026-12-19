@@ -10,7 +10,7 @@ import {
   PERMISSIONS,
 } from '@pundit/contracts';
 
-import { requirePermission } from '@/lib/auth/authorization';
+import { getOptionalAuthenticatedUser, requirePermission } from '@/lib/auth/authorization';
 import { ok, paginated } from '@/lib/http';
 
 import {
@@ -18,14 +18,25 @@ import {
   deleteProblem,
   getPublishedProblem,
   listPublishedProblems,
+  listPublishedProblemTopics,
+  listPublishedProblemDifficultyCounts,
   listAdminProblems,
   updateProblem,
 } from '../services/problem.service';
 
 export async function problemController(app: FastifyInstance): Promise<void> {
+  app.get('/problems/topics', async () => {
+    return ok(await listPublishedProblemTopics());
+  });
+
+  app.get('/problems/difficulty-counts', async () => {
+    return ok(await listPublishedProblemDifficultyCounts());
+  });
+
   app.get('/problems', async (request) => {
     const query = problemListQuerySchema.parse(request.query);
-    const result = await listPublishedProblems(query);
+    const user = query.progress ? await getOptionalAuthenticatedUser(request) : null;
+    const result = await listPublishedProblems(query, user?.id);
 
     return paginated(result.data, result.pagination);
   });

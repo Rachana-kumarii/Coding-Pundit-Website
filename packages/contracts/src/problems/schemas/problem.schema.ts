@@ -83,6 +83,7 @@ export const problemListQuerySchema = paginationQuerySchema.extend({
   search: z.string().trim().min(1).max(100).optional(),
   difficulty: problemDifficultySchema.optional(),
   tag: z.string().trim().min(1).max(40).optional(),
+  progress: z.enum(['SOLVED', 'UNSOLVED']).optional(),
 });
 
 export const problemAdminListQuerySchema = problemListQuerySchema.extend({

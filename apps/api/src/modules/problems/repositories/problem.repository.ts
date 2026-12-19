@@ -26,16 +26,29 @@ const adminProblemInclude = {
   },
 } as const;
 
-export async function findPublishedProblems(input: ProblemListQuery) {
+export async function findPublishedProblems(input: ProblemListQuery, userId?: string) {
   const where = {
     status: 'PUBLISHED' as const,
     ...(input.difficulty ? { difficulty: input.difficulty } : {}),
     ...(input.tag ? { tags: { some: { tag: { slug: input.tag } } } } : {}),
+    ...(userId && input.progress === 'SOLVED'
+      ? { userProgress: { some: { userId, status: 'SOLVED' as const } } }
+      : {}),
+    ...(userId && input.progress === 'UNSOLVED'
+      ? { userProgress: { none: { userId, status: 'SOLVED' as const } } }
+      : {}),
     ...(input.search
       ? {
           OR: [
             { title: { contains: input.search, mode: 'insensitive' as const } },
             { description: { contains: input.search, mode: 'insensitive' as const } },
+            {
+              tags: {
+                some: {
+                  tag: { name: { contains: input.search, mode: 'insensitive' as const } },
+                },
+              },
+            },
           ],
         }
       : {}),
@@ -210,4 +223,35 @@ export async function withProblemTransaction<T>(
   callback: (tx: Parameters<Parameters<PrismaClient['$transaction']>[0]>[0]) => Promise<T>,
 ): Promise<T> {
   return prisma.$transaction((tx) => callback(tx));
+}
+
+export async function findPublishedProblemTopics() {
+  return prisma.tag.findMany({
+    where: { problems: { some: { problem: { status: 'PUBLISHED' } } } },
+    select: {
+      name: true,
+      slug: true,
+      _count: {
+        select: {
+          problems: { where: { problem: { status: 'PUBLISHED' } } },
+        },
+      },
+    },
+    orderBy: { name: 'asc' },
+  });
+}
+
+export async function findPublishedProblemDifficultyCounts() {
+  const grouped = await prisma.problem.groupBy({
+    by: ['difficulty'],
+    where: { status: 'PUBLISHED' },
+    _count: { _all: true },
+  });
+
+  return {
+    ALL: grouped.reduce((total, item) => total + item._count._all, 0),
+    EASY: grouped.find((item) => item.difficulty === 'EASY')?._count._all ?? 0,
+    MEDIUM: grouped.find((item) => item.difficulty === 'MEDIUM')?._count._all ?? 0,
+    HARD: grouped.find((item) => item.difficulty === 'HARD')?._count._all ?? 0,
+  };
 }

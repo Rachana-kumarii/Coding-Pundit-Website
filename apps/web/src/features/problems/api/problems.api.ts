@@ -5,14 +5,12 @@ import {
 } from '@pundit/contracts';
 import { z } from 'zod';
 
-import { apiFetch } from '@/lib/api/api-client';
+import { apiFetch, apiFetchPaginated } from '@/lib/api/api-client';
 import { ApiRequestError } from '@/lib/api/api-request.error';
 
 import type { CreateProblemInput, UpdateProblemInput } from '@pundit/contracts';
 
 import type { AdminProblem, Problem } from '../interfaces/problem.interface';
-
-const problemListSchema = z.array(problemResponseSchema);
 
 export interface ProblemListFilters {
   search?: string;
@@ -20,9 +18,12 @@ export interface ProblemListFilters {
   tag?: string;
   page?: number;
   limit?: number;
+  progress?: 'SOLVED' | 'UNSOLVED';
 }
 
-export async function getProblems(filters: ProblemListFilters = {}): Promise<Problem[]> {
+export type ProblemPage = Awaited<ReturnType<typeof apiFetchPaginated<Problem>>>;
+
+export async function getProblems(filters: ProblemListFilters = {}): Promise<ProblemPage> {
   const params = new URLSearchParams({
     page: String(filters.page ?? 1),
     limit: String(filters.limit ?? 100),
@@ -31,8 +32,47 @@ export async function getProblems(filters: ProblemListFilters = {}): Promise<Pro
   if (filters.search) params.set('search', filters.search);
   if (filters.difficulty) params.set('difficulty', filters.difficulty);
   if (filters.tag) params.set('tag', filters.tag);
+  if (filters.progress) params.set('progress', filters.progress);
 
-  return apiFetch(`/problems?${params.toString()}`, problemListSchema);
+  return apiFetchPaginated(`/problems?${params.toString()}`, problemResponseSchema);
+}
+
+export interface ProblemDifficultyCounts {
+  ALL: number;
+  EASY: number;
+  MEDIUM: number;
+  HARD: number;
+}
+
+export async function getProblemDifficultyCounts(): Promise<ProblemDifficultyCounts> {
+  return apiFetch(
+    '/problems/difficulty-counts',
+    z.object({
+      ALL: z.number(),
+      EASY: z.number(),
+      MEDIUM: z.number(),
+      HARD: z.number(),
+    }),
+  );
+}
+
+export interface ProblemTopic {
+  name: string;
+  slug: string;
+  count: number;
+}
+
+export async function getProblemTopics(): Promise<ProblemTopic[]> {
+  return apiFetch(
+    '/problems/topics',
+    z.array(
+      z.object({
+        name: z.string(),
+        slug: z.string(),
+        count: z.number(),
+      }),
+    ),
+  );
 }
 
 export async function getProblemBySlug(slug: string): Promise<Problem | null> {

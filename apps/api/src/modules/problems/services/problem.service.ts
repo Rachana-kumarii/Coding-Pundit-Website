@@ -11,6 +11,8 @@ import { createAuditLog } from '@/modules/audit/services/audit.service';
 import {
   findPublishedProblemBySlug,
   findPublishedProblems,
+  findPublishedProblemTopics,
+  findPublishedProblemDifficultyCounts,
   findAdminProblems,
   findProblemById,
   createProblemRecord,
@@ -19,8 +21,8 @@ import {
   withProblemTransaction,
 } from '../repositories/problem.repository';
 
-export async function listPublishedProblems(input: ProblemListQuery) {
-  const { problems, total } = await findPublishedProblems(input);
+export async function listPublishedProblems(input: ProblemListQuery, userId?: string) {
+  const { problems, total } = await findPublishedProblems(input, userId);
 
   return {
     data: problems,
@@ -121,4 +123,18 @@ export async function deleteProblem(id: string, actorId: string) {
 
     return { id };
   });
+}
+
+export async function listPublishedProblemTopics() {
+  const topics = await findPublishedProblemTopics();
+
+  return topics.map(({ name, slug, _count }) => ({
+    name,
+    slug,
+    count: _count.problems,
+  }));
+}
+
+export async function listPublishedProblemDifficultyCounts() {
+  return findPublishedProblemDifficultyCounts();
 }
