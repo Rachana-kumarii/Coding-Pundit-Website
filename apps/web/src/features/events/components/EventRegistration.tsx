@@ -1,6 +1,10 @@
 'use client';
 
+import { CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
+
+import { Button, buttonVariants } from '@pundit/ui';
 
 import { getActiveSession } from '@/features/auth';
 import {
@@ -64,18 +68,43 @@ export function EventRegistration({ eventId, compact = false }: EventRegistratio
     }
   }
 
+  if (compact) {
+    return (
+      <div>
+        {loading ? (
+          <Button size="sm" className="w-full" disabled>
+            Register
+          </Button>
+        ) : !authenticated ? (
+          <Link href="/login" className={buttonVariants({ size: 'sm', className: 'w-full' })}>
+            Log in to register
+          </Link>
+        ) : status?.isRegistered ? (
+          <p className="text-primary flex h-9 items-center justify-center gap-2 text-sm font-medium">
+            <CheckCircle2 className="size-4" />
+            You&apos;re registered
+          </p>
+        ) : (
+          <Button size="sm" className="w-full" onClick={handleRegister} disabled={submitting}>
+            {submitting ? 'Registering...' : 'Register'}
+          </Button>
+        )}
+
+        {error && (
+          <p role="alert" className="text-destructive mt-2 text-xs">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <section
       id="registration"
-      className={
-        compact
-          ? 'border-border bg-muted/30 rounded-lg border p-3'
-          : 'border-border bg-muted/30 mt-8 scroll-mt-24 rounded-xl border p-5'
-      }
+      className="border-border bg-muted/30 mt-8 scroll-mt-24 rounded-xl border p-5"
     >
-      <h2 className={compact ? 'text-sm font-semibold' : 'text-lg font-semibold'}>
-        Event registration
-      </h2>
+      <h2 className="text-lg font-semibold">Event registration</h2>
 
       {loading ? (
         <p className="text-muted-foreground mt-2 text-sm">Checking registration status...</p>
