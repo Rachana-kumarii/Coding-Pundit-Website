@@ -85,18 +85,6 @@ export function ProblemListView({
   );
 
   useEffect(() => {
-    setSearch(initialFilters.search ?? '');
-    setDifficulty(initialFilters.difficulty ?? 'ALL');
-    setTag(initialFilters.tag ?? '');
-    setProgressFilter(initialFilters.progress ?? '');
-  }, [
-    initialFilters.search,
-    initialFilters.difficulty,
-    initialFilters.tag,
-    initialFilters.progress,
-  ]);
-
-  useEffect(() => {
     let active = true;
 
     async function loadData() {

@@ -59,6 +59,7 @@ export async function ProblemListSection({ searchParams }: ProblemListSectionPro
         description="Not sure where to begin? Just solve the one we picked for you."
       />
       <ProblemListView
+        key={JSON.stringify(initialFilters)}
         problems={problems}
         pagination={pagination}
         difficultyCounts={difficultyCounts}
