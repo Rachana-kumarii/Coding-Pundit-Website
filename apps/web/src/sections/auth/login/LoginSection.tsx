@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { LoginForm } from '@/features/auth';
+import { GoogleAuthButton, LoginForm } from '@/features/auth';
 
 import {
   LOGIN_DESCRIPTION,
@@ -16,6 +16,7 @@ export function LoginSection() {
       <p className="text-muted-foreground mt-2">{LOGIN_DESCRIPTION}</p>
       <div className="mt-8">
         <LoginForm />
+        <GoogleAuthButton />
       </div>
       <p className="text-muted-foreground mt-8 text-center text-sm">
         {LOGIN_SWITCH_PROMPT}{' '}
