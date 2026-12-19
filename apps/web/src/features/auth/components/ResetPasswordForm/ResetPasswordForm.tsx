@@ -5,10 +5,15 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { resetPasswordSchema } from '@pundit/contracts/auth';
-import { Button, Input } from '@pundit/ui';
+import { Button, buttonVariants, Input } from '@pundit/ui';
 
 import { ApiRequestError } from '@/lib/api';
 
+import {
+  INVALID_RESET_LINK_MESSAGE,
+  PASSWORD_MISMATCH_MESSAGE,
+  PASSWORD_RESET_SUCCESS_PARAM,
+} from '../../constants/auth-form.constants';
 import { resetPassword } from '../../lib/auth-api';
 import { toFieldErrors } from '../../lib/to-field-errors';
 import type { FieldErrors } from '../../types/field-errors.types';
@@ -21,49 +26,58 @@ export function ResetPasswordForm() {
   const token = searchParams.get('token') ?? '';
 
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [notice, setNotice] = useState<{ message: string; tone: 'info' | 'error' } | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isLinkInvalid, setIsLinkInvalid] = useState(!token);
   const [isPending, setIsPending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const form = event.currentTarget;
-    const result = resetPasswordSchema.safeParse({
-      token,
-      password: new FormData(form).get('password'),
-    });
+    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const result = resetPasswordSchema.safeParse({ token, password: values.password });
+    const nextErrors: FieldErrors = result.success ? {} : toFieldErrors(result.error.issues);
 
-    setErrors(result.success ? {} : toFieldErrors(result.error.issues));
-    setNotice(null);
+    if (values.password !== values.confirmPassword) {
+      nextErrors.confirmPassword = PASSWORD_MISMATCH_MESSAGE;
+    }
 
-    if (!result.success) return;
+    setErrors(nextErrors);
+    setErrorMessage(null);
+
+    if (!result.success || Object.keys(nextErrors).length > 0) return;
 
     setIsPending(true);
 
     try {
-      const response = await resetPassword(result.data.token, result.data.password);
-      setNotice({ message: response.message, tone: 'info' });
-      form.reset();
-      router.replace('/login?password-reset=success');
+      await resetPassword(result.data.token, result.data.password);
+      router.replace(`/login?${PASSWORD_RESET_SUCCESS_PARAM}=success`);
     } catch (error) {
-      setNotice({
-        message:
-          error instanceof ApiRequestError
-            ? error.message
-            : 'Unable to reset your password. Please try again.',
-        tone: 'error',
-      });
-    } finally {
       setIsPending(false);
+
+      if (error instanceof ApiRequestError && error.status === 401) {
+        setIsLinkInvalid(true);
+        return;
+      }
+
+      setErrorMessage(
+        error instanceof ApiRequestError
+          ? error.message
+          : 'Unable to reset your password. Please try again.',
+      );
     }
   }
 
-  if (!token) {
+  if (isLinkInvalid) {
     return (
-      <AuthNotice
-        message="This password reset link is invalid or incomplete. Request a new reset link."
-        tone="error"
-      />
+      <div className="flex flex-col gap-5">
+        <AuthNotice message={INVALID_RESET_LINK_MESSAGE} tone="error" />
+        <Link
+          href="/forgot-password"
+          className={buttonVariants({ size: 'lg', className: 'w-full' })}
+        >
+          Request a new link
+        </Link>
+      </div>
     );
   }
 
@@ -82,11 +96,24 @@ export function ResetPasswordForm() {
         />
       </FormField>
 
+      <FormField id="confirmPassword" label="Confirm password" error={errors.confirmPassword}>
+        <Input
+          id="confirmPassword"
+          name="confirmPassword"
+          type="password"
+          autoComplete="new-password"
+          placeholder="Type it again"
+          required
+          aria-invalid={Boolean(errors.confirmPassword)}
+          aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
+        />
+      </FormField>
+
       <Button type="submit" size="lg" className="w-full" disabled={isPending}>
         {isPending ? 'Resetting…' : 'Reset password'}
       </Button>
 
-      {notice && <AuthNotice message={notice.message} tone={notice.tone} />}
+      {errorMessage && <AuthNotice message={errorMessage} tone="error" />}
 
       <p className="text-center text-sm">
         <Link href="/login" className="text-primary font-medium hover:underline">

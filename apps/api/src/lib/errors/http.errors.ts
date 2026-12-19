@@ -31,3 +31,9 @@ export class ValidationError extends AppError {
     super(422, ERROR_CODES.VALIDATION_ERROR, 'Some fields need attention', details);
   }
 }
+
+export class ServiceUnavailableError extends AppError {
+  constructor(message: string) {
+    super(503, ERROR_CODES.SERVICE_UNAVAILABLE, message);
+  }
+}

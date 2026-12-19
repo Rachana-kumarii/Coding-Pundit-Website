@@ -309,6 +309,16 @@ describe('Authentication API', () => {
     expect(refresh.statusCode).toBe(401);
   });
 
+  it('says password reset is unavailable when email is not configured', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/forgot-password',
+      payload: { email: newEmail() },
+    });
+
+    expect(response.statusCode).toBe(503);
+  });
+
   it('resets password with a valid token and invalidates sessions', async () => {
     const email = newEmail();
     await register(email);

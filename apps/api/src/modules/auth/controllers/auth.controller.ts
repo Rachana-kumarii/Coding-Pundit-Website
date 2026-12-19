@@ -16,9 +16,12 @@ import {
   logoutUser,
   refreshUserSession,
   registerUser,
+} from '../services/auth.service';
+import {
+  assertPasswordResetAvailable,
   requestPasswordReset,
   resetUserPassword,
-} from '../services/auth.service';
+} from '../services/password-reset.service';
 
 const ACCESS_COOKIE = 'pundit_access';
 const REFRESH_COOKIE = 'pundit_refresh';
@@ -62,11 +65,15 @@ export async function authController(app: FastifyInstance): Promise<void> {
   app.post('/auth/forgot-password', async (request, reply) => {
     const input = forgotPasswordSchema.parse(request.body);
 
-    await requestPasswordReset(input);
+    assertPasswordResetAvailable();
+
+    void requestPasswordReset(input).catch((error: unknown) => {
+      request.log.error({ err: error }, 'Password reset request failed');
+    });
 
     return reply.send(
       ok({
-        message: 'If an account exists with this email, a password reset link has been sent.',
+        message: 'If an account exists with this email, a reset link is on its way.',
       }),
     );
   });

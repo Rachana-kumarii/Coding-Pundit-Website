@@ -3,15 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import argon2 from 'argon2';
 import { SignJWT, jwtVerify } from 'jose';
 
-import type {
-  CurrentUser,
-  ForgotPasswordDto,
-  LoginDto,
-  Permission,
-  RegisterDto,
-  ResetPasswordDto,
-  StudyYear,
-} from '@pundit/contracts';
+import type { CurrentUser, LoginDto, Permission, RegisterDto, StudyYear } from '@pundit/contracts';
 
 import { env } from '@/config';
 import { ConflictError, ForbiddenError, UnauthenticatedError } from '@/lib/errors';
@@ -25,10 +17,6 @@ import {
   findAuthUserByEmail,
   findAuthUserById,
   updateAuthSession,
-  createPasswordResetToken,
-  findPasswordResetTokenByHash,
-  invalidatePasswordResetTokens,
-  resetPasswordWithToken,
 } from '../repositories/auth.repository';
 
 const ACCESS_TOKEN_TTL = 15 * 60;
@@ -227,79 +215,3 @@ export async function getCurrentUserFromAccessToken(token: string) {
 
   return toCurrentUser(user);
 }
-
-const PASSWORD_RESET_TOKEN_TTL = 30 * 60;
-
-export async function requestPasswordReset(input: ForgotPasswordDto): Promise<void> {
-  const email = input.email.trim().toLowerCase();
-  const user = await findAuthUserByEmail(email);
-
-  if (!user || !env.BREVO_API_KEY) {
-    return;
-  }
-
-  await invalidatePasswordResetTokens(user.id);
-
-  const rawToken = randomBytes(32).toString('base64url');
-  const tokenHash = hashToken(rawToken);
-
-  await createPasswordResetToken({
-    tokenHash,
-    userId: user.id,
-    expiresAt: new Date(Date.now() + PASSWORD_RESET_TOKEN_TTL * 1000),
-  });
-
-  const resetUrl = new URL('/reset-password', env.WEB_APP_URL);
-  resetUrl.searchParams.set('token', rawToken);
-
-  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: {
-      'api-key': env.BREVO_API_KEY,
-      'Content-Type': 'application/json',
-      accept: 'application/json',
-    },
-    body: JSON.stringify({
-      sender: {
-        name: env.EMAIL_FROM_NAME,
-        email: env.EMAIL_FROM_ADDRESS,
-      },
-      to: [{ email: user.email }],
-      subject: 'Reset your Coding Pundit password',
-      textContent: `Use this link to reset your password: ${resetUrl.toString()}\n\nThis link expires in 30 minutes.`,
-      htmlContent: `<p>We received a request to reset your Coding Pundit password.</p>
-        <p><a href="${resetUrl.toString()}">Reset your password</a></p>
-        <p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>`,
-    }),
-  });
-
-  if (!response.ok) {
-    const errorBody = await response.text();
-    throw new Error(`Brevo email request failed (${response.status}): ${errorBody}`);
-  }
-}
-
-export async function resetUserPassword(input: ResetPasswordDto): Promise<void> {
-  const tokenHash = hashToken(input.token);
-  const resetToken = await findPasswordResetTokenByHash(tokenHash);
-
-  if (!resetToken || resetToken.usedAt || resetToken.expiresAt <= new Date()) {
-    throw new UnauthenticatedError('Invalid or expired password reset link');
-  }
-
-  const passwordHash = await argon2.hash(input.password, {
-    type: argon2.argon2id,
-  });
-
-  const updated = await resetPasswordWithToken({
-    tokenId: resetToken.id,
-    userId: resetToken.userId,
-    passwordHash,
-  });
-
-  if (!updated) {
-    throw new UnauthenticatedError('Invalid or expired password reset link');
-  }
-}
-
-export const PASSWORD_RESET_TOKEN_TTL_SECONDS = PASSWORD_RESET_TOKEN_TTL;

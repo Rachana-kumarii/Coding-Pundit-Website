@@ -60,12 +60,6 @@ export function LoginForm() {
         />
       </FormField>
 
-      <div className="-mb-2 flex justify-end">
-        <Link href="/forgot-password" className="text-primary text-sm font-medium hover:underline">
-          Forgot password?
-        </Link>
-      </div>
-
       <FormField id="password" label="Password" error={errors.password}>
         <Input
           id="password"
@@ -77,6 +71,12 @@ export function LoginForm() {
           aria-describedby={errors.password ? 'password-error' : undefined}
         />
       </FormField>
+
+      <div className="-mt-2 flex justify-end">
+        <Link href="/forgot-password" className="text-primary text-sm font-medium hover:underline">
+          Forgot password?
+        </Link>
+      </div>
 
       <Button type="submit" size="lg" className="mt-2 w-full" disabled={isPending}>
         {isPending ? 'Logging in…' : 'Log in'}
