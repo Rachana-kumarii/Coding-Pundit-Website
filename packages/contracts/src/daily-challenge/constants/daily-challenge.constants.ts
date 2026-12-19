@@ -1,0 +1,3 @@
+export const MAX_STREAK_WEEKS_DISPLAYED = 12;
+
+export const DAILY_CHALLENGE_DIFFICULTIES = ['EASY', 'MEDIUM', 'HARD'] as const;
