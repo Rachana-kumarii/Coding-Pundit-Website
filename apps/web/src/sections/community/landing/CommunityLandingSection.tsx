@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 import Link from 'next/link';
+import type { LucideIcon } from 'lucide-react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -9,7 +10,6 @@ import {
   GitBranch,
   Megaphone,
   MessageCircle,
-  MessageSquare,
   Users,
   UserRound,
 } from 'lucide-react';
@@ -19,7 +19,7 @@ import { siteConfig } from '@/config/site.config';
 const communityTiles: {
   title: string;
   description: string;
-  icon: typeof MessageSquare;
+  icon: LucideIcon;
   href?: Route;
   available: boolean;
 }[] = [
