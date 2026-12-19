@@ -1,5 +1,10 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { loginSchema, registerSchema } from '@pundit/contracts';
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+} from '@pundit/contracts';
 import { env } from '@/config';
 import { UnauthenticatedError } from '@/lib/errors';
 import { ok, API_VERSION_PREFIX } from '@/lib/http';
@@ -12,6 +17,11 @@ import {
   refreshUserSession,
   registerUser,
 } from '../services/auth.service';
+import {
+  assertPasswordResetAvailable,
+  requestPasswordReset,
+  resetUserPassword,
+} from '../services/password-reset.service';
 
 const ACCESS_COOKIE = 'pundit_access';
 const REFRESH_COOKIE = 'pundit_refresh';
@@ -52,6 +62,32 @@ function clearAuthCookies(reply: FastifyReply): void {
 }
 
 export async function authController(app: FastifyInstance): Promise<void> {
+  app.post('/auth/forgot-password', async (request, reply) => {
+    const input = forgotPasswordSchema.parse(request.body);
+
+    assertPasswordResetAvailable();
+
+    void requestPasswordReset(input).catch((error: unknown) => {
+      request.log.error({ err: error }, 'Password reset request failed');
+    });
+
+    return reply.send(
+      ok({
+        message: 'If an account exists with this email, a reset link is on its way.',
+      }),
+    );
+  });
+
+  app.post('/auth/reset-password', async (request, reply) => {
+    const input = resetPasswordSchema.parse(request.body);
+
+    await resetUserPassword(input);
+
+    clearAuthCookies(reply);
+
+    return reply.send(ok({ message: 'Password reset successfully. Please sign in again.' }));
+  });
+
   app.post('/auth/register', async (request, reply) => {
     const input = registerSchema.parse(request.body);
     const user = await registerUser(input);

@@ -11,6 +11,22 @@ export function registerAccount(input: RegisterDto): Promise<CurrentUser> {
   });
 }
 
+const authMessageSchema = z.object({ message: z.string() });
+
+export function requestPasswordReset(email: string): Promise<{ message: string }> {
+  return apiFetch('/auth/forgot-password', authMessageSchema, {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resetPassword(token: string, password: string): Promise<{ message: string }> {
+  return apiFetch('/auth/reset-password', authMessageSchema, {
+    method: 'POST',
+    body: JSON.stringify({ token, password }),
+  });
+}
+
 export function loginAccount(input: LoginDto): Promise<CurrentUser> {
   return apiFetch('/auth/login', currentUserSchema, {
     method: 'POST',

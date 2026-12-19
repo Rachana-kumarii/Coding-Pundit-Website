@@ -9,6 +9,8 @@ const AUTH_ENDPOINT_METHODS: Record<string, readonly string[]> = {
   'auth/refresh': ['POST'],
   'auth/me': ['GET'],
   'auth/logout': ['POST'],
+  'auth/forgot-password': ['POST'],
+  'auth/reset-password': ['POST'],
 };
 
 const MAX_REQUEST_BYTES = 1_000_000;
