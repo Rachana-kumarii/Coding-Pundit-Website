@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 
-import { DiscussionsSection } from '@/sections/community/discussions';
+import { CommunityLandingSection } from '@/sections/community/landing';
 
 export const metadata: Metadata = {
   title: 'Community',
-  description: 'Discussions, resources and projects from the Coding Pundit community.',
+  description: 'Connect, collaborate, ask questions and grow with the Coding Pundit community.',
 };
 
 export default function CommunityPage() {
-  return <DiscussionsSection />;
+  return <CommunityLandingSection />;
 }
