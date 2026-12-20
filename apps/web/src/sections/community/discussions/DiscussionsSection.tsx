@@ -5,6 +5,8 @@ import { Badge } from '@pundit/ui';
 import { ContentColumn, PageHeader } from '@/components';
 import { getDiscussionCategories, getDiscussions } from '@/features/community';
 
+import { HighlightsSection } from '../highlights';
+
 import {
   DISCUSSIONS_DESCRIPTION,
   DISCUSSIONS_EYEBROW,
@@ -52,8 +54,13 @@ export async function DiscussionsSection() {
           {DISCUSSIONS_PREVIEW_NOTICE}
         </Badge>
       </PageHeader>
+
       <ContentColumn className="py-10 sm:py-12">
-        <DiscussionsView categories={categoryOptions} discussions={items} />
+        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_20rem]">
+          <DiscussionsView categories={categoryOptions} discussions={items} />
+
+          <HighlightsSection />
+        </div>
       </ContentColumn>
     </>
   );
