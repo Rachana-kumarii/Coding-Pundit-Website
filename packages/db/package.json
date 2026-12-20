@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf .turbo node_modules src/generated",
-    "seed:problems": "tsx prisma/problem-bank.seed.ts"
+    "seed:problems": "tsx prisma/problem-bank.seed.ts",
+    "import:problem-bank": "tsx prisma/scripts/import-problem-bank.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
