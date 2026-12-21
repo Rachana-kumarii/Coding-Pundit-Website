@@ -1,13 +1,16 @@
 import type { ExecutionRequest, ExecutionResult } from '@pundit/contracts/judge';
 import type { ExecutionProvider } from '@/modules/judge/interfaces';
 
-import { NotFoundError, ValidationError } from '@/lib/errors';
+import { DATABASE_ERROR_CODES, hasErrorCode, NotFoundError, ValidationError } from '@/lib/errors';
 import {
   findProblemForSubmission,
   createSubmissionRecord,
   completeSubmissionRecord,
+  failSubmissionRecord,
 } from '../repositories/submission.repository';
+import { hideTestOutput } from './hide-test-output';
 
+type ProblemForSubmission = NonNullable<Awaited<ReturnType<typeof findProblemForSubmission>>>;
 type FinalStatus = Exclude<ExecutionResult['status'], 'queued' | 'processing'>;
 
 const statusMap = {
@@ -21,7 +24,23 @@ const statusMap = {
 } as const;
 
 function normalizeOutput(value: string): string {
-  return value.replace(/\r\n/g, '\n').trimEnd();
+  return value
+    .split('\n')
+    .map((line) => line.trimEnd())
+    .join('\n')
+    .trimEnd();
+}
+
+function removeNullCharacters(value: string | null): string | null {
+  return value?.replaceAll('\u0000', '') ?? null;
+}
+
+function throwProblemMissing(error: unknown): never {
+  if (hasErrorCode(error, DATABASE_ERROR_CODES.FOREIGN_KEY_VIOLATION)) {
+    throw new NotFoundError('Problem');
+  }
+
+  throw error;
 }
 
 export async function createAndExecuteSubmission(
@@ -62,8 +81,23 @@ export async function createAndExecuteSubmission(
     sourceCode: input.sourceCode,
     totalTestCases: testCases.length,
     totalPoints,
-  });
+  }).catch(throwProblemMissing);
 
+  try {
+    return await judgeSubmission(submission.id, input, { ...problem, testCases }, provider);
+  } catch (error) {
+    await failSubmissionRecord(submission.id).catch(() => undefined);
+
+    throw error;
+  }
+}
+
+async function judgeSubmission(
+  submissionId: string,
+  input: ExecutionRequest,
+  problem: ProblemForSubmission,
+  provider: ExecutionProvider,
+) {
   const results = [];
   let passedTestCases = 0;
   let pointsEarned = 0;
@@ -71,7 +105,7 @@ export async function createAndExecuteSubmission(
   let memoryUsedKB = 0;
   let finalStatus: FinalStatus = 'accepted';
 
-  for (const testCase of testCases) {
+  for (const [position, testCase] of problem.testCases.entries()) {
     let result: ExecutionResult;
 
     try {
@@ -131,13 +165,17 @@ export async function createAndExecuteSubmission(
 
     results.push({
       testCaseId: testCase.id,
-      testCaseOrder: testCase.order,
+      testCaseOrder: position,
       isHidden: testCase.isHidden,
       points: testCase.points,
       status: statusMap[status],
-      stdout: testCase.isHidden ? null : result.stdout,
-      stderr: testCase.isHidden ? null : result.stderr,
-      compileOutput: testCase.isHidden ? null : result.compileOutput,
+      ...hideTestOutput({
+        isHidden: testCase.isHidden,
+        status: statusMap[status],
+        stdout: removeNullCharacters(result.stdout),
+        stderr: removeNullCharacters(result.stderr),
+        compileOutput: removeNullCharacters(result.compileOutput),
+      }),
       executionTimeMs: result.executionTimeMs === null ? null : Math.ceil(result.executionTimeMs),
       memoryUsedKB: result.memoryUsedKB === null ? null : Math.ceil(result.memoryUsedKB),
     });
@@ -154,7 +192,7 @@ export async function createAndExecuteSubmission(
   }
 
   const completed = await completeSubmissionRecord(
-    submission.id,
+    submissionId,
     {
       status: statusMap[finalStatus],
       passedTestCases,
@@ -179,9 +217,7 @@ export async function createAndExecuteSubmission(
       testCaseOrder: item.testCaseOrder,
       isHidden: item.isHidden,
       status: item.status.toLowerCase(),
-      stdout: item.isHidden ? null : item.stdout,
-      stderr: item.isHidden ? null : item.stderr,
-      compileOutput: item.isHidden ? null : item.compileOutput,
+      ...hideTestOutput(item),
       executionTimeMs: item.executionTimeMs,
       memoryUsedKB: item.memoryUsedKB,
     })),

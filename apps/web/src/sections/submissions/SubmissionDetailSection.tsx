@@ -21,7 +21,7 @@ import type { SubmissionDetail } from '@pundit/contracts';
 
 import { ContentColumn, PageHeader } from '@/components';
 import { getActiveSession } from '@/features/auth';
-import { getSubmissionDetail } from '@/features/problems';
+import { getSubmissionDetail, JUDGE_OUTAGE_MESSAGE } from '@/features/problems';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
@@ -117,6 +117,18 @@ export function SubmissionDetailSection() {
     };
   }, [id]);
 
+  useEffect(() => {
+    if (!isCodeFullscreen) return;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsCodeFullscreen(false);
+    };
+
+    window.addEventListener('keydown', closeOnEscape);
+
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isCodeFullscreen]);
+
   if (loading) {
     return (
       <ContentColumn className="py-16">
@@ -156,7 +168,7 @@ export function SubmissionDetailSection() {
       <PageHeader
         eyebrow={`${submission.mode} submission`}
         title={submission.problem.title}
-        description={`${submission.problem.difficulty} · ${submission.language} · ${new Date(submission.createdAt).toLocaleString()}`}
+        description={`${submission.problem.difficulty} · ${submission.language} · ${new Date(submission.createdAt).toLocaleString('en-IN')}`}
       />
 
       <ContentColumn className="py-10 sm:py-14">
@@ -211,6 +223,12 @@ export function SubmissionDetailSection() {
             </span>
           </div>
 
+          {submission.status === 'INTERNAL_ERROR' && (
+            <p className="border-border text-muted-foreground border-b p-5 text-sm">
+              {JUDGE_OUTAGE_MESSAGE}
+            </p>
+          )}
+
           <div className="divide-border divide-y">
             {submission.results.map((result) => (
               <div
@@ -235,7 +253,7 @@ export function SubmissionDetailSection() {
                     )}
                   </div>
 
-                  {result.isHidden ? (
+                  {result.isHidden && !result.compileOutput ? (
                     <p className="text-muted-foreground mt-2 text-xs">
                       Output is hidden for this test case.
                     </p>
@@ -277,7 +295,9 @@ export function SubmissionDetailSection() {
                     {result.executionTimeMs == null ? '—' : `${result.executionTimeMs} ms`}
                   </span>
                   <span>{result.memoryUsedKB == null ? '—' : `${result.memoryUsedKB} KB`}</span>
-                  <span>{result.points} pts</span>
+                  <span>
+                    {result.status === 'ACCEPTED' ? result.points : 0}/{result.points} pts
+                  </span>
                 </div>
               </div>
             ))}
@@ -285,10 +305,8 @@ export function SubmissionDetailSection() {
         </div>
 
         <div
-          className={`border-border mt-8 overflow-hidden rounded-xl border ${
-            isCodeFullscreen
-              ? 'bg-background fixed inset-0 z-50 m-0 flex flex-col rounded-none'
-              : ''
+          className={`border-border overflow-hidden border ${
+            isCodeFullscreen ? 'bg-background fixed inset-0 z-50 flex flex-col' : 'mt-8 rounded-xl'
           }`}
         >
           <div className="bg-muted/40 border-border flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4">

@@ -41,7 +41,6 @@ export function LoginForm() {
           ? error.message
           : 'Unable to log in right now. Check your connection and try again.',
       );
-    } finally {
       setIsPending(false);
     }
   }

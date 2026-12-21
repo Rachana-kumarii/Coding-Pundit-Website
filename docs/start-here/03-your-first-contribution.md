@@ -96,6 +96,9 @@ pnpm typecheck
 pnpm test
 ```
 
+`pnpm typecheck` needs `pnpm db:generate` to have run once. `pnpm test` needs the
+test database from [local setup](02-local-setup.md#running-api-tests-locally).
+
 All three must pass. CI runs exactly these, so a failure here is a failure there.
 
 Then look at your own diff before anyone else does:

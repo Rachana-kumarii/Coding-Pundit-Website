@@ -1,4 +1,4 @@
-import { NotFoundError } from '@/lib/errors';
+import { DATABASE_ERROR_CODES, hasErrorCode, NotFoundError } from '@/lib/errors';
 
 import {
   createBookmark,
@@ -14,7 +14,15 @@ export async function addBookmark(userId: string, problemId: string) {
     throw new NotFoundError('Problem');
   }
 
-  return createBookmark(userId, problemId);
+  try {
+    return await createBookmark(userId, problemId);
+  } catch (error) {
+    if (hasErrorCode(error, DATABASE_ERROR_CODES.FOREIGN_KEY_VIOLATION)) {
+      throw new NotFoundError('Problem');
+    }
+
+    throw error;
+  }
 }
 
 export async function removeBookmark(userId: string, problemId: string) {

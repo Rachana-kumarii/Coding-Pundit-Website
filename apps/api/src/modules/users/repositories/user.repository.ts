@@ -1,5 +1,6 @@
 import { prisma } from '@pundit/db';
 import type { PrismaClient, AccountStatus } from '@pundit/db';
+import { containsText } from '@/lib/search';
 
 type UserDbClient = PrismaClient | Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
@@ -26,9 +27,9 @@ export async function findUsers(input: ListUsersInput) {
     ...(input.search
       ? {
           OR: [
-            { fullName: { contains: input.search, mode: 'insensitive' as const } },
-            { email: { contains: input.search, mode: 'insensitive' as const } },
-            { rollNumber: { contains: input.search, mode: 'insensitive' as const } },
+            { fullName: containsText(input.search) },
+            { email: containsText(input.search) },
+            { rollNumber: containsText(input.search) },
           ],
         }
       : {}),
@@ -40,7 +41,7 @@ export async function findUsers(input: ListUsersInput) {
       include: userInclude,
       skip: (input.page - 1) * input.limit,
       take: input.limit,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     }),
     prisma.user.count({ where }),
   ]);
@@ -69,14 +70,18 @@ export async function updateUserById(
 
 export async function updateUserStatusById(
   id: string,
-  status: AccountStatus,
+  data: { status: AccountStatus; approvedAt?: Date; approvedById?: string },
   db: UserDbClient = prisma,
 ) {
   return db.user.update({
     where: { id },
-    data: { status },
+    data,
     include: userInclude,
   });
+}
+
+export async function lockUserAndSuperAdmins(id: string, db: UserDbClient): Promise<void> {
+  await db.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${id}::uuid OR "isSuperAdmin" ORDER BY "id" FOR NO KEY UPDATE`;
 }
 
 export async function countActiveSuperAdmins(db: UserDbClient = prisma) {

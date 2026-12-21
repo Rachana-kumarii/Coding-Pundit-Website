@@ -4,8 +4,16 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays, Clock3, ExternalLink, MapPin } from 'lucide-react';
 
 import { ContentColumn } from '@/components';
-import { EventRegistration, EventShareActions } from '@/features/events';
-import { EVENT_CATEGORIES, formatEventDate, getEventBySlug } from '@/features/events';
+import {
+  EVENT_CATEGORIES,
+  EVENT_RUNNING_LABEL,
+  EventRegistration,
+  EventShareActions,
+  formatEventDate,
+  getEventBySlug,
+  isRunningEvent,
+  isUpcomingEvent,
+} from '@/features/events';
 
 interface EventDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -24,6 +32,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   if (!event) notFound();
 
+  const isOpen = isUpcomingEvent(event);
+  const statusLabel = isRunningEvent(event)
+    ? EVENT_RUNNING_LABEL
+    : isOpen
+      ? 'Upcoming'
+      : 'Completed';
   const category = EVENT_CATEGORIES.find((item) => item.value === event.category);
 
   return (
@@ -43,7 +57,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               {category.label}
             </span>
           )}
-          <span className="text-muted-foreground text-xs font-medium">Published event</span>
+          <span className="text-muted-foreground text-xs font-medium">{statusLabel}</span>
         </div>
 
         <h1 className="text-foreground text-3xl font-bold tracking-tight sm:text-4xl">
@@ -84,9 +98,9 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           <EventShareActions title={event.title} slug={event.slug} />
         </div>
 
-        <EventRegistration eventId={event.id} />
+        <EventRegistration eventId={event.id} isOpen={isOpen} />
 
-        {event.registrationUrl && (
+        {isOpen && event.registrationUrl && (
           <a
             href={event.registrationUrl}
             target="_blank"

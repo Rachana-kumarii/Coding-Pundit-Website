@@ -4,12 +4,12 @@ import { AlertCircle, RefreshCw } from 'lucide-react';
 
 interface RootErrorProps {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }
 
-export default function RootError({ reset }: RootErrorProps) {
+export default function RootError({ retry }: RootErrorProps) {
   return (
-    <main className="mx-auto flex min-h-[60vh] w-full max-w-3xl flex-col items-center justify-center px-5 text-center">
+    <div className="mx-auto flex min-h-[60vh] w-full max-w-3xl flex-col items-center justify-center px-5 text-center">
       <div className="bg-destructive/10 text-destructive mb-5 flex size-12 items-center justify-center rounded-full">
         <AlertCircle className="size-6" />
       </div>
@@ -22,12 +22,12 @@ export default function RootError({ reset }: RootErrorProps) {
 
       <button
         type="button"
-        onClick={reset}
+        onClick={retry}
         className="bg-primary text-primary-foreground mt-6 inline-flex h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-opacity hover:opacity-90"
       >
         <RefreshCw className="size-4" />
         Try again
       </button>
-    </main>
+    </div>
   );
 }

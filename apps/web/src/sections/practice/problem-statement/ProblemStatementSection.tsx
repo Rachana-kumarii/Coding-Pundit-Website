@@ -37,32 +37,34 @@ export function ProblemStatementSection({ problem }: ProblemStatementSectionProp
         </section>
       )}
 
-      <section className="mt-8">
-        <h2 className="text-foreground text-lg font-semibold">Examples</h2>
-        <div className="mt-4 space-y-4">
-          {problem.examples.map((example, index) => (
-            <div key={example.id} className="border-border bg-background rounded-xl border p-4">
-              <h3 className="text-foreground text-sm font-semibold">Example {index + 1}</h3>
-              <div className="mt-3 space-y-3 text-sm">
-                <div>
-                  <p className="text-muted-foreground mb-1">Input</p>
-                  <pre className="bg-muted overflow-x-auto rounded-lg p-3">{example.input}</pre>
-                </div>
-                <div>
-                  <p className="text-muted-foreground mb-1">Output</p>
-                  <pre className="bg-muted overflow-x-auto rounded-lg p-3">{example.output}</pre>
-                </div>
-                {example.explanation && (
+      {problem.examples.length > 0 && (
+        <section className="mt-8">
+          <h2 className="text-foreground text-lg font-semibold">Examples</h2>
+          <div className="mt-4 space-y-4">
+            {problem.examples.map((example, index) => (
+              <div key={example.id} className="border-border bg-background rounded-xl border p-4">
+                <h3 className="text-foreground text-sm font-semibold">Example {index + 1}</h3>
+                <div className="mt-3 space-y-3 text-sm">
                   <div>
-                    <p className="text-muted-foreground mb-1">Explanation</p>
-                    <p className="text-muted-foreground leading-6">{example.explanation}</p>
+                    <p className="text-muted-foreground mb-1">Input</p>
+                    <pre className="bg-muted overflow-x-auto rounded-lg p-3">{example.input}</pre>
                   </div>
-                )}
+                  <div>
+                    <p className="text-muted-foreground mb-1">Output</p>
+                    <pre className="bg-muted overflow-x-auto rounded-lg p-3">{example.output}</pre>
+                  </div>
+                  {example.explanation && (
+                    <div>
+                      <p className="text-muted-foreground mb-1">Explanation</p>
+                      <p className="text-muted-foreground leading-6">{example.explanation}</p>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
-      </section>
+            ))}
+          </div>
+        </section>
+      )}
     </article>
   );
 }

@@ -5,7 +5,12 @@ import { useState } from 'react';
 
 import { Button } from '@pundit/ui';
 
-import { executeSubmission, runCode } from '@/features/problems';
+import {
+  describeApiError,
+  executeSubmission,
+  JUDGE_OUTAGE_MESSAGE,
+  runCode,
+} from '@/features/problems';
 
 import type { ExecutionResult } from '@pundit/contracts/judge';
 import type { SubmissionExecutionResponse } from '@pundit/contracts';
@@ -60,7 +65,7 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
 
       setRunResult(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Execution failed. Please try again.');
+      setError(describeApiError(err, 'Execution failed. Please try again.'));
     } finally {
       setIsExecuting(false);
     }
@@ -83,7 +88,7 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
 
       setResult(response);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Execution failed. Please try again.');
+      setError(describeApiError(err, 'Execution failed. Please try again.'));
     } finally {
       setIsExecuting(false);
     }
@@ -186,6 +191,10 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
             </span>
           </div>
 
+          {runResult.status === 'internal_error' && (
+            <p className="text-muted-foreground text-sm">{JUDGE_OUTAGE_MESSAGE}</p>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <Metric
               label="Execution"
@@ -218,6 +227,10 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
             </span>
           </div>
 
+          {result.status === 'internal_error' && (
+            <p className="text-muted-foreground text-sm">{JUDGE_OUTAGE_MESSAGE}</p>
+          )}
+
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Metric label="Passed" value={`${result.passedTestCases}/${result.totalTestCases}`} />
             <Metric label="Points" value={`${result.pointsEarned}/${result.totalPoints}`} />
@@ -230,7 +243,7 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
               <div key={`${item.testCaseOrder}-${index}`} className="bg-muted rounded-lg p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-foreground text-sm font-medium">
-                    Test case {item.testCaseOrder}
+                    Test case {item.testCaseOrder + 1}
                     {item.isHidden ? ' (Hidden)' : ''}
                   </span>
                   <span className="text-muted-foreground text-xs font-semibold">
@@ -238,7 +251,8 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
                   </span>
                 </div>
 
-                {!item.isHidden && (item.compileOutput || item.stderr || item.stdout !== null) && (
+                {(item.compileOutput ||
+                  (!item.isHidden && (item.stderr || item.stdout !== null))) && (
                   <pre className="text-muted-foreground mt-3 overflow-x-auto whitespace-pre-wrap text-xs">
                     {item.compileOutput || item.stderr || item.stdout || 'No output'}
                   </pre>

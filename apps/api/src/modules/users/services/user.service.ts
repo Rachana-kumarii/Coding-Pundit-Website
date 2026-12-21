@@ -14,6 +14,7 @@ import {
   findUsers,
   countActiveSuperAdmins,
   findUserById,
+  lockUserAndSuperAdmins,
   updateUserById,
   updateUserStatusById,
   withUserTransaction,
@@ -127,15 +128,17 @@ export async function updateUserStatus(
   actorId: string,
   ipAddress?: string,
 ) {
-  const existing = await findUserById(id);
-
-  if (!existing) throw new NotFoundError('User');
-
   if (id === actorId && status !== 'ACTIVE') {
     throw new ForbiddenError('You cannot deactivate your own account');
   }
 
   return withUserTransaction(async (tx) => {
+    await lockUserAndSuperAdmins(id, tx);
+
+    const existing = await findUserById(id, tx);
+
+    if (!existing) throw new NotFoundError('User');
+
     if (existing.isSuperAdmin && existing.status === 'ACTIVE' && status !== 'ACTIVE') {
       const activeSuperAdminCount = await countActiveSuperAdmins(tx);
 
@@ -144,7 +147,13 @@ export async function updateUserStatus(
       }
     }
 
-    const updated = await updateUserStatusById(id, status, tx);
+    const isFirstApproval =
+      status === 'ACTIVE' && existing.status !== 'ACTIVE' && !existing.approvedAt;
+    const updated = await updateUserStatusById(
+      id,
+      { status, ...(isFirstApproval ? { approvedAt: new Date(), approvedById: actorId } : {}) },
+      tx,
+    );
 
     await createAuditLog(
       {

@@ -1,0 +1,1 @@
+export const JUDGE0_REQUEST_TIMEOUT_MS = 5_000;

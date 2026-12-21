@@ -167,7 +167,7 @@ export function SubmissionHistorySection() {
                     <Icon className="size-4" />
                   </div>
                   <p className="text-foreground mt-3 text-2xl font-semibold tabular-nums">
-                    {loading ? '—' : value}
+                    {loading || !stats ? '—' : value}
                   </p>
                 </div>
               ))}
@@ -310,7 +310,7 @@ export function SubmissionHistorySection() {
                           {item.memoryUsedKB == null ? '—' : `${item.memoryUsedKB} KB`}
                         </span>
                         <span className="w-full lg:text-right">
-                          {new Date(item.createdAt).toLocaleString()}
+                          {new Date(item.createdAt).toLocaleString('en-IN')}
                         </span>
                       </div>
                     </div>

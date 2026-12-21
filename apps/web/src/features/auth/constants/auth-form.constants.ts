@@ -28,3 +28,5 @@ export const BRANCH_OPTIONS = [
   { value: 'CE', label: 'Civil Engineering (CE)' },
   { value: 'BT', label: 'Biotechnology (BT)' },
 ] as const satisfies readonly { value: BranchCode; label: string }[];
+
+export const PROFILE_UPDATED_EVENT = 'pundit:profile-updated';

@@ -1,8 +1,4 @@
-import {
-  adminProblemListResponseSchema,
-  adminProblemResponseSchema,
-  problemResponseSchema,
-} from '@pundit/contracts';
+import { adminProblemResponseSchema, problemResponseSchema } from '@pundit/contracts';
 import { z } from 'zod';
 
 import { apiFetch, apiFetchPaginated } from '@/lib/api/api-client';
@@ -10,7 +6,9 @@ import { ApiRequestError } from '@/lib/api/api-request.error';
 
 import type { CreateProblemInput, UpdateProblemInput } from '@pundit/contracts';
 
+import { PROBLEM_NOT_FOUND_STATUSES } from '../constants/problem.constants';
 import type { AdminProblem, Problem } from '../interfaces/problem.interface';
+import { fetchAllPages } from '../lib/fetch-all-pages';
 
 export interface ProblemListFilters {
   search?: string;
@@ -79,7 +77,7 @@ export async function getProblemBySlug(slug: string): Promise<Problem | null> {
   try {
     return await apiFetch(`/problems/${encodeURIComponent(slug)}`, problemResponseSchema);
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) {
+    if (error instanceof ApiRequestError && PROBLEM_NOT_FOUND_STATUSES.includes(error.status)) {
       return null;
     }
 
@@ -91,10 +89,9 @@ export interface ProblemAdminListFilters extends ProblemListFilters {
   status?: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 }
 
-export async function getAdminProblems(filters: ProblemAdminListFilters = {}): Promise<{
-  data: AdminProblem[];
-  meta: { pagination: { page: number; limit: number; total: number; totalPages: number } };
-}> {
+export async function getAdminProblems(
+  filters: ProblemAdminListFilters = {},
+): Promise<Awaited<ReturnType<typeof apiFetchPaginated<AdminProblem>>>> {
   const params = new URLSearchParams({
     page: String(filters.page ?? 1),
     limit: String(filters.limit ?? 100),
@@ -105,7 +102,11 @@ export async function getAdminProblems(filters: ProblemAdminListFilters = {}): P
   if (filters.tag) params.set('tag', filters.tag);
   if (filters.status) params.set('status', filters.status);
 
-  return apiFetch(`/problems/admin?${params.toString()}`, adminProblemListResponseSchema);
+  return apiFetchPaginated(`/problems/admin?${params.toString()}`, adminProblemResponseSchema);
+}
+
+export async function getAllAdminProblems(): Promise<AdminProblem[]> {
+  return fetchAllPages((page) => getAdminProblems({ page }));
 }
 
 export async function createProblem(input: CreateProblemInput): Promise<AdminProblem> {

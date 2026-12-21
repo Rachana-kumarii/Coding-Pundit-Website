@@ -7,6 +7,7 @@ export interface Event {
   summary: string;
   category: EventCategory;
   startsAt: string;
+  endsAt: string | null;
   location: string;
   coverImageUrl: string | null;
 }
