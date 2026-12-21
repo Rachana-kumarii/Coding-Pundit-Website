@@ -28,7 +28,7 @@ function toDateKey(date: Date): string {
 function parseEventDateKey(raw: string): string | null {
   if (!raw) return null;
   const isoMatch = raw.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (isoMatch) return isoMatch[1];
+  if (isoMatch) return isoMatch[1] ?? null;
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return null;
   return toDateKey(parsed);
