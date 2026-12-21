@@ -29,4 +29,4 @@ export const BRANCH_OPTIONS = [
   { value: 'BT', label: 'Biotechnology (BT)' },
 ] as const satisfies readonly { value: BranchCode; label: string }[];
 
-export const PROFILE_UPDATED_EVENT = 'pundit:profile-updated';
+export const SESSION_CHANGED_EVENT = 'pundit:session-changed';

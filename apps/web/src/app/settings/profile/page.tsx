@@ -8,7 +8,7 @@ import type { CurrentUser } from '@pundit/contracts';
 
 import {
   getActiveSession,
-  PROFILE_UPDATED_EVENT,
+  SESSION_CHANGED_EVENT,
   updateMyProfile,
   uploadProfileAvatar,
 } from '@/features/auth';
@@ -57,7 +57,7 @@ export default function ProfileSettingsPage() {
     try {
       const updated = await uploadProfileAvatar(selectedFile);
       setUser(updated);
-      window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
+      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
       setSelectedFile(null);
       setMessage('Profile photo updated successfully.');
     } catch (cause) {
@@ -81,7 +81,7 @@ export default function ProfileSettingsPage() {
     try {
       const updated = await updateMyProfile({ fullName: fullName.trim() });
       setUser(updated);
-      window.dispatchEvent(new Event(PROFILE_UPDATED_EVENT));
+      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
       setFullName(updated.fullName);
       setMessage('Profile updated successfully.');
     } catch (cause) {
