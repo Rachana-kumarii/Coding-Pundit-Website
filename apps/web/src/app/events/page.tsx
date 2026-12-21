@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { FeaturedEventSection } from '@/sections/events/featured-event';
 import { FilterBarSection } from '@/sections/events/filter-bar';
-import { EventsCalendar } from '@/components/features/events/EventsCalendar';
+import { CalendarSection } from '@/components/sections/events/calendar/CalendarSection';
 
 export const metadata: Metadata = {
   title: 'Events',
@@ -18,7 +18,7 @@ export default function EventsPage() {
       </FilterBarSection>
 
       <section className="mx-auto mt-8 w-full max-w-6xl px-4 pb-12">
-        <EventsCalendar />
+        <CalendarSection />
       </section>
     </>
   );
