@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 
 import { Preloader } from '@/components';
 import { ClubHighlightsSection } from '@/sections/home/club-highlights';
+import { DailyChallengeSection } from '@/sections/home/daily-challenge';
 import { EventsGallerySection } from '@/sections/home/events-gallery';
 import { ExploreClubSection } from '@/sections/home/explore-club';
 import { HeroSection } from '@/sections/home/hero';
@@ -16,6 +17,7 @@ export default function HomePage() {
     <>
       <Preloader />
       <HeroSection />
+      <DailyChallengeSection />
       <Suspense fallback={<LatestNewsSkeleton />}>
         <LatestNewsSection />
       </Suspense>
