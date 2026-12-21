@@ -1,4 +1,47 @@
-import type { Discussion, DiscussionCategory } from '../interfaces/discussion.interface';
+import type { CommunityTile, Discussion, DiscussionCategory } from '../interfaces';
+
+export const communityTiles: CommunityTile[] = [
+  {
+    title: 'Discussions',
+    description: 'Join conversations, exchange ideas and learn from fellow developers.',
+    icon: 'message',
+    href: '/community/discussions',
+  },
+  {
+    title: 'Doubt Corner',
+    description: 'Get help with programming concepts, errors and tricky problems.',
+    icon: 'help',
+    href: '/community/discussions',
+  },
+  {
+    title: 'Announcements',
+    description: 'Stay updated with important community news and club updates.',
+    icon: 'announcement',
+    href: '/news',
+  },
+  {
+    title: 'Find a Team',
+    description: 'Meet developers and find teammates for your next big idea.',
+    icon: 'team',
+  },
+  {
+    title: 'Projects',
+    description: 'Discover projects, share what you build and get inspired.',
+    icon: 'project',
+  },
+  {
+    title: 'Members',
+    description: 'Meet the people building and growing the Coding Pundit community.',
+    icon: 'member',
+    href: '/core-team',
+  },
+  {
+    title: 'Events',
+    description: 'Explore workshops, coding contests, talks and club activities.',
+    icon: 'event',
+    href: '/events',
+  },
+];
 
 export const placeholderCategories: DiscussionCategory[] = [
   { id: 'dsa', name: 'DSA & Problem Solving' },
