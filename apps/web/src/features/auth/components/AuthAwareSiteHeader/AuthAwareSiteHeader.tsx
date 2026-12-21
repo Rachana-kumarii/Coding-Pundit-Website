@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import type { CurrentUser } from '@pundit/contracts';
 
-import { PROFILE_UPDATED_EVENT } from '../../constants';
+import { SESSION_CHANGED_EVENT } from '../../constants';
 import { getActiveSession, logoutAccount } from '../../lib/auth-api';
 
 export function AuthAwareSiteHeader() {
@@ -26,11 +26,11 @@ export function AuthAwareSiteHeader() {
         .catch(() => undefined);
 
     void loadUser();
-    window.addEventListener(PROFILE_UPDATED_EVENT, loadUser);
+    window.addEventListener(SESSION_CHANGED_EVENT, loadUser);
 
     return () => {
       isCurrent = false;
-      window.removeEventListener(PROFILE_UPDATED_EVENT, loadUser);
+      window.removeEventListener(SESSION_CHANGED_EVENT, loadUser);
     };
   }, [pathname]);
 
@@ -40,6 +40,7 @@ export function AuthAwareSiteHeader() {
     try {
       await logoutAccount();
       setCurrentUser(null);
+      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
       router.push('/');
       return true;
     } catch {

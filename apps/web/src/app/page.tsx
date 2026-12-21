@@ -8,6 +8,7 @@ import { ExploreClubSection } from '@/sections/home/explore-club';
 import { HeroSection } from '@/sections/home/hero';
 import { LatestNewsSection, LatestNewsSkeleton } from '@/sections/home/latest-news';
 import { PastEventsSection } from '@/sections/home/past-events';
+import { StreakSection } from '@/sections/home/streak';
 import { UpcomingEventsSection } from '@/sections/home/upcoming-events';
 
 export const revalidate = 3600;
@@ -21,6 +22,7 @@ export default function HomePage() {
       <Suspense fallback={<LatestNewsSkeleton />}>
         <LatestNewsSection />
       </Suspense>
+      <StreakSection />
       <ExploreClubSection />
       <UpcomingEventsSection />
       <ClubHighlightsSection />
