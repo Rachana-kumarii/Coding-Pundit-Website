@@ -5,21 +5,43 @@ import type {
   UpdateProblemInput,
 } from '@pundit/contracts';
 
-import { NotFoundError } from '@/lib/errors';
+import { ConflictError, DATABASE_ERROR_CODES, hasErrorCode, NotFoundError } from '@/lib/errors';
 import { createAuditLog } from '@/modules/audit/services/audit.service';
 
+import { PROBLEM_HAS_SUBMISSIONS_MESSAGE, PROBLEM_SLUG_TAKEN_MESSAGE } from '../constants';
 import {
   findPublishedProblemBySlug,
   findPublishedProblems,
   findPublishedProblemTopics,
   findPublishedProblemDifficultyCounts,
   findAdminProblems,
-  findProblemById,
+  lockProblem,
   createProblemRecord,
   updateProblemRecord,
   deleteProblemRecord,
   withProblemTransaction,
 } from '../repositories/problem.repository';
+import {
+  assertCanChangeContent,
+  assertCanEditItem,
+  type ContentActor,
+} from './content-permission.service';
+
+function throwSlugTaken(error: unknown): never {
+  if (hasErrorCode(error, DATABASE_ERROR_CODES.UNIQUE_VIOLATION)) {
+    throw new ConflictError(PROBLEM_SLUG_TAKEN_MESSAGE);
+  }
+
+  throw error;
+}
+
+function throwHasSubmissions(error: unknown): never {
+  if (hasErrorCode(error, DATABASE_ERROR_CODES.FOREIGN_KEY_VIOLATION)) {
+    throw new ConflictError(PROBLEM_HAS_SUBMISSIONS_MESSAGE);
+  }
+
+  throw error;
+}
 
 export async function listPublishedProblems(input: ProblemListQuery, userId?: string) {
   const { problems, total } = await findPublishedProblems(input, userId);
@@ -61,7 +83,7 @@ export async function getPublishedProblem(slug: string) {
 
 export async function createProblem(input: CreateProblemInput, createdById: string) {
   return withProblemTransaction(async (tx) => {
-    const problem = await createProblemRecord(input, createdById, tx);
+    const problem = await createProblemRecord(input, createdById, tx).catch(throwSlugTaken);
 
     await createAuditLog(
       {
@@ -77,19 +99,25 @@ export async function createProblem(input: CreateProblemInput, createdById: stri
   });
 }
 
-export async function updateProblem(id: string, input: UpdateProblemInput, actorId: string) {
+export async function updateProblem(id: string, input: UpdateProblemInput, actor: ContentActor) {
+  assertCanChangeContent(actor, input);
+
   return withProblemTransaction(async (tx) => {
-    const existing = await findProblemById(id, tx);
+    const existing = await lockProblem(id, tx);
 
     if (!existing) {
       throw new NotFoundError('Problem');
     }
 
-    const problem = await updateProblemRecord(id, input, tx);
+    assertCanEditItem(actor, input, existing.status);
+
+    const problem = await updateProblemRecord(id, input, existing.publishedAt, tx).catch(
+      throwSlugTaken,
+    );
 
     await createAuditLog(
       {
-        actorId,
+        actorId: actor.id,
         action: 'PROBLEM_UPDATED',
         targetType: 'PROBLEM',
         targetId: problem.id,
@@ -103,13 +131,13 @@ export async function updateProblem(id: string, input: UpdateProblemInput, actor
 
 export async function deleteProblem(id: string, actorId: string) {
   return withProblemTransaction(async (tx) => {
-    const existing = await findProblemById(id, tx);
+    const existing = await lockProblem(id, tx);
 
     if (!existing) {
       throw new NotFoundError('Problem');
     }
 
-    await deleteProblemRecord(id, tx);
+    await deleteProblemRecord(id, tx).catch(throwHasSubmissions);
 
     await createAuditLog(
       {

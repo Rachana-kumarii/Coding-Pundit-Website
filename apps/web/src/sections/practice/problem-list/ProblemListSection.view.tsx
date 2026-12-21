@@ -171,7 +171,9 @@ export function ProblemListView({
           <p role="status" className="text-muted-foreground text-sm">
             {isListLoading
               ? 'Loading problems...'
-              : `${pagination.total} ${pagination.total === 1 ? 'problem' : 'problems'} found`}
+              : hasListError
+                ? 'Problems could not be loaded'
+                : `${pagination.total} ${pagination.total === 1 ? 'problem' : 'problems'} found`}
           </p>
           {hasFilters && (
             <button
@@ -243,7 +245,7 @@ export function ProblemListView({
         </ul>
       )}
 
-      {pagination.totalPages > 1 && (
+      {(pagination.totalPages > 1 || pagination.page > 1) && (
         <nav
           aria-label="Problem pages"
           className="flex flex-wrap items-center justify-between gap-3"
@@ -256,7 +258,9 @@ export function ProblemListView({
               type="button"
               disabled={isPending || pagination.page <= 1}
               onClick={() =>
-                applyFilters({ page: Math.min(pagination.page - 1, pagination.totalPages) })
+                applyFilters({
+                  page: Math.max(1, Math.min(pagination.page - 1, pagination.totalPages)),
+                })
               }
               className={buttonVariants({ variant: 'outline', size: 'sm' })}
             >

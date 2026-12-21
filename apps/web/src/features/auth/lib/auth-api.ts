@@ -2,7 +2,7 @@ import { currentUserSchema } from '@pundit/contracts';
 import type { CurrentUser, LoginDto, RegisterDto, UpdateMyProfileInput } from '@pundit/contracts';
 import { z } from 'zod';
 
-import { ApiRequestError, apiFetch } from '@/lib/api';
+import { ApiRequestError, apiFetch, refreshSession } from '@/lib/api';
 
 export function registerAccount(input: RegisterDto): Promise<CurrentUser> {
   return apiFetch('/auth/register', currentUserSchema, {
@@ -38,38 +38,28 @@ export function getCurrentUser(): Promise<CurrentUser> {
   return apiFetch('/auth/me', currentUserSchema);
 }
 
-let refreshPromise: Promise<CurrentUser> | null = null;
-
-export function refreshSession(): Promise<CurrentUser> {
-  if (!refreshPromise) {
-    refreshPromise = apiFetch('/auth/refresh', currentUserSchema, {
-      method: 'POST',
-    }).finally(() => {
-      refreshPromise = null;
-    });
-  }
-
-  return refreshPromise;
-}
-
 export function logoutAccount(): Promise<void> {
   return apiFetch('/auth/logout', z.object({ success: z.boolean() }), {
     method: 'POST',
   }).then(() => undefined);
 }
 
-export async function getActiveSession(): Promise<CurrentUser | null> {
+async function getUserIfSignedIn(request: () => Promise<CurrentUser>): Promise<CurrentUser | null> {
   try {
-    return await getCurrentUser();
+    return await request();
   } catch (error) {
-    if (!(error instanceof ApiRequestError) || error.status !== 401) return null;
+    if (error instanceof ApiRequestError && error.status === 401) return null;
 
-    try {
-      return await refreshSession();
-    } catch {
-      return null;
-    }
+    throw error;
   }
+}
+
+export async function getActiveSession(): Promise<CurrentUser | null> {
+  return (
+    (await getUserIfSignedIn(getCurrentUser)) ??
+    (await getUserIfSignedIn(refreshSession)) ??
+    (await getUserIfSignedIn(getCurrentUser))
+  );
 }
 
 export function updateMyProfile(input: UpdateMyProfileInput): Promise<CurrentUser> {

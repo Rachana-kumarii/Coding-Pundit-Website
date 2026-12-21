@@ -2,27 +2,14 @@ import type { FastifyRequest } from 'fastify';
 import type { Permission } from '@pundit/contracts';
 
 import { ForbiddenError, UnauthenticatedError } from '@/lib/errors';
+import { ACCESS_COOKIE } from '@/lib/http';
 import { getCurrentUserFromAccessToken } from '@/modules/auth/services/auth.service';
-
-const ACCESS_COOKIE = 'pundit_access';
-
-export async function getOptionalAuthenticatedUser(request: FastifyRequest) {
-  const token = request.cookies[ACCESS_COOKIE];
-
-  if (!token) return null;
-
-  try {
-    return await getCurrentUserFromAccessToken(token);
-  } catch {
-    return null;
-  }
-}
 
 export async function getAuthenticatedUser(request: FastifyRequest) {
   const token = request.cookies[ACCESS_COOKIE];
 
   if (!token) {
-    throw new UnauthenticatedError('Access token is missing');
+    throw new UnauthenticatedError();
   }
 
   return getCurrentUserFromAccessToken(token);

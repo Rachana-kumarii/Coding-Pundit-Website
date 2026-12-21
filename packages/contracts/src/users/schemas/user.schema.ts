@@ -1,8 +1,10 @@
 import { paginationQuerySchema } from '../../common/schemas/pagination.schema';
+import { webUrlSchema } from '../../common/schemas/web-url.schema';
 import { z } from 'zod';
 
 import {
   branchCodeSchema,
+  fullNameSchema,
   rollNumberSchema,
   studyYearSchema,
 } from '../../auth/schemas/student.schema';
@@ -54,8 +56,8 @@ export const userListQuerySchema = paginationQuerySchema.extend({
 
 export const updateUserSchema = z
   .object({
-    fullName: z.string().trim().min(2).max(100).optional(),
-    avatarUrl: z.url().nullable().optional(),
+    fullName: fullNameSchema.optional(),
+    avatarUrl: webUrlSchema.nullable().optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided',
@@ -63,8 +65,8 @@ export const updateUserSchema = z
 
 export const updateMyProfileSchema = z
   .object({
-    fullName: z.string().trim().min(2).max(100).optional(),
-    avatarUrl: z.url().nullable().optional(),
+    fullName: fullNameSchema.optional(),
+    avatarUrl: webUrlSchema.nullable().optional(),
   })
   .strict()
   .refine((data) => Object.keys(data).length > 0, {

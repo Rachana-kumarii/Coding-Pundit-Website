@@ -7,12 +7,20 @@ import type {
   ProblemListQuery,
   UpdateProblemInput,
 } from '@pundit/contracts';
+import { containsText } from '@/lib/search';
 
-type ProblemDbClient = PrismaClient | Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+type ProblemTransaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+type ProblemDbClient = PrismaClient | ProblemTransaction;
+
+const displayOrder: { [field in 'order' | 'createdAt' | 'id']?: 'asc' }[] = [
+  { order: 'asc' },
+  { createdAt: 'asc' },
+  { id: 'asc' },
+];
 
 const publicProblemInclude = {
   examples: {
-    orderBy: { order: 'asc' as const },
+    orderBy: displayOrder,
   },
   tags: {
     include: { tag: true },
@@ -22,9 +30,42 @@ const publicProblemInclude = {
 const adminProblemInclude = {
   ...publicProblemInclude,
   testCases: {
-    orderBy: { order: 'asc' as const },
+    orderBy: displayOrder,
   },
 } as const;
+
+function toTagSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
+async function findOrCreateTags(names: string[], db: ProblemDbClient) {
+  const nameBySlug = new Map<string, string>();
+
+  for (const name of names) {
+    const slug = toTagSlug(name);
+
+    if (!nameBySlug.has(slug)) nameBySlug.set(slug, name.trim());
+  }
+
+  const slugs = [...nameBySlug.keys()].sort();
+
+  await db.tag.createMany({
+    data: slugs.map((slug) => ({ slug, name: nameBySlug.get(slug) ?? slug })),
+    skipDuplicates: true,
+  });
+
+  return db.tag.findMany({ where: { slug: { in: slugs } }, select: { id: true } });
+}
+
+function withSequentialOrder<T extends { order: number }>(items: T[]): T[] {
+  return [...items]
+    .sort((first, second) => first.order - second.order)
+    .map((item, index) => ({ ...item, order: index }));
+}
 
 export async function findPublishedProblems(input: ProblemListQuery, userId?: string) {
   const where = {
@@ -40,12 +81,12 @@ export async function findPublishedProblems(input: ProblemListQuery, userId?: st
     ...(input.search
       ? {
           OR: [
-            { title: { contains: input.search, mode: 'insensitive' as const } },
-            { description: { contains: input.search, mode: 'insensitive' as const } },
+            { title: containsText(input.search) },
+            { description: containsText(input.search) },
             {
               tags: {
                 some: {
-                  tag: { name: { contains: input.search, mode: 'insensitive' as const } },
+                  tag: { name: containsText(input.search) },
                 },
               },
             },
@@ -60,7 +101,7 @@ export async function findPublishedProblems(input: ProblemListQuery, userId?: st
       include: publicProblemInclude,
       skip: (input.page - 1) * input.limit,
       take: input.limit,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
     }),
     prisma.problem.count({ where }),
   ]);
@@ -75,10 +116,7 @@ export async function findAdminProblems(input: ProblemAdminListQuery) {
     ...(input.tag ? { tags: { some: { tag: { slug: input.tag } } } } : {}),
     ...(input.search
       ? {
-          OR: [
-            { title: { contains: input.search, mode: 'insensitive' as const } },
-            { description: { contains: input.search, mode: 'insensitive' as const } },
-          ],
+          OR: [{ title: containsText(input.search) }, { description: containsText(input.search) }],
         }
       : {}),
   };
@@ -89,7 +127,7 @@ export async function findAdminProblems(input: ProblemAdminListQuery) {
       include: adminProblemInclude,
       skip: (input.page - 1) * input.limit,
       take: input.limit,
-      orderBy: { updatedAt: 'desc' },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
     }),
     prisma.problem.count({ where }),
   ]);
@@ -111,6 +149,12 @@ export async function findProblemById(id: string, db: ProblemDbClient = prisma) 
   });
 }
 
+export async function lockProblem(id: string, tx: ProblemTransaction) {
+  await tx.$queryRaw`SELECT "id" FROM "problems" WHERE "id" = ${id}::uuid FOR UPDATE`;
+
+  return findProblemById(id, tx);
+}
+
 export async function findProblemBySlug(slug: string, db: ProblemDbClient = prisma) {
   return db.problem.findUnique({
     where: { slug },
@@ -123,6 +167,8 @@ export async function createProblemRecord(
   createdById: string,
   db: ProblemDbClient = prisma,
 ) {
+  const tags = await findOrCreateTags(input.tags, db);
+
   return db.problem.create({
     data: {
       title: input.title,
@@ -134,28 +180,13 @@ export async function createProblemRecord(
       memoryLimitKB: input.memoryLimitKB,
       createdById,
       examples: {
-        create: input.examples,
+        create: withSequentialOrder(input.examples),
       },
       testCases: {
-        create: input.testCases,
+        create: withSequentialOrder(input.testCases),
       },
       tags: {
-        create: input.tags.map((name) => {
-          const slug = name
-            .toLowerCase()
-            .trim()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/^-|-$/g, '');
-
-          return {
-            tag: {
-              connectOrCreate: {
-                where: { slug },
-                create: { name: name.trim(), slug },
-              },
-            },
-          };
-        }),
+        create: tags.map(({ id }) => ({ tagId: id })),
       },
     },
     include: adminProblemInclude,
@@ -165,6 +196,7 @@ export async function createProblemRecord(
 export async function updateProblemRecord(
   id: string,
   input: UpdateProblemInput,
+  publishedAt: Date | null,
   db: ProblemDbClient = prisma,
 ) {
   const { examples, testCases, tags, ...fields } = input;
@@ -181,33 +213,19 @@ export async function updateProblemRecord(
     await db.problemTag.deleteMany({ where: { problemId: id } });
   }
 
-  const tagConnections =
-    tags?.map((name) => {
-      const slug = name
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, '');
-
-      return {
-        tag: {
-          connectOrCreate: {
-            where: { slug },
-            create: { name: name.trim(), slug },
-          },
-        },
-      };
-    }) ?? [];
+  const tagRecords = tags === undefined ? [] : await findOrCreateTags(tags, db);
 
   return db.problem.update({
     where: { id },
     data: {
       ...fields,
-      ...(fields.status === 'PUBLISHED' ? { publishedAt: new Date() } : {}),
+      ...(fields.status === 'PUBLISHED' ? { publishedAt: publishedAt ?? new Date() } : {}),
       ...(fields.status === 'DRAFT' ? { publishedAt: null } : {}),
-      ...(examples !== undefined ? { examples: { create: examples } } : {}),
-      ...(testCases !== undefined ? { testCases: { create: testCases } } : {}),
-      ...(tags !== undefined ? { tags: { create: tagConnections } } : {}),
+      ...(examples !== undefined ? { examples: { create: withSequentialOrder(examples) } } : {}),
+      ...(testCases !== undefined ? { testCases: { create: withSequentialOrder(testCases) } } : {}),
+      ...(tags !== undefined
+        ? { tags: { create: tagRecords.map((tag) => ({ tagId: tag.id })) } }
+        : {}),
     },
     include: adminProblemInclude,
   });
@@ -220,7 +238,7 @@ export async function deleteProblemRecord(id: string, db: ProblemDbClient = pris
 }
 
 export async function withProblemTransaction<T>(
-  callback: (tx: Parameters<Parameters<PrismaClient['$transaction']>[0]>[0]) => Promise<T>,
+  callback: (tx: ProblemTransaction) => Promise<T>,
 ): Promise<T> {
   return prisma.$transaction((tx) => callback(tx));
 }

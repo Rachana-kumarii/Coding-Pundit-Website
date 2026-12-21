@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { getActiveSession } from '@/features/auth';
-import { getAdminProblems, type AdminProblem } from '@/features/problems';
+import { describeApiError, getAllAdminProblems, type AdminProblem } from '@/features/problems';
 
 import { ProblemCreateForm } from './ProblemCreateForm';
 
@@ -37,10 +37,9 @@ export function AdminProblemsView() {
 
         setCanWrite(user.isSuperAdmin || user.permissions.includes('content:write'));
 
-        const result = await getAdminProblems({ page: 1, limit: 100 });
-        setProblems(result.data);
-      } catch {
-        setError('Failed to load problems. Please try again.');
+        setProblems(await getAllAdminProblems());
+      } catch (loadError) {
+        setError(describeApiError(loadError, 'Failed to load problems. Please try again.'));
       } finally {
         setLoading(false);
       }
@@ -50,7 +49,7 @@ export function AdminProblemsView() {
   }, [refreshKey]);
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Problem Management</h1>
@@ -86,7 +85,9 @@ export function AdminProblemsView() {
         </div>
       ) : (
         <>
-          <p className="text-muted-foreground mb-4 text-sm">{problems.length} problems</p>
+          <p className="text-muted-foreground mb-4 text-sm">
+            {problems.length} {problems.length === 1 ? 'problem' : 'problems'}
+          </p>
 
           {problems.length === 0 ? (
             <div className="border-border bg-card rounded-xl border px-6 py-16 text-center">
@@ -119,6 +120,6 @@ export function AdminProblemsView() {
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }

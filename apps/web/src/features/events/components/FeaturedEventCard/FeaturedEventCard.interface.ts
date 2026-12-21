@@ -8,4 +8,5 @@ export interface FeaturedEvent extends Event {
 export interface FeaturedEventCardProps {
   event: FeaturedEvent;
   isUpcoming: boolean;
+  isRunning?: boolean;
 }

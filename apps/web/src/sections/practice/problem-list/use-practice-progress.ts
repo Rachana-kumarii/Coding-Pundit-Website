@@ -20,19 +20,19 @@ export function usePracticeProgress(filters: ProblemListFilters) {
     let active = true;
 
     async function loadProgress() {
-      const user = await getActiveSession();
+      const user = await getActiveSession().catch(() => undefined);
 
       if (!active) return;
       setSession(user ? 'member' : 'guest');
 
       const [problemPage, userProgress] = await Promise.all([
         getProblems().catch(() => null),
-        user ? getUserProblemProgress().catch(() => []) : [],
+        user ? getUserProblemProgress().catch(() => null) : user === null ? [] : null,
       ]);
 
       if (!active) return;
-      setAllProblems(problemPage?.data ?? []);
-      setProgress(userProgress);
+      setAllProblems(userProgress ? (problemPage?.data ?? []) : []);
+      setProgress(userProgress ?? []);
       setIsReady(true);
     }
 

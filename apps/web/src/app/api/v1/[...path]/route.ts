@@ -3,15 +3,15 @@ import { env } from '@/lib/env';
 
 export const runtime = 'nodejs';
 
-const AUTH_ENDPOINT_METHODS: Record<string, readonly string[]> = {
-  'auth/register': ['POST'],
-  'auth/login': ['POST'],
-  'auth/refresh': ['POST'],
-  'auth/me': ['GET'],
-  'auth/logout': ['POST'],
-  'auth/forgot-password': ['POST'],
-  'auth/reset-password': ['POST'],
-};
+const AUTH_ENDPOINT_METHODS = new Map<string, readonly string[]>([
+  ['auth/register', ['POST']],
+  ['auth/login', ['POST']],
+  ['auth/refresh', ['POST']],
+  ['auth/me', ['GET']],
+  ['auth/logout', ['POST']],
+  ['auth/forgot-password', ['POST']],
+  ['auth/reset-password', ['POST']],
+]);
 
 const MAX_REQUEST_BYTES = 1_000_000;
 const FORWARDED_REQUEST_HEADERS = ['accept', 'content-type', 'cookie', 'user-agent'];
@@ -34,7 +34,7 @@ function failure(
 async function forwardAuthRequest(request: Request, context: AuthRouteContext): Promise<Response> {
   const { path } = await context.params;
   const endpoint = path.join('/');
-  const allowedMethods = AUTH_ENDPOINT_METHODS[endpoint];
+  const allowedMethods = AUTH_ENDPOINT_METHODS.get(endpoint);
   const isAvatarSignature = request.method === 'POST' && endpoint === 'users/me/avatar/signature';
 
   const isSelfProfileUpdate = request.method === 'PATCH' && endpoint === 'users/me';
@@ -148,26 +148,27 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
     if (value) headers.set(name, value);
   }
 
-  let body: ArrayBuffer | undefined;
-
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    const declaredLength = Number(request.headers.get('content-length') ?? 0);
-
-    if (declaredLength > MAX_REQUEST_BYTES) {
-      return failure('The request is too large.', 413, 'VALIDATION_ERROR');
-    }
-
-    body = await request.arrayBuffer();
-
-    if (body.byteLength > MAX_REQUEST_BYTES) {
-      return failure('The request is too large.', 413, 'VALIDATION_ERROR');
-    }
-  }
-
   try {
+    let body: ArrayBuffer | undefined;
+
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      const declaredLength = Number(request.headers.get('content-length') ?? 0);
+
+      if (declaredLength > MAX_REQUEST_BYTES) {
+        return failure('The request is too large.', 413, 'VALIDATION_ERROR');
+      }
+
+      body = await request.arrayBuffer();
+
+      if (body.byteLength > MAX_REQUEST_BYTES) {
+        return failure('The request is too large.', 413, 'VALIDATION_ERROR');
+      }
+    }
+
     const incomingUrl = new URL(request.url);
+    const upstreamPath = path.map(encodeURIComponent).join('/');
     const upstreamUrl = new URL(
-      `${API_VERSION_PREFIX}/${endpoint}${incomingUrl.search}`,
+      `${API_VERSION_PREFIX}/${upstreamPath}${incomingUrl.search}`,
       env.apiBaseUrl,
     );
     const upstream = await fetch(upstreamUrl, {
@@ -192,7 +193,7 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
       headers: responseHeaders,
     });
   } catch {
-    return failure('The authentication service is temporarily unavailable.', 502);
+    return failure('The service is temporarily unavailable. Please try again.', 502);
   }
 }
 

@@ -24,13 +24,6 @@ export async function findAuthUserByEmail(email: string) {
   });
 }
 
-export async function findAuthUserById(id: string) {
-  return prisma.user.findUnique({
-    where: { id },
-    include: userInclude,
-  });
-}
-
 export async function createAuthUser(data: {
   email: string;
   passwordHash: string;
@@ -46,6 +39,7 @@ export async function createAuthUser(data: {
 }
 
 export async function createAuthSession(data: {
+  id: string;
   tokenHash: string;
   userId: string;
   expiresAt: Date;
@@ -62,12 +56,20 @@ export async function findAuthSessionByTokenHash(tokenHash: string) {
   });
 }
 
-export async function deleteAuthSession(id: string) {
-  return prisma.session.delete({ where: { id } });
+export async function findActiveAuthSessionById(id: string, userId: string) {
+  return prisma.session.findFirst({
+    where: { id, userId, expiresAt: { gt: new Date() } },
+    include: sessionInclude,
+  });
 }
 
-export async function updateAuthSession(
+export async function deleteAuthSession(id: string): Promise<{ count: number }> {
+  return prisma.session.deleteMany({ where: { id } });
+}
+
+export async function rotateAuthSession(
   id: string,
+  currentTokenHash: string,
   data: {
     tokenHash: string;
     expiresAt: Date;
@@ -75,11 +77,13 @@ export async function updateAuthSession(
     ipAddress?: string;
     userAgent?: string;
   },
-) {
-  return prisma.session.update({
-    where: { id },
+): Promise<boolean> {
+  const rotated = await prisma.session.updateMany({
+    where: { id, tokenHash: currentTokenHash },
     data,
   });
+
+  return rotated.count === 1;
 }
 
 export async function deleteAuthSessionsByTokenHash(tokenHash: string): Promise<{ count: number }> {

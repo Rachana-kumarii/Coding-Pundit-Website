@@ -1,8 +1,10 @@
 import { prisma } from '@pundit/db';
 import type { PrismaClient } from '@pundit/db';
 import type { CreateEventInput, EventListQuery, UpdateEventInput } from '@pundit/contracts';
+import { containsText } from '@/lib/search';
 
-type EventDbClient = PrismaClient | Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+type EventTransaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+type EventDbClient = PrismaClient | EventTransaction;
 
 function createEventData(input: CreateEventInput) {
   return {
@@ -28,9 +30,9 @@ export async function findEvents(input: EventListQuery, publishedOnly = false) {
     ...(input.search
       ? {
           OR: [
-            { title: { contains: input.search, mode: 'insensitive' as const } },
-            { summary: { contains: input.search, mode: 'insensitive' as const } },
-            { description: { contains: input.search, mode: 'insensitive' as const } },
+            { title: containsText(input.search) },
+            { summary: containsText(input.search) },
+            { description: containsText(input.search) },
           ],
         }
       : {}),
@@ -41,7 +43,7 @@ export async function findEvents(input: EventListQuery, publishedOnly = false) {
       where,
       skip: (input.page - 1) * input.limit,
       take: input.limit,
-      orderBy: { startsAt: 'asc' },
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
     }),
     prisma.event.count({ where }),
   ]);
@@ -57,6 +59,12 @@ export async function findEventBySlug(slug: string) {
 
 export async function findEventById(id: string, db: EventDbClient = prisma) {
   return db.event.findUnique({ where: { id } });
+}
+
+export async function lockEvent(id: string, tx: EventTransaction) {
+  await tx.$queryRaw`SELECT "id" FROM "events" WHERE "id" = ${id}::uuid FOR UPDATE`;
+
+  return findEventById(id, tx);
 }
 
 export async function createEventRecord(
@@ -75,6 +83,7 @@ export async function createEventRecord(
 export async function updateEventRecord(
   id: string,
   input: UpdateEventInput,
+  publishedAt: Date | null,
   db: EventDbClient = prisma,
 ) {
   const fields = updateEventData(input);
@@ -83,7 +92,7 @@ export async function updateEventRecord(
     where: { id },
     data: {
       ...fields,
-      ...(input.status === 'PUBLISHED' ? { publishedAt: new Date() } : {}),
+      ...(input.status === 'PUBLISHED' ? { publishedAt: publishedAt ?? new Date() } : {}),
       ...(input.status === 'DRAFT' ? { publishedAt: null } : {}),
     },
   });
@@ -94,7 +103,7 @@ export async function deleteEventRecord(id: string, db: EventDbClient = prisma) 
 }
 
 export async function withEventTransaction<T>(
-  callback: (tx: Parameters<Parameters<PrismaClient['$transaction']>[0]>[0]) => Promise<T>,
+  callback: (tx: EventTransaction) => Promise<T>,
 ): Promise<T> {
   return prisma.$transaction((tx) => callback(tx));
 }
@@ -105,7 +114,7 @@ export async function upsertEventRegistration(eventId: string, userId: string) {
       eventId_userId: { eventId, userId },
     },
     create: { eventId, userId },
-    update: {},
+    update: { userId },
   });
 }
 
@@ -137,7 +146,7 @@ export async function findEventAttendees(eventId: string, input: { page: number;
           },
         },
       },
-      orderBy: { registeredAt: 'desc' },
+      orderBy: [{ registeredAt: 'desc' }, { id: 'asc' }],
       skip: (input.page - 1) * input.limit,
       take: input.limit,
     }),

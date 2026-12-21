@@ -5,6 +5,9 @@ Fastify plugins that apply across modules rather than to one domain.
 ```
 plugins/
   error-handler.plugin.ts
+  input-guard.plugin.ts
+  judge.plugin.ts
+  rate-limit.plugin.ts
   index.ts
 ```
 

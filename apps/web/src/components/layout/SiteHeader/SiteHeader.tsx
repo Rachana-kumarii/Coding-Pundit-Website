@@ -23,11 +23,53 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
   const navRef = useRef<HTMLUListElement>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const profileRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 8);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const closeProfile = () => profileRef.current?.removeAttribute('open');
+
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+
+      if (!profileRef.current?.contains(target)) closeProfile();
+      if (!ref.current?.contains(target)) setIsMenuOpen(false);
+    };
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+
+      if (profileRef.current?.open) {
+        closeProfile();
+        profileRef.current.querySelector('summary')?.focus();
+      }
+
+      if (menuRef.current?.childElementCount) {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    const onPopState = () => {
+      closeProfile();
+      setIsMenuOpen(false);
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('popstate', onPopState);
+
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('popstate', onPopState);
+    };
   }, []);
 
   useGSAP(
@@ -179,7 +221,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
 
         <div className="hidden shrink-0 items-center gap-1 xl:flex">
           {currentUser ? (
-            <details className="group relative">
+            <details ref={profileRef} className="group relative">
               <summary className="hover:bg-secondary flex cursor-pointer list-none items-center gap-2 rounded-full px-2 py-1.5">
                 <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-full text-xs font-semibold">
                   {initials}
@@ -202,6 +244,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
                     <Link
                       key={item.href}
                       href={item.href}
+                      onClick={closeProfile}
                       className="hover:bg-secondary block rounded-lg px-3 py-2 text-sm"
                     >
                       {item.label}
@@ -234,6 +277,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
         </div>
 
         <button
+          ref={menuButtonRef}
           type="button"
           onClick={() => setIsMenuOpen((open) => !open)}
           aria-expanded={isMenuOpen}

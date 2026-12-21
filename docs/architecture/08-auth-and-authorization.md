@@ -193,9 +193,10 @@ skimming the file — and a missing check becomes visible by its absence.
 Chicken and egg: approvals need a Super Admin, and the first Super Admin cannot
 approve themselves.
 
-Resolved by the seed script (`packages/db/prisma/seed.ts`, Phase 2), which
-creates one `ACTIVE` user with `isSuperAdmin: true` from environment variables,
-and the system roles. It is run once, by a maintainer, at deployment.
+Resolved by the seed script (`packages/db/prisma/seed.ts`). Sign up on the site
+first, then run `pnpm --filter @pundit/db seed` and enter that email. The script
+makes the account `ACTIVE` with `isSuperAdmin: true`. A maintainer runs it once,
+at deployment.
 
 ## Testing requirements
 

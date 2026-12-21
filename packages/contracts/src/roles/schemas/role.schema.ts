@@ -15,14 +15,22 @@ export const roleSchema = z.object({
   isSystem: z.boolean(),
 });
 
-export const createRoleSchema = z.object({
-  slug: z.string().regex(ROLE_SLUG_PATTERN).max(48),
-  name: z.string().min(2).max(64),
+const roleFieldsSchema = z.object({
+  name: z.string().trim().min(2).max(64),
   description: z.string().max(280).optional(),
-  permissions: z.array(permissionSchema).default([]),
+  permissions: z.array(permissionSchema),
 });
 
-export const updateRoleSchema = createRoleSchema.partial().omit({ slug: true });
+export const createRoleSchema = roleFieldsSchema.extend({
+  slug: z.string().regex(ROLE_SLUG_PATTERN).max(48),
+  permissions: roleFieldsSchema.shape.permissions.default([]),
+});
+
+export const updateRoleSchema = roleFieldsSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided',
+  });
 
 export const assignRolesSchema = z.object({
   roleIds: z.array(z.uuid()),

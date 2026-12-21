@@ -1,17 +1,16 @@
 import { z } from 'zod';
 
 import { currentUserSchema } from '../../users/schemas/user.schema';
-import { studentDetailsFieldsSchema } from './student.schema';
+import { fullNameSchema, studentDetailsFieldsSchema } from './student.schema';
 import {
   INSTITUTE_EMAIL_DOMAIN,
-  MAX_FULL_NAME_LENGTH,
   MAX_PASSWORD_LENGTH,
-  MIN_FULL_NAME_LENGTH,
   MIN_PASSWORD_LENGTH,
 } from '../constants/auth.constants';
 
 export {
   branchCodeSchema,
+  fullNameSchema,
   rollNumberSchema,
   studentDetailsSchema,
   studyYearSchema,
@@ -35,7 +34,7 @@ export const registerSchema = z
   .object({
     email: instituteEmailSchema,
     password: passwordSchema,
-    fullName: z.string().min(MIN_FULL_NAME_LENGTH).max(MAX_FULL_NAME_LENGTH),
+    fullName: fullNameSchema,
   })
   .extend(studentDetailsFieldsSchema.shape)
   .refine((details) => details.rollNumber.startsWith(details.branch), {
@@ -45,7 +44,7 @@ export const registerSchema = z
 
 export const loginSchema = z.object({
   email: z.email(),
-  password: z.string().min(1),
+  password: z.string().min(1, 'Enter your password'),
 });
 
 export const forgotPasswordSchema = z.object({

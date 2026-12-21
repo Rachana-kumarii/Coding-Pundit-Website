@@ -78,15 +78,11 @@ export async function eventController(app: FastifyInstance): Promise<void> {
   });
 
   app.patch('/events/:id', async (request) => {
+    const actor = await getAuthenticatedUser(request);
     const { id } = eventParamsSchema.parse(request.params);
     const input = updateEventSchema.parse(request.body);
 
-    const permission =
-      input.status === 'PUBLISHED' ? PERMISSIONS.CONTENT_PUBLISH : PERMISSIONS.CONTENT_WRITE;
-
-    const actor = await requirePermission(request, permission);
-
-    return ok(await updateEvent(id, input, actor.id));
+    return ok(await updateEvent(id, input, actor));
   });
 
   app.delete('/events/:id', async (request) => {

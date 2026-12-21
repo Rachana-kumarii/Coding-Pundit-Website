@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components';
-import { EventsNav, getAllEvents, isUpcomingEvent } from '@/features/events';
+import { EventsNav, getAllEvents, isRunningEvent, isUpcomingEvent } from '@/features/events';
 import { getGalleryPhotos } from '@/features/gallery';
 
 import {
@@ -17,6 +17,7 @@ export async function FilterBarSection({ children }: FilterBarSectionProps) {
   const items: FilterBarEventItem[] = events.map((event) => ({
     event,
     isUpcoming: isUpcomingEvent(event),
+    isRunning: isRunningEvent(event),
   }));
 
   return (

@@ -1,11 +1,17 @@
 import type { Event } from '../interfaces/event.interface';
 
-export function isUpcomingEvent(event: Event, now: number = Date.now()): boolean {
-  return new Date(event.startsAt).getTime() >= now;
+type EventTimes = Pick<Event, 'startsAt' | 'endsAt'>;
+
+export function isUpcomingEvent(event: EventTimes, now: number = Date.now()): boolean {
+  return new Date(event.endsAt ?? event.startsAt).getTime() >= now;
 }
 
-export function isPastEvent(event: Event, now: number = Date.now()): boolean {
+export function isPastEvent(event: EventTimes, now: number = Date.now()): boolean {
   return !isUpcomingEvent(event, now);
+}
+
+export function isRunningEvent(event: EventTimes, now: number = Date.now()): boolean {
+  return new Date(event.startsAt).getTime() <= now && isUpcomingEvent(event, now);
 }
 
 export function byStartDateAscending(a: Event, b: Event): number {

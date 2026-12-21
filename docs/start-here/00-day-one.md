@@ -87,7 +87,8 @@ answer, and you can follow it without understanding the rest of the repo:
 pnpm new:section home latest-news
 ```
 
-That creates the folder with the right files and names. Then you write the
+That creates the folder with the right files and names. (`latest-news` already
+exists in this repo, so use another name if you want to try it.) Then you write the
 markup, and add one line to `app/page.tsx`.
 
 **That exact task is written out line by line, with every file, in

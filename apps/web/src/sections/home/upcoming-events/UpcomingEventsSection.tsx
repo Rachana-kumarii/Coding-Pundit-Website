@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { buttonVariants, cn } from '@pundit/ui';
 
 import { ContentColumn, Reveal, SectionHeader, Tilt } from '@/components';
-import { EventCard, getUpcomingEvents } from '@/features/events';
+import { EventCard, getUpcomingEvents, isRunningEvent } from '@/features/events';
 
 import {
   UPCOMING_EVENTS_SECTION_EMPTY_CTA,
@@ -68,7 +68,12 @@ export async function UpcomingEventsSection() {
           <Reveal className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
               <Tilt key={event.id} className="h-full">
-                <EventCard event={event} isUpcoming showRegistration />
+                <EventCard
+                  event={event}
+                  isUpcoming
+                  isRunning={isRunningEvent(event)}
+                  showRegistration
+                />
               </Tilt>
             ))}
           </Reveal>

@@ -1,21 +1,35 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 
 import { getActiveSession } from '@/features/auth';
-import { EVENT_CATEGORIES } from '@/features/events';
 import {
+  EVENT_CATEGORIES,
+  EVENT_FIELD_LABELS,
   EventShareActions,
   createEvent,
   deleteEvent,
-  getAdminEvents,
-  getEventAttendees,
+  formatEventDate,
+  fromIndiaDateTimeInput,
+  getAllAdminEvents,
+  toIndiaDateTimeInput,
   updateEvent,
   type AdminEvent,
 } from '@/features/events';
+import { describeApiError } from '@/features/problems';
+
+import { EventAttendeeList } from './EventAttendeeList';
 
 const fieldClass =
   'w-full rounded-lg border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary';
+
+function toSlug(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
 function EventCreateForm({ onCreated, onCancel }: { onCreated: () => void; onCancel: () => void }) {
   const [title, setTitle] = useState('');
@@ -33,13 +47,7 @@ function EventCreateForm({ onCreated, onCancel }: { onCreated: () => void; onCan
 
   function handleTitleChange(value: string) {
     setTitle(value);
-    setSlug(
-      value
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, ''),
-    );
+    if (slug === toSlug(title)) setSlug(toSlug(value));
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -54,15 +62,21 @@ function EventCreateForm({ onCreated, onCancel }: { onCreated: () => void; onCan
         summary,
         description,
         category,
-        startsAt: new Date(startsAt).toISOString(),
-        endsAt: endsAt ? new Date(endsAt).toISOString() : null,
+        startsAt: fromIndiaDateTimeInput(startsAt),
+        endsAt: endsAt ? fromIndiaDateTimeInput(endsAt) : null,
         location,
         coverImageUrl: coverImageUrl || null,
         registrationUrl: registrationUrl || null,
       });
       onCreated();
-    } catch {
-      setError('Could not create event. Check the details and your permissions.');
+    } catch (saveError) {
+      setError(
+        describeApiError(
+          saveError,
+          'Could not create event. Check your connection and try again.',
+          EVENT_FIELD_LABELS,
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -93,6 +107,7 @@ function EventCreateForm({ onCreated, onCancel }: { onCreated: () => void; onCan
           <input
             required
             minLength={3}
+            maxLength={180}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
@@ -226,13 +241,6 @@ function EventCreateForm({ onCreated, onCancel }: { onCreated: () => void; onCan
   );
 }
 
-function toDateTimeLocal(value: string | null | undefined) {
-  if (!value) return '';
-  const date = new Date(value);
-  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
-  return date.toISOString().slice(0, 16);
-}
-
 function EventEditForm({
   event,
   onSaved,
@@ -249,8 +257,8 @@ function EventEditForm({
   const [category, setCategory] = useState<(typeof EVENT_CATEGORIES)[number]['value']>(
     event.category as (typeof EVENT_CATEGORIES)[number]['value'],
   );
-  const [startsAt, setStartsAt] = useState(toDateTimeLocal(event.startsAt));
-  const [endsAt, setEndsAt] = useState(toDateTimeLocal(event.endsAt));
+  const [startsAt, setStartsAt] = useState(toIndiaDateTimeInput(event.startsAt));
+  const [endsAt, setEndsAt] = useState(toIndiaDateTimeInput(event.endsAt));
   const [location, setLocation] = useState(event.location);
   const [coverImageUrl, setCoverImageUrl] = useState(event.coverImageUrl ?? '');
   const [registrationUrl, setRegistrationUrl] = useState(event.registrationUrl ?? '');
@@ -269,15 +277,21 @@ function EventEditForm({
         summary,
         description,
         category,
-        startsAt: new Date(startsAt).toISOString(),
-        endsAt: endsAt ? new Date(endsAt).toISOString() : null,
+        startsAt: fromIndiaDateTimeInput(startsAt, event.startsAt),
+        endsAt: endsAt ? fromIndiaDateTimeInput(endsAt, event.endsAt) : null,
         location,
         coverImageUrl: coverImageUrl || null,
         registrationUrl: registrationUrl || null,
       });
       onSaved();
-    } catch {
-      setError('Could not update event. Check the details and your permissions.');
+    } catch (saveError) {
+      setError(
+        describeApiError(
+          saveError,
+          'Could not update event. Check your connection and try again.',
+          EVENT_FIELD_LABELS,
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -307,6 +321,7 @@ function EventEditForm({
           <input
             required
             minLength={3}
+            maxLength={180}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             value={slug}
             onChange={(e) => setSlug(e.target.value)}
@@ -435,8 +450,7 @@ function EventEditForm({
 }
 
 export function AdminEventsView() {
-  const [events, setEvents] = useState<AdminEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState<AdminEvent[] | null>(null);
   const [error, setError] = useState('');
   const [authorized, setAuthorized] = useState(false);
   const [canWrite, setCanWrite] = useState(false);
@@ -447,49 +461,37 @@ export function AdminEventsView() {
   const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
-  const [attendeesByEvent, setAttendeesByEvent] = useState<
-    Record<string, Awaited<ReturnType<typeof getEventAttendees>>['data']>
-  >({});
   const [attendeeCounts, setAttendeeCounts] = useState<Record<string, number>>({});
-  const [attendeesLoadingId, setAttendeesLoadingId] = useState<string | null>(null);
-  const [attendeesError, setAttendeesError] = useState('');
+  const [isActing, setIsActing] = useState(false);
 
-  async function toggleAttendees(eventId: string) {
-    if (expandedEventId === eventId) {
-      setExpandedEventId(null);
-      return;
-    }
+  const rememberAttendeeCount = useCallback((eventId: string, total: number) => {
+    setAttendeeCounts((current) => ({ ...current, [eventId]: total }));
+  }, []);
 
-    setExpandedEventId(eventId);
-    setAttendeesError('');
+  async function runAction(action: () => Promise<unknown>, fallback: string) {
+    setActionError('');
+    setIsActing(true);
 
-    if (attendeesByEvent[eventId]) return;
-
-    setAttendeesLoadingId(eventId);
     try {
-      const result = await getEventAttendees(eventId, 1, 100);
-      setAttendeesByEvent((current) => ({
-        ...current,
-        [eventId]: result.data,
-      }));
-      setAttendeeCounts((current) => ({
-        ...current,
-        [eventId]: result.pagination.total,
-      }));
-    } catch {
-      setAttendeesError('Could not load registrations. Please try again.');
+      await action();
+      setRefreshKey((key) => key + 1);
+    } catch (failure) {
+      setActionError(describeApiError(failure, fallback, EVENT_FIELD_LABELS));
     } finally {
-      setAttendeesLoadingId(null);
+      setIsActing(false);
     }
   }
 
   useEffect(() => {
+    let active = true;
+
     async function loadEvents() {
-      setLoading(true);
       setError('');
 
       try {
         const user = await getActiveSession();
+
+        if (!active) return;
 
         if (!user) {
           setError('Please log in to access event management.');
@@ -508,24 +510,28 @@ export function AdminEventsView() {
         setCanPublish(user.isSuperAdmin || user.permissions.includes('content:publish'));
         setCanDelete(user.isSuperAdmin || user.permissions.includes('content:delete'));
 
-        const result = await getAdminEvents({ page: 1, limit: 100 });
-        setEvents(result.data);
-      } catch {
-        setError('Failed to load events. Please try again.');
-      } finally {
-        setLoading(false);
+        const allEvents = await getAllAdminEvents();
+
+        if (active) setEvents(allEvents);
+      } catch (loadError) {
+        if (!active) return;
+        setError(describeApiError(loadError, 'Failed to load events. Please try again.'));
       }
     }
 
     void loadEvents();
+
+    return () => {
+      active = false;
+    };
   }, [refreshKey]);
 
-  if (loading) {
-    return <main className="mx-auto max-w-7xl px-4 py-10">Loading events...</main>;
+  if (!events && !error) {
+    return <div className="mx-auto max-w-7xl px-4 py-10">Loading events...</div>;
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Event Management</h1>
@@ -550,7 +556,7 @@ export function AdminEventsView() {
         </div>
       )}
 
-      {error ? (
+      {error || !events ? (
         <div className="border-destructive/30 bg-destructive/5 text-destructive rounded-xl border p-5 text-sm">
           {error}
         </div>
@@ -564,7 +570,9 @@ export function AdminEventsView() {
         />
       ) : (
         <>
-          <p className="text-muted-foreground mb-4 text-sm">{events.length} events</p>
+          <p className="text-muted-foreground mb-4 text-sm">
+            {events.length} {events.length === 1 ? 'event' : 'events'}
+          </p>
           {events.length === 0 ? (
             <div className="border-border bg-card rounded-xl border px-6 py-16 text-center">
               <h2 className="text-lg font-semibold">No events found</h2>
@@ -592,10 +600,7 @@ export function AdminEventsView() {
                           <h2 className="font-semibold">{event.title}</h2>
                           <p className="text-muted-foreground mt-1 text-sm">{event.slug}</p>
                           <p className="text-muted-foreground mt-1 text-xs">
-                            {new Date(event.startsAt).toLocaleString('en-IN', {
-                              dateStyle: 'medium',
-                              timeStyle: 'short',
-                            })}
+                            {formatEventDate(event.startsAt)}
                           </p>
                         </div>
                         <div className="flex flex-wrap items-center gap-3 text-sm">
@@ -608,7 +613,9 @@ export function AdminEventsView() {
 
                           <button
                             type="button"
-                            onClick={() => void toggleAttendees(event.id)}
+                            onClick={() =>
+                              setExpandedEventId(expandedEventId === event.id ? null : event.id)
+                            }
                             className="border-border hover:bg-muted rounded-lg border px-3 py-1.5 font-medium"
                           >
                             {expandedEventId === event.id
@@ -618,7 +625,7 @@ export function AdminEventsView() {
                               ` (${attendeeCounts[event.id]})`}
                           </button>
 
-                          {canWrite && (
+                          {canWrite && (canPublish || event.status !== 'PUBLISHED') && (
                             <button
                               type="button"
                               onClick={() => {
@@ -634,20 +641,17 @@ export function AdminEventsView() {
                           {canPublish && (
                             <button
                               type="button"
-                              onClick={async () => {
-                                setActionError('');
-                                try {
-                                  await updateEvent(event.id, {
-                                    status: event.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED',
-                                  });
-                                  setRefreshKey((key) => key + 1);
-                                } catch {
-                                  setActionError(
-                                    'Could not update event status. Check your publish permission.',
-                                  );
-                                }
-                              }}
-                              className="border-border hover:bg-muted rounded-lg border px-3 py-1.5 font-medium"
+                              disabled={isActing}
+                              onClick={() =>
+                                void runAction(
+                                  () =>
+                                    updateEvent(event.id, {
+                                      status: event.status === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED',
+                                    }),
+                                  'Could not update event status. Please try again.',
+                                )
+                              }
+                              className="border-border hover:bg-muted rounded-lg border px-3 py-1.5 font-medium disabled:opacity-50"
                             >
                               {event.status === 'PUBLISHED' ? 'Unpublish' : 'Publish'}
                             </button>
@@ -656,22 +660,18 @@ export function AdminEventsView() {
                           {canDelete && (
                             <button
                               type="button"
-                              onClick={async () => {
+                              disabled={isActing}
+                              onClick={() => {
                                 if (
                                   !window.confirm(`Delete "${event.title}"? This cannot be undone.`)
                                 )
                                   return;
-                                setActionError('');
-                                try {
-                                  await deleteEvent(event.id);
-                                  setRefreshKey((key) => key + 1);
-                                } catch {
-                                  setActionError(
-                                    'Could not delete event. Check your delete permission.',
-                                  );
-                                }
+                                void runAction(
+                                  () => deleteEvent(event.id),
+                                  'Could not delete event. Please try again.',
+                                );
                               }}
-                              className="border-destructive/30 text-destructive hover:bg-destructive/5 rounded-lg border px-3 py-1.5 font-medium"
+                              className="border-destructive/30 text-destructive hover:bg-destructive/5 rounded-lg border px-3 py-1.5 font-medium disabled:opacity-50"
                             >
                               Delete
                             </button>
@@ -679,59 +679,7 @@ export function AdminEventsView() {
                         </div>
 
                         {expandedEventId === event.id && (
-                          <section className="border-border bg-muted/20 mt-5 rounded-lg border p-4">
-                            <h3 className="font-semibold">Registered students</h3>
-
-                            {attendeesLoadingId === event.id ? (
-                              <p className="text-muted-foreground mt-3 text-sm">
-                                Loading registrations...
-                              </p>
-                            ) : attendeesError ? (
-                              <p role="alert" className="text-destructive mt-3 text-sm">
-                                {attendeesError}
-                              </p>
-                            ) : (attendeesByEvent[event.id]?.length ?? 0) === 0 ? (
-                              <p className="text-muted-foreground mt-3 text-sm">
-                                No students have registered yet.
-                              </p>
-                            ) : (
-                              <div className="mt-3 overflow-x-auto">
-                                <table className="w-full min-w-[760px] text-left text-sm">
-                                  <thead>
-                                    <tr className="border-border text-muted-foreground border-b">
-                                      <th className="px-3 py-2 font-medium">Name</th>
-                                      <th className="px-3 py-2 font-medium">Email</th>
-                                      <th className="px-3 py-2 font-medium">Roll number</th>
-                                      <th className="px-3 py-2 font-medium">Branch</th>
-                                      <th className="px-3 py-2 font-medium">Year</th>
-                                      <th className="px-3 py-2 font-medium">Registered at</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {attendeesByEvent[event.id]?.map((attendee) => (
-                                      <tr
-                                        key={attendee.id}
-                                        className="border-border border-b last:border-0"
-                                      >
-                                        <td className="px-3 py-2">{attendee.fullName}</td>
-                                        <td className="px-3 py-2">{attendee.email}</td>
-                                        <td className="px-3 py-2">{attendee.rollNumber ?? '—'}</td>
-                                        <td className="px-3 py-2">{attendee.branch ?? '—'}</td>
-                                        <td className="px-3 py-2">{attendee.year ?? '—'}</td>
-                                        <td className="px-3 py-2">
-                                          {new Date(attendee.registeredAt).toLocaleString('en-IN')}
-                                        </td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                                <p className="text-muted-foreground mt-3 text-xs">
-                                  Showing {attendeesByEvent[event.id]?.length ?? 0} of{' '}
-                                  {attendeeCounts[event.id] ?? 0} registrations.
-                                </p>
-                              </div>
-                            )}
-                          </section>
+                          <EventAttendeeList eventId={event.id} onLoaded={rememberAttendeeCount} />
                         )}
                       </div>
                     )}
@@ -742,6 +690,6 @@ export function AdminEventsView() {
           )}
         </>
       )}
-    </main>
+    </div>
   );
 }

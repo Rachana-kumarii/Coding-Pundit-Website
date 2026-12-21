@@ -7,7 +7,7 @@ import {
 } from '@pundit/contracts';
 import { env } from '@/config';
 import { UnauthenticatedError } from '@/lib/errors';
-import { ok, API_VERSION_PREFIX } from '@/lib/http';
+import { ACCESS_COOKIE, ok, API_VERSION_PREFIX } from '@/lib/http';
 
 import {
   AUTH_TOKEN_TTL,
@@ -23,7 +23,6 @@ import {
   resetUserPassword,
 } from '../services/password-reset.service';
 
-const ACCESS_COOKIE = 'pundit_access';
 const REFRESH_COOKIE = 'pundit_refresh';
 
 const cookieBaseOptions = {
@@ -112,7 +111,7 @@ export async function authController(app: FastifyInstance): Promise<void> {
     const refreshToken = request.cookies[REFRESH_COOKIE];
 
     if (!refreshToken) {
-      throw new UnauthenticatedError('Refresh token is missing');
+      throw new UnauthenticatedError();
     }
 
     const result = await refreshUserSession(refreshToken, {
@@ -129,7 +128,7 @@ export async function authController(app: FastifyInstance): Promise<void> {
     const accessToken = request.cookies[ACCESS_COOKIE];
 
     if (!accessToken) {
-      throw new UnauthenticatedError('Access token is missing');
+      throw new UnauthenticatedError();
     }
 
     const user = await getCurrentUserFromAccessToken(accessToken);

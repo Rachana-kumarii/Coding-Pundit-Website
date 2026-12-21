@@ -6,6 +6,7 @@ import type { GalleryPhoto } from '@/features/gallery';
 export interface FilterBarEventItem {
   event: Event;
   isUpcoming: boolean;
+  isRunning: boolean;
 }
 
 export interface FilterBarViewProps {

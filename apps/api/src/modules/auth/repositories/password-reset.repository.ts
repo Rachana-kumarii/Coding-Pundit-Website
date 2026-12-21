@@ -37,6 +37,8 @@ export async function resetPasswordWithToken(data: {
   passwordHash: string;
 }) {
   return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${data.userId}::uuid FOR UPDATE`;
+
     const consumed = await tx.passwordResetToken.updateMany({
       where: {
         id: data.tokenId,
