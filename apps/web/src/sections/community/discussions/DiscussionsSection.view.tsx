@@ -36,7 +36,7 @@ export function DiscussionsView({ categories, discussions }: DiscussionsViewProp
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4">
         <div role="group" aria-label="Discussion topics" className="flex flex-wrap gap-2">
           {chips.map((chip) => (
             <button
@@ -54,7 +54,7 @@ export function DiscussionsView({ categories, discussions }: DiscussionsViewProp
             </button>
           ))}
         </div>
-        <div className="relative lg:w-64 lg:shrink-0">
+        <div className="relative">
           <Search className="text-muted-foreground pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2" />
           <Input
             type="search"
@@ -74,7 +74,7 @@ export function DiscussionsView({ categories, discussions }: DiscussionsViewProp
           description={DISCUSSIONS_EMPTY_MESSAGE}
         />
       ) : (
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
           {visibleDiscussions.map((discussion) => {
             const Icon = DISCUSSIONS_CATEGORY_ICONS[discussion.categoryId] ?? MessagesSquare;
 

@@ -56,7 +56,7 @@ export async function DiscussionsSection() {
       </PageHeader>
 
       <ContentColumn className="py-10 sm:py-12">
-        <div className="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-8">
           <DiscussionsView categories={categoryOptions} discussions={items} />
 
           <HighlightsSection />

@@ -1,19 +1,20 @@
-export const COMMUNITY_HIGHLIGHTS_TITLE = 'Community Highlights';
+export const HIGHLIGHTS_TITLE = 'Community highlights';
+
+export const HIGHLIGHTS_LEAD_DESIGNATION = 'Lead';
+
+export const HIGHLIGHTS_TEAM_CTA = 'Meet the team';
 
 export const CONTRIBUTOR_HIGHLIGHT = {
-  title: 'Contributor of the Month',
-  description: 'Celebrating outstanding contributions to our community.',
-  emptyMessage: 'Contributor of the Month will be announced soon.',
+  title: 'Contributor of the month',
+  description: 'The first featured contributor will be announced soon.',
 };
 
 export const CORE_LEADS_HIGHLIGHT = {
-  title: 'Core Club Leads',
-  description: 'Meet the people leading our coding club.',
-  emptyMessage: 'Core Club Leads information coming soon.',
+  title: 'Core club leads',
+  description: 'The people leading our coding club.',
 };
 
 export const PEER_MENTORS_HIGHLIGHT = {
-  title: 'Peer Mentors',
-  description: 'Learn and grow with guidance from fellow students.',
-  emptyMessage: 'Peer Mentors will be announced soon.',
+  title: 'Peer mentors',
+  description: 'Fellow students who can guide you. Names will be shared here soon.',
 };
