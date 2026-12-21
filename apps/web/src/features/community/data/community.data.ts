@@ -6,49 +6,43 @@ export const communityTiles: CommunityTile[] = [
     description: 'Join conversations, exchange ideas and learn from fellow developers.',
     icon: 'message',
     href: '/community/discussions',
-    available: true,
   },
   {
     title: 'Doubt Corner',
     description: 'Get help with programming concepts, errors and tricky problems.',
     icon: 'help',
     href: '/community/discussions',
-    available: true,
   },
   {
     title: 'Announcements',
     description: 'Stay updated with important community news and club updates.',
     icon: 'announcement',
     href: '/news',
-    available: true,
   },
   {
     title: 'Find a Team',
     description: 'Meet developers and find teammates for your next big idea.',
     icon: 'team',
-    available: false,
   },
   {
     title: 'Projects',
     description: 'Discover projects, share what you build and get inspired.',
     icon: 'project',
-    available: false,
   },
   {
     title: 'Members',
     description: 'Meet the people building and growing the Coding Pundit community.',
     icon: 'member',
     href: '/core-team',
-    available: true,
   },
   {
     title: 'Events',
     description: 'Explore workshops, coding contests, talks and club activities.',
     icon: 'event',
     href: '/events',
-    available: true,
   },
 ];
+
 export const placeholderCategories: DiscussionCategory[] = [
   { id: 'dsa', name: 'DSA & Problem Solving' },
   { id: 'web', name: 'Web Development' },

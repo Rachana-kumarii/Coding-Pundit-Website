@@ -5,5 +5,4 @@ export interface CommunityTile {
   description: string;
   icon: 'message' | 'help' | 'announcement' | 'team' | 'project' | 'member' | 'event';
   href?: Route;
-  available: boolean;
 }

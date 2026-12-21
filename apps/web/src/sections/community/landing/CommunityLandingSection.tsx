@@ -1,34 +1,24 @@
-import type { CommunityTile } from '@/features/community';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
-import type { LucideIcon } from 'lucide-react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  CalendarDays,
-  CircleHelp,
-  FolderKanban,
-  GitBranch,
-  Megaphone,
-  MessageCircle,
-  Users,
-  UserRound,
-} from 'lucide-react';
 
-import { buttonVariants } from '@pundit/ui';
+import { Badge, buttonVariants } from '@pundit/ui';
 
 import { ContentColumn, PageHeader } from '@/components';
-import { siteConfig } from '@/config/site.config';
+import { siteConfig } from '@/config';
 import { getCommunityTiles } from '@/features/community';
 
-const tileIcons: Record<CommunityTile['icon'], LucideIcon> = {
-  message: MessageCircle,
-  help: CircleHelp,
-  announcement: Megaphone,
-  team: Users,
-  project: FolderKanban,
-  member: UserRound,
-  event: CalendarDays,
-};
+import {
+  COMMUNITY_LANDING_DESCRIPTION,
+  COMMUNITY_LANDING_DISCUSSIONS_CTA,
+  COMMUNITY_LANDING_EYEBROW,
+  COMMUNITY_LANDING_GITHUB_CTA,
+  COMMUNITY_LANDING_TITLE,
+  COMMUNITY_TILE_COMING_SOON,
+  COMMUNITY_TILE_ICONS,
+  COMMUNITY_TILES_DESCRIPTION,
+  COMMUNITY_TILES_EYEBROW,
+  COMMUNITY_TILES_TITLE,
+} from './CommunityLandingSection.constants';
 
 export async function CommunityLandingSection() {
   const communityTiles = await getCommunityTiles();
@@ -36,14 +26,14 @@ export async function CommunityLandingSection() {
   return (
     <>
       <PageHeader
-        eyebrow="Coding Pundit Community"
-        title="Learn together. Build together."
-        description="A place for curious minds, passionate developers and creative builders. Ask questions, share knowledge and grow with the Coding Pundit community."
+        eyebrow={COMMUNITY_LANDING_EYEBROW}
+        title={COMMUNITY_LANDING_TITLE}
+        description={COMMUNITY_LANDING_DESCRIPTION}
       >
         <div className="flex flex-wrap justify-center gap-3">
           <Link href="/community/discussions" className={buttonVariants({ size: 'lg' })}>
-            Explore discussions
-            <ArrowRight className="ml-2 size-4" />
+            {COMMUNITY_LANDING_DISCUSSIONS_CTA}
+            <ArrowRight />
           </Link>
 
           <a
@@ -52,9 +42,8 @@ export async function CommunityLandingSection() {
             rel="noopener noreferrer"
             className={buttonVariants({ variant: 'outline', size: 'lg' })}
           >
-            <GitBranch className="mr-2 size-4" />
-            GitHub
-            <ArrowUpRight className="ml-2 size-4" />
+            {COMMUNITY_LANDING_GITHUB_CTA}
+            <ArrowUpRight />
           </a>
         </div>
       </PageHeader>
@@ -62,18 +51,15 @@ export async function CommunityLandingSection() {
       <ContentColumn className="py-16 sm:py-20">
         <div className="mb-10 max-w-2xl">
           <p className="text-primary mb-3 text-sm font-semibold uppercase tracking-wider">
-            Explore the community
+            {COMMUNITY_TILES_EYEBROW}
           </p>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Find your place here.</h2>
-          <p className="text-muted-foreground mt-4 leading-7">
-            Whether you want to ask a question, find collaborators or join an event, there is
-            something for everyone.
-          </p>
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{COMMUNITY_TILES_TITLE}</h2>
+          <p className="text-muted-foreground mt-4 leading-7">{COMMUNITY_TILES_DESCRIPTION}</p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {communityTiles.map((tile) => {
-            const Icon = tileIcons[tile.icon];
+            const Icon = COMMUNITY_TILE_ICONS[tile.icon];
 
             const content = (
               <>
@@ -82,12 +68,10 @@ export async function CommunityLandingSection() {
                     <Icon className="size-6" />
                   </div>
 
-                  {tile.available ? (
+                  {tile.href ? (
                     <ArrowUpRight className="text-muted-foreground group-hover:text-primary size-5 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
                   ) : (
-                    <span className="bg-muted text-muted-foreground rounded-full px-3 py-1 text-xs font-medium">
-                      Coming soon
-                    </span>
+                    <Badge>{COMMUNITY_TILE_COMING_SOON}</Badge>
                   )}
                 </div>
 
@@ -96,7 +80,7 @@ export async function CommunityLandingSection() {
               </>
             );
 
-            return tile.available && tile.href ? (
+            return tile.href ? (
               <Link
                 key={tile.title}
                 href={tile.href}
@@ -105,10 +89,7 @@ export async function CommunityLandingSection() {
                 {content}
               </Link>
             ) : (
-              <div
-                key={tile.title}
-                className="border-border bg-card rounded-2xl border p-6 opacity-80"
-              >
+              <div key={tile.title} className="border-border bg-card rounded-2xl border p-6">
                 {content}
               </div>
             );
