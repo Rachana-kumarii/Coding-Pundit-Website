@@ -15,6 +15,10 @@ export interface Discussion {
   title: string;
   excerpt: string;
   categoryId: DiscussionCategory['id'];
-  tag: string;
+  tags: string[];
+  author: string;
+  votes: number;
+  comments: number;
+  createdAt: string;
   link: DiscussionLink;
 }

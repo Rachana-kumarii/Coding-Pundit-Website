@@ -6,7 +6,11 @@ export interface DiscussionListItem {
   excerpt: string;
   categoryId: string;
   categoryName: string;
-  tag: string;
+  tags: string[];
+  author: string;
+  votes: number;
+  comments: number;
+  createdAt: string;
   link: DiscussionLink;
 }
 
