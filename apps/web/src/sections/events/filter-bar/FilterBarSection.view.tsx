@@ -34,7 +34,7 @@ import {
 import type { FilterBarEventItem, FilterBarViewProps } from './FilterBarSection.interface';
 import type { FilterBarStatus } from './FilterBarSection.types';
 
-export function FilterBarView({ items, photos }: FilterBarViewProps) {
+export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<FilterBarStatus>('all');
   const [category, setCategory] = useState<string>(FILTER_BAR_ALL_CATEGORIES.value);
@@ -143,6 +143,8 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
           </div>
         </section>
       )}
+
+      {items.length > 0 && calendar}
 
       {pastItems.length > 0 && (
         <section aria-labelledby="past-events-heading">

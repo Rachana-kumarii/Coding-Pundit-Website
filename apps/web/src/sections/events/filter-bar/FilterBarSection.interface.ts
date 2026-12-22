@@ -12,8 +12,10 @@ export interface FilterBarEventItem {
 export interface FilterBarViewProps {
   items: FilterBarEventItem[];
   photos: GalleryPhoto[];
+  calendar?: ReactNode;
 }
 
 export interface FilterBarSectionProps {
   children?: ReactNode;
+  calendar?: ReactNode;
 }
