@@ -30,7 +30,11 @@ export async function DiscussionsSection() {
     excerpt: discussion.excerpt,
     categoryId: discussion.categoryId,
     categoryName: categoryNames.get(discussion.categoryId) ?? discussion.categoryId,
-    tag: discussion.tag,
+    tags: discussion.tags,
+    author: discussion.author,
+    votes: discussion.votes,
+    comments: discussion.comments,
+    createdAt: discussion.createdAt,
     link: discussion.link,
   }));
 
