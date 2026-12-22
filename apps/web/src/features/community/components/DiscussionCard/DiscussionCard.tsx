@@ -3,6 +3,11 @@ import Link from 'next/link';
 
 import { Badge, Card } from '@pundit/ui';
 
+import {
+  DISCUSSION_CARD_AUTHOR_ROLE,
+  DISCUSSION_CARD_COMMENT_LABELS,
+  DISCUSSION_CARD_VOTE_LABELS,
+} from './DiscussionCard.constants';
 import type { DiscussionCardProps } from './DiscussionCard.interface';
 
 export function DiscussionCard({
@@ -34,7 +39,7 @@ export function DiscussionCard({
           </div>
           <div className="min-w-0">
             <p className="text-foreground truncate text-sm font-medium">{author}</p>
-            <p className="text-muted-foreground text-xs">Community member</p>
+            <p className="text-muted-foreground text-xs">{DISCUSSION_CARD_AUTHOR_ROLE}</p>
           </div>
         </div>
         <h2 className="text-foreground mt-4 font-semibold leading-snug tracking-tight">{title}</h2>
@@ -50,14 +55,18 @@ export function DiscussionCard({
             </Badge>
           ))}
         </div>
-        <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-t pt-4 text-sm">
+        <div className="text-muted-foreground border-border mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-t pt-4 text-sm">
           <span className="inline-flex items-center gap-1.5">
             <ThumbsUp className="size-4" />
-            {votes} votes
+            {votes}{' '}
+            {votes === 1 ? DISCUSSION_CARD_VOTE_LABELS.one : DISCUSSION_CARD_VOTE_LABELS.other}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <MessageCircle className="size-4" />
-            {comments} comments
+            {comments}{' '}
+            {comments === 1
+              ? DISCUSSION_CARD_COMMENT_LABELS.one
+              : DISCUSSION_CARD_COMMENT_LABELS.other}
           </span>
           <span className="text-primary ml-auto inline-flex items-center gap-1.5 font-medium">
             {link.label}
