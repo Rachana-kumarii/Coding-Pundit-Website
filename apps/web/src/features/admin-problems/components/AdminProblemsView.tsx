@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Button } from '@pundit/ui';
 
 import { getActiveSession } from '@/features/auth';
 import { describeApiError, getAllAdminProblems, type AdminProblem } from '@/features/problems';
@@ -12,6 +13,7 @@ export function AdminProblemsView() {
   const [problems, setProblems] = useState<AdminProblem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
   const [canWrite, setCanWrite] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [showBulkUpload, setShowBulkUpload] = useState(false);
@@ -55,6 +57,7 @@ export function AdminProblemsView() {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Problem Management</h1>
+
           <p className="text-muted-foreground mt-2 text-sm">
             Create and manage coding problems for the practice platform.
           </p>
@@ -62,24 +65,39 @@ export function AdminProblemsView() {
 
         {!showCreate && !showBulkUpload && canWrite && (
           <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => setShowCreate(true)}
-              className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                setSuccess('');
+                setShowCreate(true);
+              }}
             >
               Create Problem
-            </button>
+            </Button>
 
-            <button
-              type="button"
-              onClick={() => setShowBulkUpload(true)}
-              className="rounded-lg border px-4 py-2 text-sm font-medium"
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => {
+                setSuccess('');
+                setShowBulkUpload(true);
+              }}
             >
               Bulk Upload Problems
-            </button>
+            </Button>
           </div>
         )}
       </div>
+
+      {success && (
+        <div
+          role="status"
+          className="border-primary/20 bg-primary/5 text-primary mb-6 rounded-lg border p-4 text-sm"
+        >
+          {success}
+        </div>
+      )}
 
       {showCreate ? (
         <ProblemCreateForm
@@ -91,7 +109,8 @@ export function AdminProblemsView() {
         />
       ) : showBulkUpload ? (
         <BulkProblemUpload
-          onUploaded={() => {
+          onUploaded={(count) => {
+            setSuccess(`${count} problems uploaded successfully.`);
             setShowBulkUpload(false);
             setRefreshKey((key) => key + 1);
           }}
@@ -112,6 +131,7 @@ export function AdminProblemsView() {
           {problems.length === 0 ? (
             <div className="border-border bg-card rounded-xl border px-6 py-16 text-center">
               <h2 className="text-lg font-semibold">No problems found</h2>
+
               <p className="text-muted-foreground mt-2 text-sm">
                 Create your first problem to get started.
               </p>
@@ -126,11 +146,13 @@ export function AdminProblemsView() {
                   >
                     <div>
                       <h2 className="font-semibold">{problem.title}</h2>
+
                       <p className="text-muted-foreground mt-1 text-sm">{problem.slug}</p>
                     </div>
 
                     <div className="flex items-center gap-3 text-sm">
                       <span className="bg-muted rounded-md px-3 py-1">{problem.difficulty}</span>
+
                       <span className="text-muted-foreground">{problem.status}</span>
                     </div>
                   </div>
