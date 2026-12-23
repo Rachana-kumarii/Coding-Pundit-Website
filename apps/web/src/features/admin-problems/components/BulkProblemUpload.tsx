@@ -10,13 +10,10 @@ import { Button } from '@pundit/ui';
 
 import { bulkCreateProblems, describeApiError } from '@/features/problems';
 
+import { BULK_UPLOAD_TEXT } from './BulkProblemUpload.constants';
+import type { BulkProblemUploadProps, ProblemRow } from './BulkProblemUpload.interface';
 import { BulkProblemUploadPreview } from './BulkProblemUploadPreview';
-import { parseProblemFile, type ProblemRow } from './bulk-problem-upload.utils';
-
-interface BulkProblemUploadProps {
-  onUploaded: (count: number) => void;
-  onCancel: () => void;
-}
+import { parseProblemFile } from '../lib/bulk-problem-upload.utils';
 
 export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadProps) {
   const [rows, setRows] = useState<ProblemRow[]>([]);
@@ -32,31 +29,27 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
     setError('');
     setFileName('');
 
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
     setLoading(true);
     setFileName(file.name);
 
     try {
       if (file.size > MAX_BULK_UPLOAD_SIZE_BYTES) {
-        throw new Error('File size must not exceed 5 MB.');
+        throw new Error(BULK_UPLOAD_TEXT.fileSizeError);
       }
 
       const content = await file.text();
       const parsedRows = parseProblemFile(content, file.name);
 
       if (parsedRows.length > MAX_BULK_PROBLEMS) {
-        throw new Error(`Maximum ${MAX_BULK_PROBLEMS} problems can be uploaded at once.`);
+        throw new Error(BULK_UPLOAD_TEXT.maxProblemsError(MAX_BULK_PROBLEMS));
       }
 
       setRows(parsedRows);
     } catch (err) {
       setFileName('');
-      setError(
-        err instanceof Error ? err.message : 'Unable to read this file. Please check its format.',
-      );
+      setError(err instanceof Error ? err.message : BULK_UPLOAD_TEXT.invalidFile);
     } finally {
       setLoading(false);
     }
@@ -67,9 +60,7 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
       .map((row) => row.problem)
       .filter((problem): problem is CreateProblemInput => Boolean(problem));
 
-    if (problems.length === 0) {
-      return;
-    }
+    if (problems.length === 0) return;
 
     setUploading(true);
     setError('');
@@ -78,7 +69,7 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
       const created = await bulkCreateProblems(problems);
       onUploaded(created.length);
     } catch (err) {
-      setError(describeApiError(err, 'Upload failed. Please check the problems and try again.'));
+      setError(describeApiError(err, BULK_UPLOAD_TEXT.uploadFailed));
     } finally {
       setUploading(false);
     }
@@ -87,19 +78,20 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
   return (
     <section className="border-border space-y-6 rounded-xl border p-6">
       <div>
-        <h2 className="text-foreground text-xl font-semibold">Bulk Upload Problems</h2>
+        <h2 className="text-foreground text-xl font-semibold">{BULK_UPLOAD_TEXT.title}</h2>
 
         <p className="text-muted-foreground mt-1 text-sm">
-          Upload multiple coding problems using a CSV or JSON file. Maximum {MAX_BULK_PROBLEMS}{' '}
-          problems per upload.
+          {BULK_UPLOAD_TEXT.description(MAX_BULK_PROBLEMS)}
         </p>
       </div>
 
       <div className="border-border rounded-lg border border-dashed p-6 text-center">
         <label className="block cursor-pointer">
-          <span className="text-foreground font-medium">Choose a CSV or JSON file</span>
+          <span className="text-foreground font-medium">{BULK_UPLOAD_TEXT.chooseFile}</span>
 
-          <span className="text-muted-foreground mt-1 block text-sm">Maximum file size: 5 MB</span>
+          <span className="text-muted-foreground mt-1 block text-sm">
+            {BULK_UPLOAD_TEXT.maxFileSize}
+          </span>
 
           <input
             type="file"
@@ -113,9 +105,7 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
         {fileName && <p className="text-foreground mt-3 text-sm font-medium">{fileName}</p>}
       </div>
 
-      {loading && (
-        <p className="text-muted-foreground text-sm">Reading and validating problems...</p>
-      )}
+      {loading && <p className="text-muted-foreground text-sm">{BULK_UPLOAD_TEXT.reading}</p>}
 
       {error && (
         <div
@@ -137,23 +127,23 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
               onClick={handleUpload}
               disabled={validRows.length === 0 || uploading || loading}
             >
-              {uploading ? 'Uploading...' : `Upload ${validRows.length} Valid Problems`}
+              {uploading
+                ? BULK_UPLOAD_TEXT.uploading
+                : BULK_UPLOAD_TEXT.uploadButton(validRows.length)}
             </Button>
 
             <Button variant="outline" size="md" onClick={onCancel} disabled={uploading}>
-              Cancel
+              {BULK_UPLOAD_TEXT.cancel}
             </Button>
           </div>
 
-          <p className="text-muted-foreground text-xs">
-            Only valid problems will be uploaded. Invalid rows will be skipped.
-          </p>
+          <p className="text-muted-foreground text-xs">{BULK_UPLOAD_TEXT.uploadNote}</p>
         </>
       )}
 
       {rows.length === 0 && !loading && (
         <Button variant="outline" size="md" onClick={onCancel}>
-          Cancel
+          {BULK_UPLOAD_TEXT.cancel}
         </Button>
       )}
     </section>

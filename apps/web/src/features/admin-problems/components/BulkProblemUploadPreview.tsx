@@ -1,8 +1,6 @@
-import type { ProblemRow } from './bulk-problem-upload.utils';
+import type { BulkProblemUploadPreviewProps, ProblemRow } from './BulkProblemUpload.interface';
 
-interface BulkProblemUploadPreviewProps {
-  rows: ProblemRow[];
-}
+import { BULK_UPLOAD_TEXT } from './BulkProblemUpload.constants';
 
 export function BulkProblemUploadPreview({ rows }: BulkProblemUploadPreviewProps) {
   const validRows = rows.filter((row) => row.problem && row.errors.length === 0);
@@ -11,30 +9,32 @@ export function BulkProblemUploadPreview({ rows }: BulkProblemUploadPreviewProps
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3 text-sm">
-        <span className="bg-muted text-foreground rounded-md px-3 py-2">Total: {rows.length}</span>
+        <span className="bg-muted text-foreground rounded-md px-3 py-2">
+          {BULK_UPLOAD_TEXT.preview.total}: {rows.length}
+        </span>
 
         <span className="bg-primary/10 text-primary rounded-md px-3 py-2">
-          Valid: {validRows.length}
+          {BULK_UPLOAD_TEXT.preview.valid}: {validRows.length}
         </span>
 
         <span className="bg-destructive/10 text-destructive rounded-md px-3 py-2">
-          Errors: {invalidRows.length}
+          {BULK_UPLOAD_TEXT.preview.errors}: {invalidRows.length}
         </span>
       </div>
 
       {validRows.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-foreground text-sm font-semibold">
-            Valid problems ({validRows.length})
+            {BULK_UPLOAD_TEXT.preview.validProblems(validRows.length)}
           </h3>
 
           <div className="border-border max-h-64 overflow-auto rounded-lg border">
             <table className="w-full text-left text-sm">
               <thead className="bg-muted text-muted-foreground sticky top-0">
                 <tr>
-                  <th className="px-3 py-2">Title</th>
-                  <th className="px-3 py-2">Slug</th>
-                  <th className="px-3 py-2">Difficulty</th>
+                  <th className="px-3 py-2">{BULK_UPLOAD_TEXT.preview.title}</th>
+                  <th className="px-3 py-2">{BULK_UPLOAD_TEXT.preview.slug}</th>
+                  <th className="px-3 py-2">{BULK_UPLOAD_TEXT.preview.difficulty}</th>
                 </tr>
               </thead>
 
@@ -55,15 +55,14 @@ export function BulkProblemUploadPreview({ rows }: BulkProblemUploadPreviewProps
       {invalidRows.length > 0 && (
         <section className="space-y-2">
           <h3 className="text-foreground text-sm font-semibold">
-            Rows with errors ({invalidRows.length})
+            {BULK_UPLOAD_TEXT.preview.rowsWithErrors(invalidRows.length)}
           </h3>
 
           <div className="border-border max-h-64 space-y-3 overflow-auto rounded-lg border p-3">
-            {invalidRows.map((row) => (
+            {invalidRows.map((row: ProblemRow) => (
               <div key={row.rowNumber} className="space-y-1">
                 <p className="text-foreground text-sm font-medium">
-                  Row {row.rowNumber}
-                  {row.problem?.title ? ` — ${row.problem.title}` : ''}
+                  {BULK_UPLOAD_TEXT.preview.row(row.rowNumber, row.problem?.title)}
                 </p>
 
                 <ul className="text-destructive list-inside list-disc text-sm">
