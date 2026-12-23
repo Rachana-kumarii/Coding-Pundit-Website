@@ -1,4 +1,5 @@
 import type { FastifyInstance } from 'fastify';
+import { z } from 'zod';
 
 import {
   createProblemSchema,
@@ -14,6 +15,7 @@ import { requirePermission } from '@/lib/auth/authorization';
 import { ok, paginated } from '@/lib/http';
 
 import {
+  bulkCreateProblems,
   createProblem,
   deleteProblem,
   getPublishedProblem,
@@ -21,6 +23,8 @@ import {
   listAdminProblems,
   updateProblem,
 } from '../services/problem.service';
+
+const bulkCreateProblemsSchema = z.array(createProblemSchema).min(1).max(100);
 
 export async function problemController(app: FastifyInstance): Promise<void> {
   app.get('/problems', async (request) => {
@@ -36,6 +40,13 @@ export async function problemController(app: FastifyInstance): Promise<void> {
     const result = await listAdminProblems(query);
 
     return paginated(result.data, result.pagination);
+  });
+
+  app.post('/problems/bulk', async (request) => {
+    const actor = await requirePermission(request, PERMISSIONS.CONTENT_WRITE);
+    const inputs = bulkCreateProblemsSchema.parse(request.body);
+
+    return ok(await bulkCreateProblems(inputs, actor.id));
   });
 
   app.get('/problems/:slug', async (request) => {
