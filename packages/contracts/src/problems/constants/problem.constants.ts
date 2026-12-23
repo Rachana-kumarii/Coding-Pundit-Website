@@ -13,5 +13,8 @@ export const MAX_PROBLEM_TEST_CASES = 100;
 export const MAX_PROBLEM_TAGS = 10;
 export const MAX_PROBLEM_TAG_LENGTH = 40;
 
+export const MAX_BULK_PROBLEMS = 100;
+export const MAX_BULK_UPLOAD_SIZE_BYTES = 5 * 1024 * 1024;
+
 export const DEFAULT_PROBLEM_TIME_LIMIT_MS = 2_000;
 export const DEFAULT_PROBLEM_MEMORY_LIMIT_KB = 128_000;

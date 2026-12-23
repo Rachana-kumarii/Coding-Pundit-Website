@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
-import { z } from 'zod';
 
 import {
+  bulkCreateProblemsSchema,
   createProblemSchema,
   problemListQuerySchema,
   problemAdminListQuerySchema,
@@ -9,6 +9,7 @@ import {
   problemSlugParamsSchema,
   updateProblemSchema,
   PERMISSIONS,
+  MAX_BULK_UPLOAD_SIZE_BYTES,
 } from '@pundit/contracts';
 
 import { getAuthenticatedUser, requirePermission } from '@/lib/auth/authorization';
@@ -25,8 +26,6 @@ import {
   listAdminProblems,
   updateProblem,
 } from '../services/problem.service';
-
-const bulkCreateProblemsSchema = z.array(createProblemSchema).min(1).max(100);
 
 export async function problemController(app: FastifyInstance): Promise<void> {
   app.get('/problems/topics', async () => {
@@ -53,7 +52,7 @@ export async function problemController(app: FastifyInstance): Promise<void> {
     return paginated(result.data, result.pagination);
   });
 
-  app.post('/problems/bulk', async (request) => {
+  app.post('/problems/bulk', { bodyLimit: MAX_BULK_UPLOAD_SIZE_BYTES }, async (request) => {
     const actor = await requirePermission(request, PERMISSIONS.CONTENT_WRITE);
     const inputs = bulkCreateProblemsSchema.parse(request.body);
 
