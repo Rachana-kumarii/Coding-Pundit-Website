@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { getActiveSession } from '@/features/auth';
 import { getAdminProblems, type AdminProblem } from '@/features/problems';
 
+import { BulkProblemUpload } from './BulkProblemUpload';
 import { ProblemCreateForm } from './ProblemCreateForm';
 
 export function AdminProblemsView() {
@@ -13,6 +14,7 @@ export function AdminProblemsView() {
   const [error, setError] = useState('');
   const [canWrite, setCanWrite] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
+  const [showBulkUpload, setShowBulkUpload] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -59,14 +61,24 @@ export function AdminProblemsView() {
           </p>
         </div>
 
-        {!showCreate && canWrite && (
-          <button
-            type="button"
-            onClick={() => setShowCreate(true)}
-            className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
-          >
-            Create Problem
-          </button>
+        {!showCreate && !showBulkUpload && canWrite && (
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              className="bg-primary text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
+            >
+              Create Problem
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowBulkUpload(true)}
+              className="rounded-lg border px-4 py-2 text-sm font-medium"
+            >
+              Bulk Upload Problems
+            </button>
+          </div>
         )}
       </div>
 
@@ -77,6 +89,14 @@ export function AdminProblemsView() {
             setRefreshKey((key) => key + 1);
           }}
           onCancel={() => setShowCreate(false)}
+        />
+      ) : showBulkUpload ? (
+        <BulkProblemUpload
+          onUploaded={() => {
+            setShowBulkUpload(false);
+            setRefreshKey((key) => key + 1);
+          }}
+          onCancel={() => setShowBulkUpload(false)}
         />
       ) : loading ? (
         <p className="text-muted-foreground text-sm">Loading problems...</p>

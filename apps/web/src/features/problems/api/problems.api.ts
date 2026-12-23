@@ -13,6 +13,7 @@ import type { CreateProblemInput, UpdateProblemInput } from '@pundit/contracts';
 import type { AdminProblem, Problem } from '../interfaces/problem.interface';
 
 const problemListSchema = z.array(problemResponseSchema);
+const bulkProblemResponseSchema = z.array(adminProblemResponseSchema);
 
 export interface ProblemListFilters {
   search?: string;
@@ -72,6 +73,13 @@ export async function createProblem(input: CreateProblemInput): Promise<AdminPro
   return apiFetch('/problems', adminProblemResponseSchema, {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+}
+
+export async function bulkCreateProblems(inputs: CreateProblemInput[]): Promise<AdminProblem[]> {
+  return apiFetch('/problems/bulk', bulkProblemResponseSchema, {
+    method: 'POST',
+    body: JSON.stringify(inputs),
   });
 }
 
