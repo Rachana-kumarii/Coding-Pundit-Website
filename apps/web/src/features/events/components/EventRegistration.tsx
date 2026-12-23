@@ -1,9 +1,16 @@
 'use client';
 
+import { CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
+import { Button, buttonVariants } from '@pundit/ui';
+
 import { getActiveSession } from '@/features/auth';
+import { describeApiError } from '@/features/problems';
+import { ApiRequestError } from '@/lib/api';
 import {
+  formatEventDate,
   getEventRegistrationStatus,
   registerForEvent,
   type EventRegistrationStatus,
@@ -11,12 +18,18 @@ import {
 
 interface EventRegistrationProps {
   eventId: string;
+  compact?: boolean;
+  isOpen?: boolean;
 }
 
-export function EventRegistration({ eventId }: EventRegistrationProps) {
+export function EventRegistration({
+  eventId,
+  compact = false,
+  isOpen = true,
+}: EventRegistrationProps) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [authenticated, setAuthenticated] = useState(false);
+  const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [status, setStatus] = useState<EventRegistrationStatus | null>(null);
   const [error, setError] = useState('');
 
@@ -53,14 +66,53 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
     setError('');
 
     try {
-      await registerForEvent(eventId);
-      const result = await getEventRegistrationStatus(eventId);
-      setStatus(result);
-    } catch {
-      setError('Registration failed. Ensure your student profile is complete and try again.');
+      const { registeredAt } = await registerForEvent(eventId);
+      setStatus({ isRegistered: true, registeredAt });
+    } catch (registerError) {
+      if (registerError instanceof ApiRequestError && registerError.status === 401) {
+        setAuthenticated(false);
+      }
+
+      setError(
+        describeApiError(
+          registerError,
+          'Registration failed. Check your connection and try again.',
+        ),
+      );
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (compact) {
+    return (
+      <div>
+        {loading ? (
+          <Button size="sm" className="w-full" disabled>
+            Register
+          </Button>
+        ) : authenticated === null ? null : !authenticated ? (
+          <Link href="/login" className={buttonVariants({ size: 'sm', className: 'w-full' })}>
+            Log in to register
+          </Link>
+        ) : status?.isRegistered ? (
+          <p className="text-primary flex h-9 items-center justify-center gap-2 text-sm font-medium">
+            <CheckCircle2 className="size-4" />
+            You&apos;re registered
+          </p>
+        ) : (
+          <Button size="sm" className="w-full" onClick={handleRegister} disabled={submitting}>
+            {submitting ? 'Registering...' : 'Register'}
+          </Button>
+        )}
+
+        {error && (
+          <p role="alert" className="text-destructive mt-2 text-xs">
+            {error}
+          </p>
+        )}
+      </div>
+    );
   }
 
   return (
@@ -70,9 +122,13 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
     >
       <h2 className="text-lg font-semibold">Event registration</h2>
 
-      {loading ? (
+      {!isOpen && !status?.isRegistered ? (
+        <p className="text-muted-foreground mt-2 text-sm">
+          This event is over, so registration is closed.
+        </p>
+      ) : loading ? (
         <p className="text-muted-foreground mt-2 text-sm">Checking registration status...</p>
-      ) : !authenticated ? (
+      ) : authenticated === null ? null : !authenticated ? (
         <div className="mt-3">
           <p className="text-muted-foreground text-sm">
             Log in with your student account to register for this event.
@@ -89,7 +145,7 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
           <p className="font-medium text-green-600">You are registered for this event.</p>
           {status.registeredAt && (
             <p className="text-muted-foreground mt-1 text-xs">
-              Registered on {new Date(status.registeredAt).toLocaleString('en-IN')}
+              Registered on {formatEventDate(status.registeredAt)}
             </p>
           )}
         </div>
@@ -109,7 +165,7 @@ export function EventRegistration({ eventId }: EventRegistrationProps) {
         </div>
       )}
 
-      {error && (
+      {isOpen && error && (
         <p role="alert" className="text-destructive mt-3 text-sm">
           {error}
         </p>

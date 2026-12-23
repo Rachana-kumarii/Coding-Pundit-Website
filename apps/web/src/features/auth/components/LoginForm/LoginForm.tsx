@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState } from 'react';
 
@@ -40,7 +41,6 @@ export function LoginForm() {
           ? error.message
           : 'Unable to log in right now. Check your connection and try again.',
       );
-    } finally {
       setIsPending(false);
     }
   }
@@ -70,6 +70,12 @@ export function LoginForm() {
           aria-describedby={errors.password ? 'password-error' : undefined}
         />
       </FormField>
+
+      <div className="-mt-2 flex justify-end">
+        <Link href="/forgot-password" className="text-primary text-sm font-medium hover:underline">
+          Forgot password?
+        </Link>
+      </div>
 
       <Button type="submit" size="lg" className="mt-2 w-full" disabled={isPending}>
         {isPending ? 'Logging in…' : 'Log in'}

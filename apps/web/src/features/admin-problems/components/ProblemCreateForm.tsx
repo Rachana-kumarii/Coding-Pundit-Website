@@ -2,7 +2,17 @@
 
 import { useState } from 'react';
 
-import { createProblem } from '@/features/problems';
+import { createProblem, describeApiError } from '@/features/problems';
+
+import { PROBLEM_FIELD_LABELS } from '../constants/problem-form.constants';
+
+function toSlug(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
 interface ProblemCreateFormProps {
   onCreated: () => void;
@@ -25,13 +35,7 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
 
   function handleTitleChange(value: string) {
     setTitle(value);
-    setSlug(
-      value
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-|-$/g, ''),
-    );
+    if (slug === toSlug(title)) setSlug(toSlug(value));
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -65,8 +69,14 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
       });
 
       onCreated();
-    } catch {
-      setError('Failed to create problem. Check the fields and try again.');
+    } catch (createError) {
+      setError(
+        describeApiError(
+          createError,
+          'Failed to create problem. Check your connection and try again.',
+          PROBLEM_FIELD_LABELS,
+        ),
+      );
     } finally {
       setSaving(false);
     }
@@ -90,6 +100,7 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
           <input
             required
             minLength={3}
+            maxLength={150}
             value={title}
             onChange={(event) => handleTitleChange(event.target.value)}
             className={fieldClass}
@@ -102,6 +113,7 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
           <input
             required
             minLength={3}
+            maxLength={180}
             pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
             value={slug}
             onChange={(event) => setSlug(event.target.value)}
@@ -115,6 +127,7 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
         Description
         <textarea
           required
+          maxLength={50000}
           value={description}
           onChange={(event) => setDescription(event.target.value)}
           className={fieldClass}
@@ -126,6 +139,7 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
       <label className="block space-y-2 text-sm font-medium">
         Constraints
         <textarea
+          maxLength={10000}
           value={constraints}
           onChange={(event) => setConstraints(event.target.value)}
           className={fieldClass}
@@ -180,6 +194,7 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
           Test Case Input
           <textarea
             required
+            maxLength={10000}
             value={testInput}
             onChange={(event) => setTestInput(event.target.value)}
             className={fieldClass}
@@ -192,6 +207,7 @@ export function ProblemCreateForm({ onCreated, onCancel }: ProblemCreateFormProp
           Expected Output
           <textarea
             required
+            maxLength={10000}
             value={expectedOutput}
             onChange={(event) => setExpectedOutput(event.target.value)}
             className={fieldClass}

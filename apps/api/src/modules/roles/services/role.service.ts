@@ -1,6 +1,12 @@
 import type { CreateRoleDto, UpdateRoleDto } from '@pundit/contracts';
 
-import { ConflictError, NotFoundError, ForbiddenError } from '@/lib/errors';
+import {
+  ConflictError,
+  DATABASE_ERROR_CODES,
+  ForbiddenError,
+  hasErrorCode,
+  NotFoundError,
+} from '@/lib/errors';
 import { createAuditLog } from '@/modules/audit/services/audit.service';
 
 import {
@@ -16,6 +22,8 @@ import {
   findRolesByIds,
   findUserForRoleAssignment,
   findUserRoleAssignments,
+  lockRoles,
+  lockUserForRoleAssignment,
   updateRoleRecord,
   withRoleTransaction,
 } from '../repositories/role.repository';
@@ -60,7 +68,7 @@ export async function createRole(input: CreateRoleDto, actorId: string, ipAddres
       return role;
     });
   } catch (error) {
-    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
+    if (hasErrorCode(error, DATABASE_ERROR_CODES.UNIQUE_VIOLATION)) {
       throw new ConflictError('Role slug already exists');
     }
 
@@ -75,6 +83,8 @@ export async function updateRole(
   ipAddress?: string,
 ) {
   return withRoleTransaction(async (tx) => {
+    await lockRoles([id], tx);
+
     const role = await findRoleById(id, tx);
 
     if (!role) throw new NotFoundError('Role');
@@ -122,6 +132,8 @@ export async function updateRole(
 
 export async function deleteRole(id: string, actorId: string, ipAddress?: string) {
   return withRoleTransaction(async (tx) => {
+    await lockRoles([id], tx);
+
     const role = await findRoleForDeletion(id, tx);
 
     if (!role) throw new NotFoundError('Role');
@@ -154,10 +166,14 @@ export async function assignUserRoles(
   ipAddress?: string,
 ) {
   return withRoleTransaction(async (tx) => {
+    await lockUserForRoleAssignment(userId, tx);
+
     const user = await findUserForRoleAssignment(userId, tx);
     if (!user) throw new NotFoundError('User');
 
     const uniqueRoleIds = [...new Set(roleIds)];
+    await lockRoles(uniqueRoleIds, tx);
+
     const roles = await findRolesByIds(uniqueRoleIds, tx);
 
     if (roles.length !== uniqueRoleIds.length) {

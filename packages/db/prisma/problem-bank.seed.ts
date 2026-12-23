@@ -11,7 +11,7 @@ const problems = [
     description:
       'Given an array of integers and a target value, find the indices of two distinct elements whose sum equals the target. Exactly one valid pair is guaranteed. Print the two indices in increasing order.',
     constraints: '2 <= N <= 100000\n-10^9 <= A[i], target <= 10^9',
-    tags: ['Arrays', 'Hashing', 'Easy'],
+    tags: ['Arrays', 'Hashing'],
     examples: [
       {
         input: '4 9\n2 7 11 15',
@@ -21,7 +21,7 @@ const problems = [
     ],
     testCases: [
       { input: '4 9\n2 7 11 15', expectedOutput: '0 1', isHidden: false },
-      { input: '5 10\n1 3 7 9 2', expectedOutput: '2 3', isHidden: true },
+      { input: '5 16\n1 3 7 9 2', expectedOutput: '2 3', isHidden: true },
       { input: '2 6\n3 3', expectedOutput: '0 1', isHidden: true },
     ],
   },
@@ -273,7 +273,7 @@ const problems = [
     description:
       'Given an integer array, determine whether at least one value occurs more than once. Print YES if a duplicate exists; otherwise print NO.',
     constraints: '1 <= N <= 200000\n-10^9 <= A[i] <= 10^9',
-    tags: ['Arrays', 'Hashing', 'Easy'],
+    tags: ['Arrays', 'Hashing'],
     examples: [{ input: '5\n1 2 3 1 5', output: 'YES', explanation: 'The value 1 occurs twice.' }],
     testCases: [
       { input: '5\n1 2 3 1 5', expectedOutput: 'YES', isHidden: false },
@@ -628,7 +628,7 @@ const problems = [
     description:
       'Given an integer array and a target value, print the index of its first occurrence. Use zero-based indexing. Print -1 if the target is absent.',
     constraints: '1 <= N <= 200000\n-10^9 <= A[i], target <= 10^9',
-    tags: ['Searching', 'Arrays', 'Easy'],
+    tags: ['Searching', 'Arrays'],
     examples: [
       {
         input: '5 7\n4 7 2 7 9',
@@ -935,7 +935,7 @@ const problems = [
     testCases: [
       { input: '5\n4 5 1 2 3', expectedOutput: '2', isHidden: false },
       { input: '4\n1 2 3 4', expectedOutput: '0', isHidden: true },
-      { input: '3\n2 3 1', expectedOutput: '1', isHidden: true },
+      { input: '3\n2 3 1', expectedOutput: '2', isHidden: true },
     ],
   },
   {
@@ -977,7 +977,7 @@ const problems = [
     testCases: [
       { input: '2 2\n1 3\n2 4', expectedOutput: '2.5', isHidden: false },
       { input: '2 1\n1 2\n3', expectedOutput: '2', isHidden: true },
-      { input: '1 3\n-5\n-2 0 8', expectedOutput: '-2', isHidden: true },
+      { input: '1 3\n-5\n-2 0 8', expectedOutput: '-1', isHidden: true },
     ],
   },
   {

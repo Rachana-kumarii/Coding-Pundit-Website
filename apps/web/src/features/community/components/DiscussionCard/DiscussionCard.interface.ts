@@ -6,7 +6,10 @@ export interface DiscussionCardProps {
   title: string;
   excerpt: string;
   categoryName: string;
-  tag: string;
+  tags: string[];
+  author: string;
+  votes: number;
+  comments: number;
   icon: ReactNode;
   link: DiscussionLink;
 }

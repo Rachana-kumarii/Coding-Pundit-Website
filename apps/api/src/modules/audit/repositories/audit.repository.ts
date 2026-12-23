@@ -46,7 +46,7 @@ export async function findAuditLogs(input: ListAuditLogsQuery) {
       where,
       skip: (input.page - 1) * input.limit,
       take: input.limit,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     }),
     prisma.auditLog.count({ where }),
   ]);

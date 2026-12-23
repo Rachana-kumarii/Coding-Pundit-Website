@@ -29,7 +29,7 @@ export const footerNav: NavGroup[] = [
   {
     title: 'Community',
     items: [
-      { label: 'Discussions', href: '/community' },
+      { label: 'Discussions', href: '/community/discussions' },
       { label: 'Join the club', href: '/signup' },
       { label: 'Log in', href: '/login' },
     ],

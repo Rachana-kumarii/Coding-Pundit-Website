@@ -34,7 +34,7 @@ import {
 import type { FilterBarEventItem, FilterBarViewProps } from './FilterBarSection.interface';
 import type { FilterBarStatus } from './FilterBarSection.types';
 
-export function FilterBarView({ items, photos }: FilterBarViewProps) {
+export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<FilterBarStatus>('all');
   const [category, setCategory] = useState<string>(FILTER_BAR_ALL_CATEGORIES.value);
@@ -44,7 +44,7 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
     items.some(({ event }) => event.category === option.value),
   );
 
-  const matchesSearchAndCategory = ({ event }: FilterBarEventItem) =>
+  const matchesSearchAndCategory = (event: FilterBarEventItem['event']) =>
     (category === FILTER_BAR_ALL_CATEGORIES.value || event.category === category) &&
     `${event.title} ${event.summary} ${event.location}`.toLowerCase().includes(normalizedQuery);
 
@@ -53,14 +53,12 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
       ({ event, isUpcoming }) =>
         isUpcoming &&
         (status === 'all' || status === 'upcoming') &&
-        matchesSearchAndCategory({ event, isUpcoming }),
+        matchesSearchAndCategory(event),
     )
     .reverse();
   const pastItems = items.filter(
     ({ event, isUpcoming }) =>
-      !isUpcoming &&
-      (status === 'all' || status === 'past') &&
-      matchesSearchAndCategory({ event, isUpcoming }),
+      !isUpcoming && (status === 'all' || status === 'past') && matchesSearchAndCategory(event),
   );
 
   return (
@@ -134,12 +132,19 @@ export function FilterBarView({ items, photos }: FilterBarViewProps) {
             {FILTER_BAR_UPCOMING_EVENTS_HEADING}
           </h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {upcomingItems.map(({ event, isUpcoming }) => (
-              <EventCard key={event.id} event={event} isUpcoming={isUpcoming} />
+            {upcomingItems.map(({ event, isUpcoming, isRunning }) => (
+              <EventCard
+                key={event.id}
+                event={event}
+                isUpcoming={isUpcoming}
+                isRunning={isRunning}
+              />
             ))}
           </div>
         </section>
       )}
+
+      {items.length > 0 && calendar}
 
       {pastItems.length > 0 && (
         <section aria-labelledby="past-events-heading">

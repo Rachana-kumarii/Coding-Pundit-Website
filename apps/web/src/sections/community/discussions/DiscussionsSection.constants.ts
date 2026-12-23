@@ -15,6 +15,16 @@ export const DISCUSSIONS_ALL_CATEGORIES = 'All topics';
 
 export const DISCUSSIONS_SEARCH_PLACEHOLDER = 'Search discussions';
 
+export const DISCUSSIONS_FEED_TABS = [
+  { value: 'trending', label: 'Trending' },
+  { value: 'recent', label: 'Recent' },
+  { value: 'unanswered', label: 'Unanswered' },
+] as const;
+
+export const DISCUSSIONS_FEED_LABEL = 'Discussion feed';
+
+export const DISCUSSIONS_TOPICS_LABEL = 'Discussion topics';
+
 export const DISCUSSIONS_EMPTY_TITLE = 'No discussions match';
 
 export const DISCUSSIONS_EMPTY_MESSAGE = 'Try another topic or a different search.';

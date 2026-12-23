@@ -7,8 +7,8 @@ export class Judge0PollingService {
     private readonly config: Pick<Judge0Config, 'pollingIntervalMs' | 'pollingTimeoutMs'>,
   ) {}
 
-  async waitForResult(token: string): Promise<Judge0SubmissionResponse> {
-    const timeoutAt = Date.now() + this.config.pollingTimeoutMs;
+  async waitForResult(token: string, timeLimitMs = 0): Promise<Judge0SubmissionResponse> {
+    const timeoutAt = Date.now() + timeLimitMs + this.config.pollingTimeoutMs;
 
     while (Date.now() < timeoutAt) {
       const result = await this.client.getSubmission(token);

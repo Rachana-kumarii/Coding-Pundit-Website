@@ -11,7 +11,7 @@ import {
   PERMISSIONS,
 } from '@pundit/contracts';
 
-import { requirePermission } from '@/lib/auth/authorization';
+import { getAuthenticatedUser, requirePermission } from '@/lib/auth/authorization';
 import { ok, paginated } from '@/lib/http';
 
 import {
@@ -20,6 +20,8 @@ import {
   deleteProblem,
   getPublishedProblem,
   listPublishedProblems,
+  listPublishedProblemTopics,
+  listPublishedProblemDifficultyCounts,
   listAdminProblems,
   updateProblem,
 } from '../services/problem.service';
@@ -27,9 +29,18 @@ import {
 const bulkCreateProblemsSchema = z.array(createProblemSchema).min(1).max(100);
 
 export async function problemController(app: FastifyInstance): Promise<void> {
+  app.get('/problems/topics', async () => {
+    return ok(await listPublishedProblemTopics());
+  });
+
+  app.get('/problems/difficulty-counts', async () => {
+    return ok(await listPublishedProblemDifficultyCounts());
+  });
+
   app.get('/problems', async (request) => {
     const query = problemListQuerySchema.parse(request.query);
-    const result = await listPublishedProblems(query);
+    const user = query.progress ? await getAuthenticatedUser(request) : null;
+    const result = await listPublishedProblems(query, user?.id);
 
     return paginated(result.data, result.pagination);
   });
@@ -63,15 +74,11 @@ export async function problemController(app: FastifyInstance): Promise<void> {
   });
 
   app.patch('/problems/:id', async (request) => {
+    const actor = await getAuthenticatedUser(request);
     const { id } = problemParamsSchema.parse(request.params);
     const input = updateProblemSchema.parse(request.body);
 
-    const permission =
-      input.status === 'PUBLISHED' ? PERMISSIONS.CONTENT_PUBLISH : PERMISSIONS.CONTENT_WRITE;
-
-    const actor = await requirePermission(request, permission);
-
-    return ok(await updateProblem(id, input, actor.id));
+    return ok(await updateProblem(id, input, actor));
   });
 
   app.delete('/problems/:id', async (request) => {

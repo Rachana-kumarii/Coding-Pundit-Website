@@ -9,8 +9,11 @@ validates the body against it, so the app never trusts the API's JSON on faith.
 ```
 lib/
   api/
-    api-client.ts              the fetch wrapper; validates every response
+    api-client.ts              the fetch wrapper; validates every response and
+                               renews an expired login once before giving up
     api-client.constants.ts    version prefix, fallback messages
+    send-request.ts            one HTTP call, with errors turned into ApiRequestError
+    refresh-session.ts         renews the login; parallel callers share one call
     api-request.error.ts       the error it throws
     index.ts
   env/

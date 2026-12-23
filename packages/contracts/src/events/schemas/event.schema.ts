@@ -1,13 +1,17 @@
 import { paginationQuerySchema } from '../../common/schemas/pagination.schema';
+import { createSlugSchema } from '../../common/schemas/slug.schema';
+import { webUrlSchema } from '../../common/schemas/web-url.schema';
 import { z } from 'zod';
 
 import {
   EVENT_CATEGORIES,
+  EVENT_END_BEFORE_START_MESSAGE,
   EVENT_STATUSES,
   MAX_EVENT_DESCRIPTION_LENGTH,
   MAX_EVENT_SLUG_LENGTH,
   MAX_EVENT_SUMMARY_LENGTH,
   MAX_EVENT_TITLE_LENGTH,
+  RESERVED_EVENT_SLUGS,
 } from '../constants';
 
 export const eventCategorySchema = z.enum(EVENT_CATEGORIES);
@@ -15,26 +19,21 @@ export const eventStatusSchema = z.enum(EVENT_STATUSES);
 
 const eventFields = {
   title: z.string().trim().min(3).max(MAX_EVENT_TITLE_LENGTH),
-  slug: z
-    .string()
-    .trim()
-    .min(3)
-    .max(MAX_EVENT_SLUG_LENGTH)
-    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),
+  slug: createSlugSchema(MAX_EVENT_SLUG_LENGTH, RESERVED_EVENT_SLUGS),
   summary: z.string().trim().min(1).max(MAX_EVENT_SUMMARY_LENGTH),
   description: z.string().trim().min(1).max(MAX_EVENT_DESCRIPTION_LENGTH),
   category: eventCategorySchema,
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime().nullable().optional(),
   location: z.string().trim().min(2).max(200),
-  coverImageUrl: z.string().url().nullable().optional(),
-  registrationUrl: z.string().url().nullable().optional(),
+  coverImageUrl: webUrlSchema.nullable().optional(),
+  registrationUrl: webUrlSchema.nullable().optional(),
 };
 
 export const createEventSchema = z
   .object(eventFields)
   .refine((data) => !data.endsAt || new Date(data.endsAt) >= new Date(data.startsAt), {
-    message: 'Event end date must be after its start date',
+    message: EVENT_END_BEFORE_START_MESSAGE,
     path: ['endsAt'],
   });
 

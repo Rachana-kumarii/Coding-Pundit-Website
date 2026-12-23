@@ -1,3 +1,4 @@
+import { JUDGE0_REQUEST_TIMEOUT_MS } from '../../constants';
 import type { Judge0Config } from '../../interfaces';
 
 interface Judge0CreateSubmissionResponse {
@@ -37,6 +38,7 @@ export class Judge0Client {
       {
         method: 'POST',
         headers: this.headers,
+        signal: AbortSignal.timeout(JUDGE0_REQUEST_TIMEOUT_MS),
         body: JSON.stringify({
           source_code: sourceCode,
           language_id: this.config.javaLanguageId,
@@ -66,6 +68,7 @@ export class Judge0Client {
       {
         method: 'GET',
         headers: this.headers,
+        signal: AbortSignal.timeout(JUDGE0_REQUEST_TIMEOUT_MS),
       },
     );
 

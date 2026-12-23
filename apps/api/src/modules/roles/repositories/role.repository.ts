@@ -24,6 +24,14 @@ export async function createRoleRecord(
   });
 }
 
+export async function lockRoles(ids: string[], db: RoleDbClient): Promise<void> {
+  await db.$queryRaw`SELECT "id" FROM "roles" WHERE "id" = ANY(${ids}::uuid[]) ORDER BY "id" FOR UPDATE`;
+}
+
+export async function lockUserForRoleAssignment(userId: string, db: RoleDbClient): Promise<void> {
+  await db.$queryRaw`SELECT "id" FROM "users" WHERE "id" = ${userId}::uuid FOR NO KEY UPDATE`;
+}
+
 export async function findRoleById(id: string, db: RoleDbClient) {
   return db.role.findUnique({ where: { id } });
 }

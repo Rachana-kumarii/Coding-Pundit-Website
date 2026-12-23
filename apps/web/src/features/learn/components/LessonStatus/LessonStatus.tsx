@@ -9,7 +9,8 @@ import type { LessonStatusProps } from './LessonStatus.interface';
 
 export function LessonStatus({ lesson }: LessonStatusProps) {
   const { progress } = useLearnProgress();
-  const count = progress.completed[lesson.slug]?.length ?? 0;
+  const completed = progress.completed[lesson.slug] ?? [];
+  const count = lesson.topics.filter((topic) => completed.includes(topic.id)).length;
 
   if (isLessonComplete(lesson, progress)) {
     return (

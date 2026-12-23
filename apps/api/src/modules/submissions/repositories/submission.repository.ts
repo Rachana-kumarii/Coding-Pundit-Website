@@ -1,5 +1,9 @@
 import { prisma } from '@pundit/db';
-import type { SubmissionMode, SubmissionStatus } from '@pundit/db';
+import type { PrismaClient, SubmissionMode, SubmissionStatus } from '@pundit/db';
+
+type SubmissionTransaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+
+const UNJUDGED_STATUSES = ['QUEUED', 'PROCESSING', 'INTERNAL_ERROR'] as const;
 
 export async function findProblemForSubmission(problemId: string) {
   return prisma.problem.findFirst({
@@ -12,14 +16,13 @@ export async function findProblemForSubmission(problemId: string) {
       timeLimitMs: true,
       memoryLimitKB: true,
       testCases: {
-        orderBy: { order: 'asc' },
+        orderBy: [{ order: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
         select: {
           id: true,
           input: true,
           expectedOutput: true,
           isHidden: true,
           points: true,
-          order: true,
         },
       },
     },
@@ -39,6 +42,57 @@ export async function createSubmissionRecord(data: {
     data: {
       ...data,
       status: 'PROCESSING',
+    },
+  });
+}
+
+export async function failSubmissionRecord(id: string): Promise<void> {
+  await prisma.submission.updateMany({
+    where: { id, status: 'PROCESSING' },
+    data: { status: 'INTERNAL_ERROR' },
+  });
+}
+
+async function findRemainingTestCaseIds(
+  submissionId: string,
+  testCaseIds: string[],
+  tx: SubmissionTransaction,
+): Promise<Set<string>> {
+  await tx.$queryRaw`
+    SELECT "problems"."id" FROM "problems"
+    JOIN "submissions" ON "submissions"."problemId" = "problems"."id"
+    WHERE "submissions"."id" = ${submissionId}::uuid
+    FOR KEY SHARE OF "problems"`;
+
+  const testCases = await tx.problemTestCase.findMany({
+    where: { id: { in: testCaseIds } },
+    select: { id: true },
+  });
+
+  return new Set(testCases.map((testCase) => testCase.id));
+}
+
+async function recordAttempt(
+  submission: { userId: string; problemId: string; status: SubmissionStatus; pointsEarned: number },
+  tx: SubmissionTransaction,
+) {
+  const { userId, problemId, pointsEarned } = submission;
+  const now = new Date();
+
+  await tx.problemProgress.createMany({ data: [{ userId, problemId }], skipDuplicates: true });
+
+  const progress = await tx.problemProgress.update({
+    where: { userId_problemId: { userId, problemId } },
+    data: { attemptsCount: { increment: 1 }, lastAttemptAt: now },
+  });
+
+  await tx.problemProgress.update({
+    where: { id: progress.id },
+    data: {
+      bestPoints: Math.max(progress.bestPoints, pointsEarned),
+      ...(submission.status === 'ACCEPTED'
+        ? { status: 'SOLVED', solvedAt: progress.solvedAt ?? now }
+        : {}),
     },
   });
 }
@@ -80,55 +134,28 @@ export async function completeSubmissionRecord(
   }[],
 ) {
   return prisma.$transaction(async (tx) => {
+    const remainingTestCaseIds = await findRemainingTestCaseIds(
+      id,
+      results.map((result) => result.testCaseId),
+      tx,
+    );
+
     const completed = await tx.submission.update({
       where: { id },
       data: {
         ...data,
         results: {
-          create: results,
+          create: results.map((result) => ({
+            ...result,
+            testCaseId: remainingTestCaseIds.has(result.testCaseId) ? result.testCaseId : null,
+          })),
         },
       },
-      include: { results: true },
+      include: { results: { orderBy: { testCaseOrder: 'asc' } } },
     });
 
-    if (completed.mode === 'SUBMIT') {
-      const now = new Date();
-
-      const existingProgress = await tx.problemProgress.findUnique({
-        where: {
-          userId_problemId: {
-            userId: completed.userId,
-            problemId: completed.problemId,
-          },
-        },
-      });
-
-      const isAccepted = completed.status === 'ACCEPTED';
-
-      await tx.problemProgress.upsert({
-        where: {
-          userId_problemId: {
-            userId: completed.userId,
-            problemId: completed.problemId,
-          },
-        },
-        create: {
-          userId: completed.userId,
-          problemId: completed.problemId,
-          status: isAccepted ? 'SOLVED' : 'ATTEMPTED',
-          attemptsCount: 1,
-          bestPoints: completed.pointsEarned,
-          solvedAt: isAccepted ? now : null,
-          lastAttemptAt: now,
-        },
-        update: {
-          status: existingProgress?.status === 'SOLVED' || isAccepted ? 'SOLVED' : 'ATTEMPTED',
-          attemptsCount: { increment: 1 },
-          bestPoints: Math.max(existingProgress?.bestPoints ?? 0, completed.pointsEarned),
-          solvedAt: existingProgress?.solvedAt ?? (isAccepted ? now : null),
-          lastAttemptAt: now,
-        },
-      });
+    if (completed.mode === 'SUBMIT' && completed.status !== 'INTERNAL_ERROR') {
+      await recordAttempt(completed, tx);
     }
 
     return completed;
@@ -155,7 +182,7 @@ export async function findUserSubmissions(
   const [submissions, total] = await prisma.$transaction([
     prisma.submission.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
       skip: (input.page - 1) * input.limit,
       take: input.limit,
       select: {
@@ -232,6 +259,7 @@ export async function findUserSubmissionStats(userId: string) {
   const where = {
     userId,
     mode: 'SUBMIT' as const,
+    status: { notIn: [...UNJUDGED_STATUSES] },
   };
 
   const [totalSubmissions, acceptedSubmissions, solvedProblems, languageStats] = await Promise.all([
@@ -277,7 +305,7 @@ export async function findUserSubmissionStats(userId: string) {
 
 export async function findUserProblemProgress(userId: string) {
   return prisma.problemProgress.findMany({
-    where: { userId },
+    where: { userId, problem: { status: 'PUBLISHED' } },
     orderBy: { lastAttemptAt: 'desc' },
     select: {
       status: true,

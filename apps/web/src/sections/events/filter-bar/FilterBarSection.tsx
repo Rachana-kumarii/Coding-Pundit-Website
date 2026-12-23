@@ -1,5 +1,5 @@
 import { PageHeader } from '@/components';
-import { EventsNav, getAllEvents, isUpcomingEvent } from '@/features/events';
+import { EventsNav, getAllEvents, isRunningEvent, isUpcomingEvent } from '@/features/events';
 import { getGalleryPhotos } from '@/features/gallery';
 
 import {
@@ -10,13 +10,14 @@ import {
 import type { FilterBarEventItem, FilterBarSectionProps } from './FilterBarSection.interface';
 import { FilterBarView } from './FilterBarSection.view';
 
-export async function FilterBarSection({ children }: FilterBarSectionProps) {
+export async function FilterBarSection({ children, calendar }: FilterBarSectionProps) {
   const events = await getAllEvents().catch(() => []);
   const photos = await getGalleryPhotos(4);
 
   const items: FilterBarEventItem[] = events.map((event) => ({
     event,
     isUpcoming: isUpcomingEvent(event),
+    isRunning: isRunningEvent(event),
   }));
 
   return (
@@ -30,7 +31,7 @@ export async function FilterBarSection({ children }: FilterBarSectionProps) {
         <EventsNav activeTab="events" />
       </PageHeader>
       {children}
-      <FilterBarView items={items} photos={photos} />
+      <FilterBarView items={items} photos={photos} calendar={calendar} />
     </>
   );
 }

@@ -5,9 +5,7 @@ import { z } from 'zod';
 import { getAuthenticatedUser, requireSuperAdmin } from '@/lib/auth/authorization';
 import { ok, paginated } from '@/lib/http';
 
-import { ERROR_CODES } from '@pundit/contracts';
-
-import { AppError } from '@/lib/errors';
+import { ServiceUnavailableError } from '@/lib/errors';
 
 import {
   updateMyProfileSchema,
@@ -35,7 +33,7 @@ export async function userController(app: FastifyInstance): Promise<void> {
       await import('@/config').then(({ env }) => env);
 
     if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
-      throw new AppError(503, ERROR_CODES.INTERNAL_ERROR, 'Avatar uploads are not configured');
+      throw new ServiceUnavailableError('Avatar uploads are not available right now');
     }
 
     const timestamp = Math.floor(Date.now() / 1000);

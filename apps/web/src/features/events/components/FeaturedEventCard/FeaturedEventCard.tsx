@@ -2,19 +2,24 @@ import Link from 'next/link';
 
 import { Badge, buttonVariants, Card } from '@pundit/ui';
 
-import { EVENT_CATEGORIES } from '../../constants/event.constants';
+import { EVENT_CATEGORIES, EVENT_RUNNING_LABEL } from '../../constants/event.constants';
 import { formatEventDate } from '../../lib/format-event-date';
 
 import type { FeaturedEventCardProps } from './FeaturedEventCard.interface';
 
-export function FeaturedEventCard({ event, isUpcoming }: FeaturedEventCardProps) {
+export function FeaturedEventCard({
+  event,
+  isUpcoming,
+  isRunning = false,
+}: FeaturedEventCardProps) {
   const category = EVENT_CATEGORIES.find((item) => item.value === event.category);
   const isFull = event.seatsLeft === 0;
   const isOpen = isUpcoming && !isFull;
   const closedLabel = isUpcoming ? 'Seats full' : 'Registration closed';
 
   const details = [
-    { label: 'Date and time', value: formatEventDate(event.startsAt) },
+    { label: isRunning ? 'Started' : 'Date and time', value: formatEventDate(event.startsAt) },
+    { label: 'Ends', value: isRunning && event.endsAt ? formatEventDate(event.endsAt) : undefined },
     { label: 'Venue', value: event.location },
     { label: 'Who can join', value: event.audience },
     { label: 'Seats left', value: event.seatsLeft },
@@ -23,7 +28,10 @@ export function FeaturedEventCard({ event, isUpcoming }: FeaturedEventCardProps)
   return (
     <Card className="flex flex-col gap-5 p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {category && <Badge variant="secondary">{category.label}</Badge>}
+        <div className="flex flex-wrap items-center gap-2">
+          {isRunning && <Badge variant="primary">{EVENT_RUNNING_LABEL}</Badge>}
+          {category && <Badge variant="secondary">{category.label}</Badge>}
+        </div>
         <Badge variant={isOpen ? 'primary' : 'outline'}>
           {isOpen ? 'Registration open' : closedLabel}
         </Badge>
