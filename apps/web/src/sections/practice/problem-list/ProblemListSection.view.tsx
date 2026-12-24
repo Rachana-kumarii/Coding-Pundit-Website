@@ -17,6 +17,8 @@ import {
 import type { ProblemTopic } from '@/features/problems';
 
 import { NextProblemCard } from './NextProblemCard';
+import { PracticeContinueLearning } from './PracticeContinueLearning';
+import { PracticeStats } from './PracticeStats';
 import { EMPTY_PROBLEM_PAGE, PROBLEM_LIST_SELECT_CLASSES } from './ProblemListSection.constants';
 import type { ProblemListViewProps } from './ProblemListSection.interface';
 import { usePracticeProgress } from './use-practice-progress';
@@ -29,6 +31,8 @@ export function ProblemListView({
   difficultyCounts,
   filters,
   hasError,
+  tracks,
+  lessons,
 }: ProblemListViewProps) {
   const [topics, setTopics] = useState<ProblemTopic[]>([]);
   const { activeFilters, applyFilters, changeSearch, isPending, resetFilters, search } =
@@ -277,6 +281,9 @@ export function ProblemListView({
           </div>
         </nav>
       )}
+
+      <PracticeStats session={session} />
+      <PracticeContinueLearning tracks={tracks} lessons={lessons} />
     </ContentColumn>
   );
 }

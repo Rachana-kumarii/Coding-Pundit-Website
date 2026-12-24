@@ -7,10 +7,10 @@ import { getNextProblem, getProblems, getUserProblemProgress } from '@/features/
 import type { Problem, ProblemListFilters, ProblemProgress } from '@/features/problems';
 
 import { PROBLEM_LIST_PAGE_SIZE } from './ProblemListSection.constants';
-import type { FilteredProblems } from './ProblemListSection.interface';
+import type { FilteredProblems, PracticeSession } from './ProblemListSection.interface';
 
 export function usePracticeProgress(filters: ProblemListFilters) {
-  const [session, setSession] = useState<'loading' | 'guest' | 'member'>('loading');
+  const [session, setSession] = useState<PracticeSession>('loading');
   const [isReady, setIsReady] = useState(false);
   const [progress, setProgress] = useState<ProblemProgress[]>([]);
   const [allProblems, setAllProblems] = useState<Problem[]>([]);

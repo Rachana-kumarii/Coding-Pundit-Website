@@ -1,3 +1,8 @@
+import type { LucideIcon } from 'lucide-react';
+
+import type { Streak, SubmissionStats } from '@pundit/contracts';
+
+import type { LearnTrack, LessonSummary } from '@/features/learn';
 import type {
   Problem,
   ProblemDifficultyCounts,
@@ -14,6 +19,8 @@ export interface ProblemListViewProps {
   difficultyCounts: ProblemDifficultyCounts;
   filters: ProblemListFilters;
   hasError: boolean;
+  tracks: LearnTrack[];
+  lessons: LessonSummary[];
 }
 
 export interface FilteredProblems {
@@ -24,4 +31,27 @@ export interface FilteredProblems {
 export interface NextProblemCardProps {
   problem: Problem;
   isStarted: boolean;
+}
+
+export type PracticeSession = 'loading' | 'guest' | 'member';
+
+export interface PracticeStatsProps {
+  session: PracticeSession;
+}
+
+export interface PracticeStatsData {
+  submissions: SubmissionStats | null;
+  streak: Streak | null;
+}
+
+export interface PracticeStatItem {
+  label: string;
+  value: string;
+  detail: string;
+  icon: LucideIcon;
+}
+
+export interface PracticeContinueLearningProps {
+  tracks: LearnTrack[];
+  lessons: LessonSummary[];
 }
