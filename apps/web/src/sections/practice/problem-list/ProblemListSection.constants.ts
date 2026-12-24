@@ -11,3 +11,13 @@ export const EMPTY_PROBLEM_PAGE: ProblemPage = {
   data: [],
   pagination: { page: 1, limit: PROBLEM_LIST_PAGE_SIZE, total: 0, totalPages: 0 },
 };
+
+export const PRACTICE_STATS_HEADING = 'Your practice stats';
+
+export const PRACTICE_STATS_GUEST_CTA = 'Log in to track your stats';
+
+export const PRACTICE_STATS_EMPTY_VALUE = '—';
+
+export const CONTINUE_LEARNING_HEADING = 'Continue learning';
+
+export const CONTINUE_LEARNING_ALL_TRACKS_LABEL = 'All tracks';

@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components';
+import { getLearnTracks, getLessonSummaries } from '@/features/learn';
 import { getProblemDifficultyCounts, getProblems } from '@/features/problems';
 
 import { EMPTY_PROBLEM_PAGE, PROBLEM_LIST_PAGE_SIZE } from './ProblemListSection.constants';
@@ -12,6 +13,8 @@ export async function ProblemListSection({ searchParams }: ProblemListSectionPro
   let problemPage = EMPTY_PROBLEM_PAGE;
   let difficultyCounts = { ALL: 0, EASY: 0, MEDIUM: 0, HARD: 0 };
   let hasError = false;
+
+  const [tracks, lessons] = await Promise.all([getLearnTracks(), getLessonSummaries()]);
 
   try {
     [problemPage, difficultyCounts] = await Promise.all([
@@ -35,6 +38,8 @@ export async function ProblemListSection({ searchParams }: ProblemListSectionPro
         difficultyCounts={difficultyCounts}
         filters={filters}
         hasError={hasError}
+        tracks={tracks}
+        lessons={lessons}
       />
     </>
   );

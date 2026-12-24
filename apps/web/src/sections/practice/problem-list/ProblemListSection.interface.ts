@@ -1,3 +1,6 @@
+import type { SubmissionStats } from '@pundit/contracts';
+
+import type { LearnTrack, LessonSummary } from '@/features/learn';
 import type {
   Problem,
   ProblemDifficultyCounts,
@@ -14,6 +17,8 @@ export interface ProblemListViewProps {
   difficultyCounts: ProblemDifficultyCounts;
   filters: ProblemListFilters;
   hasError: boolean;
+  tracks: LearnTrack[];
+  lessons: LessonSummary[];
 }
 
 export interface FilteredProblems {
@@ -24,4 +29,15 @@ export interface FilteredProblems {
 export interface NextProblemCardProps {
   problem: Problem;
   isStarted: boolean;
+}
+
+export interface PracticeStatsProps {
+  session: 'loading' | 'guest' | 'member';
+  isReady: boolean;
+  stats: SubmissionStats | null;
+}
+
+export interface PracticeContinueLearningProps {
+  tracks: LearnTrack[];
+  lessons: LessonSummary[];
 }
