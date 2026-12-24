@@ -7,8 +7,11 @@ export const BULK_UPLOAD_TEXT = {
     `Upload multiple coding problems using a CSV or JSON file. Maximum ${maxProblems} problems per upload.`,
   chooseFile: 'Choose a CSV or JSON file',
   downloadSampleCsv: 'Download sample CSV',
-  maxFileSize: 'Maximum file size: 5 MB',
-  fileSizeError: 'File size must not exceed 5 MB.',
+  maxFileSize: (megabytes: number) => `Maximum file size: ${megabytes} MB`,
+  fileSizeError: (megabytes: number) => `File size must not exceed ${megabytes} MB.`,
+  requestTooLarge: 'These problems are too large to upload together. Split the file and try again.',
+  uploaded: (count: number) =>
+    `${count} ${count === 1 ? 'problem' : 'problems'} uploaded successfully.`,
   maxProblemsError: (maxProblems: number) =>
     `Maximum ${maxProblems} problems can be uploaded at once.`,
   invalidFile: 'Unable to read this file. Please check its format.',

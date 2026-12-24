@@ -239,8 +239,9 @@ export async function deleteProblemRecord(id: string, db: ProblemDbClient = pris
 
 export async function withProblemTransaction<T>(
   callback: (tx: ProblemTransaction) => Promise<T>,
+  options?: { timeout?: number },
 ): Promise<T> {
-  return prisma.$transaction((tx) => callback(tx));
+  return prisma.$transaction((tx) => callback(tx), options);
 }
 
 export async function findPublishedProblemTopics() {

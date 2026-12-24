@@ -9,7 +9,7 @@ import {
   problemSlugParamsSchema,
   updateProblemSchema,
   PERMISSIONS,
-  MAX_BULK_UPLOAD_SIZE_BYTES,
+  MAX_BULK_REQUEST_SIZE_BYTES,
 } from '@pundit/contracts';
 
 import { getAuthenticatedUser, requirePermission } from '@/lib/auth/authorization';
@@ -52,7 +52,7 @@ export async function problemController(app: FastifyInstance): Promise<void> {
     return paginated(result.data, result.pagination);
   });
 
-  app.post('/problems/bulk', { bodyLimit: MAX_BULK_UPLOAD_SIZE_BYTES }, async (request) => {
+  app.post('/problems/bulk', { bodyLimit: MAX_BULK_REQUEST_SIZE_BYTES }, async (request) => {
     const actor = await requirePermission(request, PERMISSIONS.CONTENT_WRITE);
     const inputs = bulkCreateProblemsSchema.parse(request.body);
 

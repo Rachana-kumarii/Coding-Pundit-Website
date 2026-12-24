@@ -13,7 +13,7 @@ export interface ProblemRow {
 }
 
 export interface BulkProblemUploadProps {
-  onUploaded: (count: number) => void;
+  onUploaded: (message: string) => void;
   onCancel: () => void;
 }
 

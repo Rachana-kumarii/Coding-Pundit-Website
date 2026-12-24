@@ -109,8 +109,8 @@ export function AdminProblemsView() {
         />
       ) : showBulkUpload ? (
         <BulkProblemUpload
-          onUploaded={(count) => {
-            setSuccess(`${count} problems uploaded successfully.`);
+          onUploaded={(message) => {
+            setSuccess(message);
             setShowBulkUpload(false);
             setRefreshKey((key) => key + 1);
           }}

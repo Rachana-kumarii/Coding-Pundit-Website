@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import {
+  BYTES_PER_MEGABYTE,
   MAX_BULK_PROBLEMS,
+  MAX_BULK_REQUEST_SIZE_BYTES,
   MAX_BULK_UPLOAD_SIZE_BYTES,
   type CreateProblemInput,
 } from '@pundit/contracts';
@@ -14,6 +16,8 @@ import { BULK_UPLOAD_SAMPLE_CSV, BULK_UPLOAD_TEXT } from './BulkProblemUpload.co
 import type { BulkProblemUploadProps, ProblemRow } from './BulkProblemUpload.interface';
 import { BulkProblemUploadPreview } from './BulkProblemUploadPreview';
 import { parseProblemFile } from '../lib/bulk-problem-upload.utils';
+
+const MAX_FILE_SIZE_MB = MAX_BULK_UPLOAD_SIZE_BYTES / BYTES_PER_MEGABYTE;
 
 export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadProps) {
   const [rows, setRows] = useState<ProblemRow[]>([]);
@@ -36,7 +40,7 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
 
     try {
       if (file.size > MAX_BULK_UPLOAD_SIZE_BYTES) {
-        throw new Error(BULK_UPLOAD_TEXT.fileSizeError);
+        throw new Error(BULK_UPLOAD_TEXT.fileSizeError(MAX_FILE_SIZE_MB));
       }
 
       const content = await file.text();
@@ -62,12 +66,17 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
 
     if (problems.length === 0) return;
 
+    if (new Blob([JSON.stringify(problems)]).size > MAX_BULK_REQUEST_SIZE_BYTES) {
+      setError(BULK_UPLOAD_TEXT.requestTooLarge);
+      return;
+    }
+
     setUploading(true);
     setError('');
 
     try {
       const created = await bulkCreateProblems(problems);
-      onUploaded(created.length);
+      onUploaded(BULK_UPLOAD_TEXT.uploaded(created.length));
     } catch (err) {
       setError(describeApiError(err, BULK_UPLOAD_TEXT.uploadFailed));
     } finally {
@@ -90,7 +99,7 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
           <span className="text-foreground font-medium">{BULK_UPLOAD_TEXT.chooseFile}</span>
 
           <span className="text-muted-foreground mt-1 block text-sm">
-            {BULK_UPLOAD_TEXT.maxFileSize}
+            {BULK_UPLOAD_TEXT.maxFileSize(MAX_FILE_SIZE_MB)}
           </span>
 
           <input

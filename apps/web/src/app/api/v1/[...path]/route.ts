@@ -1,3 +1,5 @@
+import { MAX_BULK_REQUEST_SIZE_BYTES } from '@pundit/contracts';
+
 import { API_VERSION_PREFIX } from '@/lib/api/api-client.constants';
 import { env } from '@/lib/env';
 
@@ -69,6 +71,8 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
 
   const isProblemCreate = request.method === 'POST' && endpoint === 'problems';
 
+  const isProblemBulkCreate = request.method === 'POST' && endpoint === 'problems/bulk';
+
   const isEventCreate = request.method === 'POST' && endpoint === 'events';
 
   const isSubmissionCreate = request.method === 'POST' && endpoint === 'submissions';
@@ -114,6 +118,7 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
     !isSubmissionStatsRead &&
     !isSubmissionDetailRead &&
     !isProblemCreate &&
+    !isProblemBulkCreate &&
     !isEventCreate &&
     !isSubmissionCreate &&
     !isJudgeRun &&
@@ -152,15 +157,16 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
     let body: ArrayBuffer | undefined;
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
+      const maxRequestBytes = isProblemBulkCreate ? MAX_BULK_REQUEST_SIZE_BYTES : MAX_REQUEST_BYTES;
       const declaredLength = Number(request.headers.get('content-length') ?? 0);
 
-      if (declaredLength > MAX_REQUEST_BYTES) {
+      if (declaredLength > maxRequestBytes) {
         return failure('The request is too large.', 413, 'VALIDATION_ERROR');
       }
 
       body = await request.arrayBuffer();
 
-      if (body.byteLength > MAX_REQUEST_BYTES) {
+      if (body.byteLength > maxRequestBytes) {
         return failure('The request is too large.', 413, 'VALIDATION_ERROR');
       }
     }
