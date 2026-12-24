@@ -10,6 +10,8 @@ import { PROBLEM_NOT_FOUND_STATUSES } from '../constants/problem.constants';
 import type { AdminProblem, Problem } from '../interfaces/problem.interface';
 import { fetchAllPages } from '../lib/fetch-all-pages';
 
+const bulkProblemResponseSchema = z.array(adminProblemResponseSchema);
+
 export interface ProblemListFilters {
   search?: string;
   difficulty?: 'EASY' | 'MEDIUM' | 'HARD';
@@ -113,6 +115,13 @@ export async function createProblem(input: CreateProblemInput): Promise<AdminPro
   return apiFetch('/problems', adminProblemResponseSchema, {
     method: 'POST',
     body: JSON.stringify(input),
+  });
+}
+
+export async function bulkCreateProblems(inputs: CreateProblemInput[]): Promise<AdminProblem[]> {
+  return apiFetch('/problems/bulk', bulkProblemResponseSchema, {
+    method: 'POST',
+    body: JSON.stringify(inputs),
   });
 }
 

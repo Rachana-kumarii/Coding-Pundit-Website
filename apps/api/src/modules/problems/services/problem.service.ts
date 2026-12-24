@@ -5,16 +5,27 @@ import type {
   UpdateProblemInput,
 } from '@pundit/contracts';
 
-import { ConflictError, DATABASE_ERROR_CODES, hasErrorCode, NotFoundError } from '@/lib/errors';
+import {
+  ConflictError,
+  DATABASE_ERROR_CODES,
+  hasErrorCode,
+  NotFoundError,
+  ValidationError,
+} from '@/lib/errors';
 import { createAuditLog } from '@/modules/audit/services/audit.service';
 
-import { PROBLEM_HAS_SUBMISSIONS_MESSAGE, PROBLEM_SLUG_TAKEN_MESSAGE } from '../constants';
+import {
+  BULK_PROBLEM_TRANSACTION_TIMEOUT_MS,
+  PROBLEM_HAS_SUBMISSIONS_MESSAGE,
+  PROBLEM_SLUG_TAKEN_MESSAGE,
+} from '../constants';
 import {
   findPublishedProblemBySlug,
   findPublishedProblems,
   findPublishedProblemTopics,
   findPublishedProblemDifficultyCounts,
   findAdminProblems,
+  findProblemBySlug,
   lockProblem,
   createProblemRecord,
   updateProblemRecord,
@@ -97,6 +108,59 @@ export async function createProblem(input: CreateProblemInput, createdById: stri
 
     return problem;
   });
+}
+
+export async function bulkCreateProblems(inputs: CreateProblemInput[], createdById: string) {
+  return withProblemTransaction(
+    async (tx) => {
+      const seenSlugs = new Set<string>();
+
+      for (const [index, input] of inputs.entries()) {
+        if (seenSlugs.has(input.slug)) {
+          throw new ValidationError([
+            {
+              field: `problems.${index}.slug`,
+              message: `Duplicate slug "${input.slug}" in the uploaded file`,
+            },
+          ]);
+        }
+
+        seenSlugs.add(input.slug);
+
+        const existingProblem = await findProblemBySlug(input.slug, tx);
+
+        if (existingProblem) {
+          throw new ValidationError([
+            {
+              field: `problems.${index}.slug`,
+              message: `A problem with slug "${input.slug}" already exists`,
+            },
+          ]);
+        }
+      }
+
+      const createdProblems = [];
+
+      for (const input of inputs) {
+        const problem = await createProblemRecord(input, createdById, tx).catch(throwSlugTaken);
+
+        await createAuditLog(
+          {
+            actorId: createdById,
+            action: 'PROBLEM_CREATED',
+            targetType: 'PROBLEM',
+            targetId: problem.id,
+          },
+          tx,
+        );
+
+        createdProblems.push(problem);
+      }
+
+      return createdProblems;
+    },
+    { timeout: BULK_PROBLEM_TRANSACTION_TIMEOUT_MS },
+  );
 }
 
 export async function updateProblem(id: string, input: UpdateProblemInput, actor: ContentActor) {
