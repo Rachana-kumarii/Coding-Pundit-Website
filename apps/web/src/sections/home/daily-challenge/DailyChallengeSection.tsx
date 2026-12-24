@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { buttonVariants, cn } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
-import { DifficultyBadge, getDailyChallenge } from '@/features/problems';
+import { DifficultyBadge, getDailyChallenge, getTopSolvers } from '@/features/problems';
+
+import { TOP_SOLVERS_LIMIT } from './DailyChallengeSection.constants';
+import { TopSolvers } from './TopSolvers';
 
 function formatResetTime(resetsAt: string) {
   return new Intl.DateTimeFormat('en-IN', {
@@ -18,7 +21,7 @@ function formatResetTime(resetsAt: string) {
 }
 
 export async function DailyChallengeSection() {
-  const challenge = await getDailyChallenge();
+  const [challenge, topSolvers] = await Promise.all([getDailyChallenge(), getTopSolvers()]);
   const resetLabel = formatResetTime(challenge.resetsAt);
 
   return (
@@ -29,7 +32,7 @@ export async function DailyChallengeSection() {
         <article className="border-border bg-card/80 hover:border-primary/25 relative min-w-0 overflow-hidden rounded-3xl border shadow-xl backdrop-blur transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-2xl motion-reduce:transition-none">
           <div className="bg-primary absolute inset-y-0 left-0 w-1" />
 
-          <div className="grid min-w-0 gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-center lg:gap-12">
+          <div className="grid min-w-0 gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-10">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-3">
                 <p className="text-primary font-mono text-xs font-medium uppercase tracking-[0.2em]">
@@ -110,6 +113,8 @@ export async function DailyChallengeSection() {
                 <span>Solve Today&apos;s Question</span>
                 <ArrowRight className="shrink-0 transition-transform group-hover:translate-x-1" />
               </Link>
+
+              <TopSolvers solvers={topSolvers.slice(0, TOP_SOLVERS_LIMIT)} />
             </div>
           </div>
         </article>
