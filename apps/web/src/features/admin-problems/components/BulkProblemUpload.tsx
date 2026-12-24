@@ -10,7 +10,7 @@ import { Button } from '@pundit/ui';
 
 import { bulkCreateProblems, describeApiError } from '@/features/problems';
 
-import { BULK_UPLOAD_TEXT } from './BulkProblemUpload.constants';
+import { BULK_UPLOAD_SAMPLE_CSV, BULK_UPLOAD_TEXT } from './BulkProblemUpload.constants';
 import type { BulkProblemUploadProps, ProblemRow } from './BulkProblemUpload.interface';
 import { BulkProblemUploadPreview } from './BulkProblemUploadPreview';
 import { parseProblemFile } from '../lib/bulk-problem-upload.utils';
@@ -101,6 +101,14 @@ export function BulkProblemUpload({ onUploaded, onCancel }: BulkProblemUploadPro
             onChange={(event) => handleFileChange(event.target.files?.[0])}
           />
         </label>
+
+        <a
+          href={`data:text/csv;charset=utf-8,${encodeURIComponent(BULK_UPLOAD_SAMPLE_CSV)}`}
+          download="sample-problems.csv"
+          className="text-primary mt-4 inline-block text-sm font-medium underline underline-offset-4 hover:opacity-80"
+        >
+          {BULK_UPLOAD_TEXT.downloadSampleCsv}
+        </a>
 
         {fileName && <p className="text-foreground mt-3 text-sm font-medium">{fileName}</p>}
       </div>

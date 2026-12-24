@@ -1,8 +1,12 @@
+export const BULK_UPLOAD_SAMPLE_CSV = `title,slug,description,difficulty,constraints,timeLimitMs,memoryLimitKB,examples,testCases,tags
+"Two Sum","two-sum","Given an array of integers nums and an integer target, return the indices of the two numbers that add up to the target.","EASY","2 <= nums.length <= 10000",2000,128000,"[{""input"":""nums = [2,7,11,15], target = 9"",""output"":""[0,1]"",""explanation"":""nums[0] + nums[1] = 9"",""order"":0}]","[{""input"":""nums = [2,7,11,15], target = 9"",""expectedOutput"":""[0,1]"",""isHidden"":false,""points"":1,""order"":0}]","[""arrays"",""hashing""]"`;
+
 export const BULK_UPLOAD_TEXT = {
   title: 'Bulk Upload Problems',
   description: (maxProblems: number) =>
     `Upload multiple coding problems using a CSV or JSON file. Maximum ${maxProblems} problems per upload.`,
   chooseFile: 'Choose a CSV or JSON file',
+  downloadSampleCsv: 'Download sample CSV',
   maxFileSize: 'Maximum file size: 5 MB',
   fileSizeError: 'File size must not exceed 5 MB.',
   maxProblemsError: (maxProblems: number) =>
