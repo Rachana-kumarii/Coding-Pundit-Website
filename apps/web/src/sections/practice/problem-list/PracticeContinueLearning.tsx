@@ -7,13 +7,18 @@ import { getNextStep, useLearnProgress } from '@/features/learn';
 
 import {
   CONTINUE_LEARNING_ALL_TRACKS_LABEL,
+  CONTINUE_LEARNING_DONE_TEXT,
   CONTINUE_LEARNING_HEADING,
+  CONTINUE_LEARNING_NEW_TEXT,
+  CONTINUE_LEARNING_STARTED_TEXT,
 } from './ProblemListSection.constants';
 import type { PracticeContinueLearningProps } from './ProblemListSection.interface';
 
 export function PracticeContinueLearning({ tracks, lessons }: PracticeContinueLearningProps) {
   const { progress, isReady } = useLearnProgress();
   const step = getNextStep(lessons, progress);
+  const activeText = step?.isStarted ? CONTINUE_LEARNING_STARTED_TEXT : CONTINUE_LEARNING_NEW_TEXT;
+  const { eyebrow, action } = step ? activeText : CONTINUE_LEARNING_DONE_TEXT;
 
   return (
     <section aria-labelledby="continue-learning-heading" className="space-y-3">
@@ -39,23 +44,17 @@ export function PracticeContinueLearning({ tracks, lessons }: PracticeContinueLe
           className="border-border bg-muted/40 hover:bg-muted/70 focus-visible:outline-primary group flex flex-col justify-between gap-3 rounded-xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex-row sm:items-center"
         >
           <div className={isReady ? 'min-w-0' : 'invisible min-w-0'}>
-            <p className="text-primary font-mono text-xs uppercase tracking-[0.18em]">
-              {step?.isStarted
-                ? 'Continue where you left off'
-                : step
-                  ? 'Recommended next lesson'
-                  : 'All lessons complete'}
-            </p>
+            <p className="text-primary font-mono text-xs uppercase tracking-[0.18em]">{eyebrow}</p>
             <p className="text-foreground mt-1 truncate font-semibold">
-              {step ? step.title : 'Explore all learning tracks'}
+              {step ? step.title : CONTINUE_LEARNING_DONE_TEXT.title}
             </p>
             <p className="text-muted-foreground mt-0.5 truncate text-sm">
-              {step ? `Up next: ${step.topic}` : 'Review any topic or jump back into practice.'}
+              {step ? `Up next: ${step.topic}` : CONTINUE_LEARNING_DONE_TEXT.detail}
             </p>
           </div>
           <span className="text-primary inline-flex shrink-0 items-center gap-1.5 text-sm font-medium">
             <BookOpen aria-hidden="true" className="size-4" />
-            {step?.isStarted ? 'Continue' : step ? 'Start lesson' : 'Browse tracks'}
+            {action}
             <ArrowRight
               aria-hidden="true"
               className="size-4 transition-transform group-hover:translate-x-1"
@@ -65,7 +64,7 @@ export function PracticeContinueLearning({ tracks, lessons }: PracticeContinueLe
 
         <ul className="grid gap-3 sm:grid-cols-3">
           {tracks.map((track) => (
-            <li key={track.id}>
+            <li key={track.id} className="min-w-0">
               <Link
                 href={track.href}
                 className="border-border bg-background hover:bg-muted/60 focus-visible:outline-primary group flex h-full items-center justify-between gap-3 rounded-xl border px-4 py-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"

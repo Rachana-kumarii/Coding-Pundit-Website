@@ -2,26 +2,18 @@
 
 import { useEffect, useMemo, useState } from 'react';
 
-import type { SubmissionStats } from '@pundit/contracts';
-
 import { getActiveSession } from '@/features/auth';
-import {
-  getNextProblem,
-  getProblems,
-  getSubmissionStats,
-  getUserProblemProgress,
-} from '@/features/problems';
+import { getNextProblem, getProblems, getUserProblemProgress } from '@/features/problems';
 import type { Problem, ProblemListFilters, ProblemProgress } from '@/features/problems';
 
 import { PROBLEM_LIST_PAGE_SIZE } from './ProblemListSection.constants';
-import type { FilteredProblems } from './ProblemListSection.interface';
+import type { FilteredProblems, PracticeSession } from './ProblemListSection.interface';
 
 export function usePracticeProgress(filters: ProblemListFilters) {
-  const [session, setSession] = useState<'loading' | 'guest' | 'member'>('loading');
+  const [session, setSession] = useState<PracticeSession>('loading');
   const [isReady, setIsReady] = useState(false);
   const [progress, setProgress] = useState<ProblemProgress[]>([]);
   const [allProblems, setAllProblems] = useState<Problem[]>([]);
-  const [stats, setStats] = useState<SubmissionStats | null>(null);
   const [filtered, setFiltered] = useState<FilteredProblems | null>(null);
 
   useEffect(() => {
@@ -33,16 +25,14 @@ export function usePracticeProgress(filters: ProblemListFilters) {
       if (!active) return;
       setSession(user ? 'member' : 'guest');
 
-      const [problemPage, userProgress, submissionStats] = await Promise.all([
+      const [problemPage, userProgress] = await Promise.all([
         getProblems().catch(() => null),
         user ? getUserProblemProgress().catch(() => null) : user === null ? [] : null,
-        user ? getSubmissionStats().catch(() => null) : null,
       ]);
 
       if (!active) return;
       setAllProblems(userProgress ? (problemPage?.data ?? []) : []);
       setProgress(userProgress ?? []);
-      setStats(submissionStats);
       setIsReady(true);
     }
 
@@ -80,6 +70,5 @@ export function usePracticeProgress(filters: ProblemListFilters) {
     nextProblem: getNextProblem(allProblems, progressByProblemId),
     progressByProblemId,
     session,
-    stats,
   };
 }

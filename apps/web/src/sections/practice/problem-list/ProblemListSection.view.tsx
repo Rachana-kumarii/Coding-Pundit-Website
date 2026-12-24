@@ -37,7 +37,7 @@ export function ProblemListView({
   const [topics, setTopics] = useState<ProblemTopic[]>([]);
   const { activeFilters, applyFilters, changeSearch, isPending, resetFilters, search } =
     useProblemFilters(filters);
-  const { filtered, isReady, nextProblem, progressByProblemId, session, stats } =
+  const { filtered, isReady, nextProblem, progressByProblemId, session } =
     usePracticeProgress(filters);
 
   useEffect(() => {
@@ -282,7 +282,7 @@ export function ProblemListView({
         </nav>
       )}
 
-      <PracticeStats session={session} isReady={isReady} stats={stats} />
+      <PracticeStats session={session} />
       <PracticeContinueLearning tracks={tracks} lessons={lessons} />
     </ContentColumn>
   );

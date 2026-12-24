@@ -1,4 +1,6 @@
-import type { SubmissionStats } from '@pundit/contracts';
+import type { LucideIcon } from 'lucide-react';
+
+import type { Streak, SubmissionStats } from '@pundit/contracts';
 
 import type { LearnTrack, LessonSummary } from '@/features/learn';
 import type {
@@ -31,10 +33,22 @@ export interface NextProblemCardProps {
   isStarted: boolean;
 }
 
+export type PracticeSession = 'loading' | 'guest' | 'member';
+
 export interface PracticeStatsProps {
-  session: 'loading' | 'guest' | 'member';
-  isReady: boolean;
-  stats: SubmissionStats | null;
+  session: PracticeSession;
+}
+
+export interface PracticeStatsData {
+  submissions: SubmissionStats | null;
+  streak: Streak | null;
+}
+
+export interface PracticeStatItem {
+  label: string;
+  value: string;
+  detail: string;
+  icon: LucideIcon;
 }
 
 export interface PracticeContinueLearningProps {

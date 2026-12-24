@@ -1,43 +1,15 @@
 import Link from 'next/link';
-import { Award, CheckCircle2, Flame } from 'lucide-react';
 
-import {
-  PRACTICE_STATS_EMPTY_VALUE,
-  PRACTICE_STATS_GUEST_CTA,
-  PRACTICE_STATS_HEADING,
-} from './ProblemListSection.constants';
+import { cn } from '@pundit/ui';
+
+import { PRACTICE_STATS_GUEST_CTA, PRACTICE_STATS_HEADING } from './ProblemListSection.constants';
 import type { PracticeStatsProps } from './ProblemListSection.interface';
+import { getPracticeStatItems } from './get-practice-stat-items';
+import { usePracticeStats } from './use-practice-stats';
 
-export function PracticeStats({ session, isReady, stats }: PracticeStatsProps) {
-  const isMember = session === 'member';
-  const isLoading = !isReady || session === 'loading';
-
-  const items = [
-    {
-      label: 'Problems solved',
-      value: isMember && stats ? String(stats.solvedProblems) : PRACTICE_STATS_EMPTY_VALUE,
-      detail: isMember
-        ? stats
-          ? stats.totalSubmissions > 0
-            ? `${stats.acceptanceRate.toFixed(0)}% acceptance rate`
-            : 'No submissions yet'
-          : 'Stats unavailable'
-        : 'Sign in to view solved count',
-      icon: CheckCircle2,
-    },
-    {
-      label: 'Day streak',
-      value: PRACTICE_STATS_EMPTY_VALUE,
-      detail: isMember ? 'Streak tracking coming soon' : 'Sign in to track your streak',
-      icon: Flame,
-    },
-    {
-      label: 'Club rank',
-      value: PRACTICE_STATS_EMPTY_VALUE,
-      detail: isMember ? 'Rankings coming soon' : 'Sign in to see your rank',
-      icon: Award,
-    },
-  ];
+export function PracticeStats({ session }: PracticeStatsProps) {
+  const stats = usePracticeStats(session);
+  const isLoading = session === 'loading' || (session === 'member' && !stats);
 
   return (
     <section aria-labelledby="practice-stats-heading" className="space-y-3">
@@ -59,7 +31,7 @@ export function PracticeStats({ session, isReady, stats }: PracticeStatsProps) {
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-3">
-        {items.map(({ label, value, detail, icon: Icon }) => (
+        {getPracticeStatItems(stats).map(({ label, value, detail, icon: Icon }) => (
           <div
             key={label}
             className="border-border bg-card rounded-card flex flex-col justify-between gap-3 border p-5"
@@ -79,7 +51,9 @@ export function PracticeStats({ session, isReady, stats }: PracticeStatsProps) {
                   value
                 )}
               </dd>
-              <p className="text-muted-foreground mt-1 text-xs">{detail}</p>
+              <p className={cn('text-muted-foreground mt-1 text-xs', isLoading && 'invisible')}>
+                {detail}
+              </p>
             </div>
           </div>
         ))}
