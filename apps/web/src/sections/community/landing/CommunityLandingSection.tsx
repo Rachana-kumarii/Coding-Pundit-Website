@@ -45,6 +45,15 @@ export async function CommunityLandingSection() {
             {COMMUNITY_LANDING_GITHUB_CTA}
             <ArrowUpRight />
           </a>
+          <a
+            href={siteConfig.social.discord}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonVariants({ variant: 'outline', size: 'lg' })}
+          >
+            Discord
+            <ArrowUpRight />
+          </a>
 
           <a
             href={siteConfig.social.whatsapp}
