@@ -14,6 +14,7 @@ export function NewsCard({ article, variant = 'default' }: NewsCardProps) {
 
   const card = (
     <Card
+      id={article.slug}
       className={cn(
         'h-full overflow-hidden transition-colors',
         isLead && 'md:flex-row',

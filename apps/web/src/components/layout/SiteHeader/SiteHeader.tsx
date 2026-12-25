@@ -14,7 +14,7 @@ import { gsap, MOTION_OK_QUERY, useGSAP } from '@/lib/gsap';
 import { SiteLogo } from '../SiteLogo';
 import type { SiteHeaderProps } from './SiteHeader.interface';
 
-export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderProps) {
+export function SiteHeader({ currentUser, onLogout, sessionError, search }: SiteHeaderProps) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -176,7 +176,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
         className={cn(
           'mx-auto flex h-14 w-full min-w-0 items-center justify-between gap-2 rounded-full border pl-3 pr-2 transition-all duration-700 ease-[var(--ease-out-expo)] sm:gap-3 sm:pl-4',
           isRaised
-            ? 'border-border bg-card/75 max-w-5xl shadow-lg shadow-black/5 backdrop-blur-xl'
+            ? 'border-border bg-card/75 max-w-[67rem] shadow-lg shadow-black/5 backdrop-blur-xl'
             : 'max-w-6xl border-transparent bg-transparent',
         )}
       >
@@ -218,6 +218,10 @@ export function SiteHeader({ currentUser, onLogout, sessionError }: SiteHeaderPr
             ))}
           </ul>
         </nav>
+
+        <div onClick={closeMenu} className="ml-auto shrink-0 xl:ml-0">
+          {search}
+        </div>
 
         <div className="hidden shrink-0 items-center gap-1 xl:flex">
           {currentUser ? (

@@ -9,7 +9,9 @@ import type { CurrentUser } from '@pundit/contracts';
 import { SESSION_CHANGED_EVENT } from '../../constants';
 import { getActiveSession, logoutAccount } from '../../lib/auth-api';
 
-export function AuthAwareSiteHeader() {
+import type { AuthAwareSiteHeaderProps } from './AuthAwareSiteHeader.interface';
+
+export function AuthAwareSiteHeader({ search }: AuthAwareSiteHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
@@ -50,6 +52,11 @@ export function AuthAwareSiteHeader() {
   };
 
   return (
-    <SiteHeader currentUser={currentUser} onLogout={handleLogout} sessionError={sessionError} />
+    <SiteHeader
+      currentUser={currentUser}
+      onLogout={handleLogout}
+      sessionError={sessionError}
+      search={search}
+    />
   );
 }

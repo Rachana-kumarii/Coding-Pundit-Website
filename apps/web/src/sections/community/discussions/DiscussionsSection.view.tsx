@@ -112,6 +112,7 @@ export function DiscussionsView({ categories, discussions }: DiscussionsViewProp
             return (
               <DiscussionCard
                 key={discussion.id}
+                id={discussion.id}
                 title={discussion.title}
                 excerpt={discussion.excerpt}
                 categoryName={discussion.categoryName}
