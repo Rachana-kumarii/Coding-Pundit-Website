@@ -9,7 +9,7 @@ export const siteConfig = {
   contactEmail: 'codingclub@nitap.ac.in',
   social: {
     github: 'https://github.com/coding-pundit-nitap',
-    discord: '#',
+    discord: null,
     whatsapp: 'https://chat.whatsapp.com/ChkSeglqe9HL5boCcyUyDL',
   },
 } as const;

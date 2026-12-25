@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
+import { siteConfig } from '@/config';
 import type { CommunityTile } from '@/features/community';
 
 export const COMMUNITY_LANDING_EYEBROW = 'Coding Pundit Community';
@@ -20,7 +21,11 @@ export const COMMUNITY_LANDING_DESCRIPTION =
 
 export const COMMUNITY_LANDING_DISCUSSIONS_CTA = 'Explore discussions';
 
-export const COMMUNITY_LANDING_GITHUB_CTA = 'GitHub';
+export const COMMUNITY_LANDING_SOCIAL_LINKS: { label: string; href: string | null }[] = [
+  { label: 'GitHub', href: siteConfig.social.github },
+  { label: 'Discord', href: siteConfig.social.discord },
+  { label: 'WhatsApp', href: siteConfig.social.whatsapp },
+];
 
 export const COMMUNITY_TILES_EYEBROW = 'Explore the community';
 

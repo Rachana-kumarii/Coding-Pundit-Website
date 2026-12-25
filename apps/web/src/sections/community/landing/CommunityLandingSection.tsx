@@ -4,14 +4,13 @@ import Link from 'next/link';
 import { Badge, buttonVariants } from '@pundit/ui';
 
 import { ContentColumn, PageHeader } from '@/components';
-import { siteConfig } from '@/config';
 import { getCommunityTiles } from '@/features/community';
 
 import {
   COMMUNITY_LANDING_DESCRIPTION,
   COMMUNITY_LANDING_DISCUSSIONS_CTA,
   COMMUNITY_LANDING_EYEBROW,
-  COMMUNITY_LANDING_GITHUB_CTA,
+  COMMUNITY_LANDING_SOCIAL_LINKS,
   COMMUNITY_LANDING_TITLE,
   COMMUNITY_TILE_COMING_SOON,
   COMMUNITY_TILE_ICONS,
@@ -36,34 +35,21 @@ export async function CommunityLandingSection() {
             <ArrowRight />
           </Link>
 
-          <a
-            href={siteConfig.social.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: 'outline', size: 'lg' })}
-          >
-            {COMMUNITY_LANDING_GITHUB_CTA}
-            <ArrowUpRight />
-          </a>
-          <a
-            href={siteConfig.social.discord}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: 'outline', size: 'lg' })}
-          >
-            Discord
-            <ArrowUpRight />
-          </a>
-
-          <a
-            href={siteConfig.social.whatsapp}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonVariants({ variant: 'outline', size: 'lg' })}
-          >
-            WhatsApp
-            <ArrowUpRight />
-          </a>
+          {COMMUNITY_LANDING_SOCIAL_LINKS.map(
+            ({ label, href }) =>
+              href && (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonVariants({ variant: 'outline', size: 'lg' })}
+                >
+                  {label}
+                  <ArrowUpRight />
+                </a>
+              ),
+          )}
         </div>
       </PageHeader>
 
