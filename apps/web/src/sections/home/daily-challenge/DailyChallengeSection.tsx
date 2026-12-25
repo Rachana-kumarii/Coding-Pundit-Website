@@ -32,7 +32,7 @@ export async function DailyChallengeSection() {
         <article className="border-border bg-card/80 hover:border-primary/25 relative min-w-0 overflow-hidden rounded-3xl border shadow-xl backdrop-blur transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:shadow-2xl motion-reduce:transition-none">
           <div className="bg-primary absolute inset-y-0 left-0 w-1" />
 
-          <div className="grid min-w-0 gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-center lg:gap-10">
+          <div className="grid min-w-0 gap-8 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-10">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-3">
                 <p className="text-primary font-mono text-xs font-medium uppercase tracking-[0.2em]">
@@ -83,39 +83,32 @@ export async function DailyChallengeSection() {
                   </span>
                 </span>
               </div>
-            </div>
 
-            <div className="border-border min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <div className="border-border bg-background/60 flex min-w-0 items-start gap-3 rounded-2xl border p-4">
-                <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-full">
-                  <RotateCcw className="size-4" />
-                </span>
-                <span className="min-w-0">
-                  <span className="text-muted-foreground block text-xs font-medium uppercase tracking-wide">
-                    Next reset · IST
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <span className="border-border bg-background/70 text-muted-foreground inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+                  <RotateCcw className="text-primary size-4 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="text-muted-foreground mr-1 text-xs">Next reset · IST</span>
+                    <time dateTime={challenge.resetsAt} className="text-foreground font-semibold">
+                      {resetLabel}
+                    </time>
                   </span>
-                  <time
-                    dateTime={challenge.resetsAt}
-                    className="text-foreground mt-1 block break-words text-sm font-semibold"
-                  >
-                    {resetLabel}
-                  </time>
                 </span>
+
+                <Link
+                  href={`/practice/${challenge.slug}`}
+                  className={cn(
+                    buttonVariants({ size: 'lg' }),
+                    'group flex w-full min-w-0 justify-center whitespace-normal rounded-full px-4 text-center sm:w-auto sm:px-5',
+                  )}
+                >
+                  <span>Solve Today&apos;s Question</span>
+                  <ArrowRight className="shrink-0 transition-transform group-hover:translate-x-1" />
+                </Link>
               </div>
-
-              <Link
-                href={`/practice/${challenge.slug}`}
-                className={cn(
-                  buttonVariants({ size: 'lg' }),
-                  'group mt-4 flex w-full min-w-0 justify-center whitespace-normal rounded-full px-4 text-center sm:px-5',
-                )}
-              >
-                <span>Solve Today&apos;s Question</span>
-                <ArrowRight className="shrink-0 transition-transform group-hover:translate-x-1" />
-              </Link>
-
-              <TopSolvers solvers={topSolvers.slice(0, TOP_SOLVERS_LIMIT)} />
             </div>
+
+            <TopSolvers solvers={topSolvers.slice(0, TOP_SOLVERS_LIMIT)} />
           </div>
         </article>
       </ContentColumn>
