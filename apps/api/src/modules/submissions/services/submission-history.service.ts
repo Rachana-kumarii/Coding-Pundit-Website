@@ -3,6 +3,7 @@ import type { SubmissionHistoryQuery } from '@pundit/contracts';
 import { NotFoundError } from '@/lib/errors';
 
 import { findUserSubmissionById, findUserSubmissions } from '../repositories/submission.repository';
+import { hideTestOutput } from './hide-test-output';
 
 export async function listUserSubmissions(userId: string, input: SubmissionHistoryQuery) {
   const { submissions, total } = await findUserSubmissions(userId, input);
@@ -27,15 +28,10 @@ export async function getUserSubmission(id: string, userId: string) {
 
   return {
     ...submission,
-    results: submission.results.map((result) =>
-      result.isHidden
-        ? {
-            ...result,
-            stdout: null,
-            stderr: null,
-            compileOutput: null,
-          }
-        : result,
-    ),
+    results: submission.results.map((result, position) => ({
+      ...result,
+      testCaseOrder: position,
+      ...hideTestOutput(result),
+    })),
   };
 }

@@ -6,7 +6,8 @@ export const placeholderNews: NewsArticle[] = [
     slug: 'hacktoberfest-winners-2026',
     headline: 'Coding Pundit members top Hacktoberfest 2026',
     summary: 'Eleven members crossed four merged pull requests during October.',
-    publishedAt: '2026-09-18T09:30:00.000Z',
+    publishedAt: '2026-11-03T09:30:00.000Z',
+    category: 'Achievement',
   },
   {
     id: '2',
@@ -14,6 +15,8 @@ export const placeholderNews: NewsArticle[] = [
     headline: 'New committee announced for the 2026-27 session',
     summary: 'The incoming committee takes over from the outgoing team this month.',
     publishedAt: '2026-09-05T11:00:00.000Z',
+    category: 'Announcement',
+    link: { label: 'Meet the team', href: '/core-team' },
   },
   {
     id: '3',
@@ -21,5 +24,7 @@ export const placeholderNews: NewsArticle[] = [
     headline: 'Web development bootcamp draws 120 first-year students',
     summary: 'A four-session introduction to HTML, CSS, and JavaScript.',
     publishedAt: '2026-08-28T14:15:00.000Z',
+    category: 'Workshop',
+    link: { label: 'Start web development', href: '/learn/web-development' },
   },
 ];

@@ -1,15 +1,23 @@
 import { PageHeader } from '@/components';
-import { getProblems } from '@/features/problems';
-import type { Problem } from '@/features/problems';
+import { getProblemDifficultyCounts, getProblems } from '@/features/problems';
 
+import { EMPTY_PROBLEM_PAGE, PROBLEM_LIST_PAGE_SIZE } from './ProblemListSection.constants';
+import type { ProblemListSectionProps } from './ProblemListSection.interface';
 import { ProblemListView } from './ProblemListSection.view';
+import { parseProblemFilters } from './parse-problem-filters';
 
-export async function ProblemListSection() {
-  let problems: Problem[] = [];
+export async function ProblemListSection({ searchParams }: ProblemListSectionProps) {
+  const filters = parseProblemFilters(searchParams);
+
+  let problemPage = EMPTY_PROBLEM_PAGE;
+  let difficultyCounts = { ALL: 0, EASY: 0, MEDIUM: 0, HARD: 0 };
   let hasError = false;
 
   try {
-    problems = await getProblems({ page: 1, limit: 100 });
+    [problemPage, difficultyCounts] = await Promise.all([
+      getProblems({ ...filters, progress: undefined, limit: PROBLEM_LIST_PAGE_SIZE }),
+      getProblemDifficultyCounts(),
+    ]);
   } catch {
     hasError = true;
   }
@@ -17,11 +25,17 @@ export async function ProblemListSection() {
   return (
     <>
       <PageHeader
+        size="compact"
         eyebrow="DSA practice"
         title="Sharpen your problem-solving skills."
-        description="Practice data structures and algorithms, track your progress and prepare for technical interviews."
+        description="Not sure where to begin? Just solve the one we picked for you."
       />
-      <ProblemListView problems={problems} hasError={hasError} />
+      <ProblemListView
+        problemPage={problemPage}
+        difficultyCounts={difficultyCounts}
+        filters={filters}
+        hasError={hasError}
+      />
     </>
   );
 }

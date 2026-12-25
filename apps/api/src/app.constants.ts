@@ -7,3 +7,5 @@ export const REDACTED_LOG_PATHS = [
   'req.headers.cookie',
   'req.body.password',
 ];
+
+export const MAX_ROUTE_PARAM_LENGTH = 300;

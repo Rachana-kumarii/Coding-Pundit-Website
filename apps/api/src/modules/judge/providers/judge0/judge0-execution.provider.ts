@@ -25,14 +25,14 @@ export class Judge0ExecutionProvider implements ExecutionProvider {
         ...(options?.memoryLimitKB !== undefined ? { memoryLimitKB: options?.memoryLimitKB } : {}),
       });
 
-      const result = await this.polling.waitForResult(token);
+      const result = await this.polling.waitForResult(token, options?.timeLimitMs);
 
       return {
         status: mapJudge0Status(result.status.id),
         stdout: result.stdout,
         stderr: result.stderr ?? result.message,
         compileOutput: result.compile_output,
-        executionTimeMs: result.time === null ? null : Number(result.time) * 1000,
+        executionTimeMs: result.time === null ? null : Math.round(Number(result.time) * 1000),
         memoryUsedKB: result.memory,
       };
     } catch (error) {

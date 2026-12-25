@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 
+import { CalendarSection } from '@/sections/events/calendar';
+import { FeaturedEventSection } from '@/sections/events/featured-event';
 import { FilterBarSection } from '@/sections/events/filter-bar';
 
 export const metadata: Metadata = {
@@ -10,5 +12,9 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default function EventsPage() {
-  return <FilterBarSection />;
+  return (
+    <FilterBarSection calendar={<CalendarSection />}>
+      <FeaturedEventSection />
+    </FilterBarSection>
+  );
 }

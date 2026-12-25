@@ -13,7 +13,7 @@ export async function createBookmark(userId: string, problemId: string) {
       userId_problemId: { userId, problemId },
     },
     create: { userId, problemId },
-    update: {},
+    update: { userId },
   });
 }
 
@@ -35,12 +35,12 @@ export async function findUserBookmarks(userId: string, input: { page: number; l
       include: {
         problem: {
           include: {
-            examples: { orderBy: { order: 'asc' } },
+            examples: { orderBy: [{ order: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }] },
             tags: { include: { tag: true } },
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ createdAt: 'desc' }, { problemId: 'asc' }],
       skip: (input.page - 1) * input.limit,
       take: input.limit,
     }),

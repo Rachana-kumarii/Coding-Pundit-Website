@@ -9,7 +9,7 @@ import type { NewsTickerItem } from './LatestNewsSection.interface';
 import { LatestNewsView } from './LatestNewsSection.view';
 
 export async function LatestNewsSection() {
-  const articles = await getLatestNews(LATEST_NEWS_SECTION_LIMIT);
+  const articles = await getLatestNews(LATEST_NEWS_SECTION_LIMIT).catch(() => []);
 
   if (articles.length === 0) {
     return (

@@ -8,8 +8,12 @@ import { z } from 'zod';
 
 import { apiFetch, apiFetchPaginated } from '@/lib/api/api-client';
 import { ApiRequestError } from '@/lib/api/api-request.error';
+import { fetchAllPages } from '@/features/problems';
 
-import { DEFAULT_UPCOMING_EVENTS_LIMIT } from '../constants/event.constants';
+import {
+  DEFAULT_UPCOMING_EVENTS_LIMIT,
+  EVENT_NOT_FOUND_STATUSES,
+} from '../constants/event.constants';
 import type { Event } from '../interfaces/event.interface';
 import type { EventDetail } from '../interfaces/event-detail.interface';
 import {
@@ -19,23 +23,26 @@ import {
   isUpcomingEvent,
 } from '../lib/is-upcoming-event';
 
-const eventListSchema = z.array(eventResponseSchema);
-
 async function fetchAllEvents(): Promise<Event[]> {
-  return apiFetch('/events?page=1&limit=100', eventListSchema);
+  return fetchAllPages((page) =>
+    apiFetchPaginated(`/events?page=${page}&limit=100`, eventResponseSchema),
+  );
 }
 
 export async function getUpcomingEvents(
   limit: number = DEFAULT_UPCOMING_EVENTS_LIMIT,
 ): Promise<Event[]> {
   return (await fetchAllEvents())
-    .filter(isUpcomingEvent)
+    .filter((event) => isUpcomingEvent(event))
     .sort(byStartDateAscending)
     .slice(0, limit);
 }
 
 export async function getPastEvents(limit?: number): Promise<Event[]> {
-  return (await fetchAllEvents()).filter(isPastEvent).sort(byStartDateDescending).slice(0, limit);
+  return (await fetchAllEvents())
+    .filter((event) => isPastEvent(event))
+    .sort(byStartDateDescending)
+    .slice(0, limit);
 }
 
 export async function getAllEvents(): Promise<Event[]> {
@@ -46,7 +53,7 @@ export async function getEventBySlug(slug: string): Promise<EventDetail | null> 
   try {
     return await apiFetch(`/events/${encodeURIComponent(slug)}`, eventResponseSchema);
   } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 404) {
+    if (error instanceof ApiRequestError && EVENT_NOT_FOUND_STATUSES.includes(error.status)) {
       return null;
     }
 
@@ -75,6 +82,10 @@ export async function getAdminEvents(filters: AdminEventFilters = {}) {
   if (filters.search) params.set('search', filters.search);
 
   return apiFetchPaginated(`/events/admin?${params.toString()}`, eventResponseSchema);
+}
+
+export async function getAllAdminEvents(): Promise<AdminEvent[]> {
+  return fetchAllPages((page) => getAdminEvents({ page }));
 }
 
 export async function createEvent(input: CreateEventInput): Promise<AdminEvent> {
@@ -124,4 +135,10 @@ export async function getEventAttendees(eventId: string, page = 1, limit = 20) {
     `/events/${encodeURIComponent(eventId)}/registrations?${params.toString()}`,
     eventAttendeeSchema,
   );
+}
+
+export type EventAttendee = z.infer<typeof eventAttendeeSchema>;
+
+export async function getAllEventAttendees(eventId: string): Promise<EventAttendee[]> {
+  return fetchAllPages((page) => getEventAttendees(eventId, page, 100));
 }

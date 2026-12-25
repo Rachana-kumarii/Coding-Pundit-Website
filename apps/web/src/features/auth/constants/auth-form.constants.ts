@@ -5,6 +5,14 @@ export const PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match';
 export const REGISTRATION_SUCCESS_MESSAGE =
   'Your application was received. An administrator must approve your account before you can log in.';
 
+export const PASSWORD_RESET_SUCCESS_PARAM = 'password-reset';
+
+export const PASSWORD_RESET_SUCCESS_MESSAGE =
+  'Your password was changed. Log in with your new password.';
+
+export const INVALID_RESET_LINK_MESSAGE =
+  'This reset link is invalid or has expired. Please request a new one.';
+
 export const YEAR_OPTIONS = [
   { value: '1', label: '1st year' },
   { value: '2', label: '2nd year' },
@@ -20,3 +28,5 @@ export const BRANCH_OPTIONS = [
   { value: 'CE', label: 'Civil Engineering (CE)' },
   { value: 'BT', label: 'Biotechnology (BT)' },
 ] as const satisfies readonly { value: BranchCode; label: string }[];
+
+export const SESSION_CHANGED_EVENT = 'pundit:session-changed';

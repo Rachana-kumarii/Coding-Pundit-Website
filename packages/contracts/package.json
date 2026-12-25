@@ -10,7 +10,8 @@
     "./users": "./src/users/index.ts",
     "./roles": "./src/roles/index.ts",
     "./common": "./src/common/index.ts",
-    "./judge": "./src/judge/index.ts"
+    "./judge": "./src/judge/index.ts",
+    "./daily-challenge": "./src/daily-challenge/index.ts"
   },
   "scripts": {
     "lint": "eslint .",

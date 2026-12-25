@@ -2,10 +2,18 @@ import { z } from 'zod';
 
 import {
   BRANCH_CODES,
+  MAX_FULL_NAME_LENGTH,
+  MIN_FULL_NAME_LENGTH,
   ROLL_NUMBER_EXAMPLE,
   ROLL_NUMBER_PATTERN,
   STUDY_YEARS,
 } from '../constants/auth.constants';
+
+export const fullNameSchema = z
+  .string()
+  .trim()
+  .min(MIN_FULL_NAME_LENGTH, 'Enter your full name')
+  .max(MAX_FULL_NAME_LENGTH);
 
 export const branchCodeSchema = z.enum(BRANCH_CODES, 'Select your branch');
 

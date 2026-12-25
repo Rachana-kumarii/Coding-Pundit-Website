@@ -6,14 +6,19 @@ import Image from 'next/image';
 
 import type { CurrentUser } from '@pundit/contracts';
 
-import { getActiveSession, updateMyProfile, uploadProfileAvatar } from '@/features/auth';
+import {
+  getActiveSession,
+  SESSION_CHANGED_EVENT,
+  updateMyProfile,
+  uploadProfileAvatar,
+} from '@/features/auth';
 import { ApiRequestError } from '@/lib/api';
 
 export default function ProfileSettingsPage() {
   const router = useRouter();
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [fullName, setFullName] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -23,16 +28,19 @@ export default function ProfileSettingsPage() {
   useEffect(() => {
     let active = true;
 
-    void getActiveSession().then((session) => {
-      if (!active) return;
-      if (!session) {
-        router.replace('/login');
-        return;
-      }
-      setUser(session);
-      setFullName(session.fullName);
-      setIsLoading(false);
-    });
+    getActiveSession()
+      .then((session) => {
+        if (!active) return;
+        if (!session) {
+          router.replace('/login');
+          return;
+        }
+        setUser(session);
+        setFullName(session.fullName);
+      })
+      .catch(() => {
+        if (active) setLoadError('Could not load your profile. Please refresh the page.');
+      });
 
     return () => {
       active = false;
@@ -49,6 +57,7 @@ export default function ProfileSettingsPage() {
     try {
       const updated = await uploadProfileAvatar(selectedFile);
       setUser(updated);
+      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
       setSelectedFile(null);
       setMessage('Profile photo updated successfully.');
     } catch (cause) {
@@ -72,6 +81,7 @@ export default function ProfileSettingsPage() {
     try {
       const updated = await updateMyProfile({ fullName: fullName.trim() });
       setUser(updated);
+      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
       setFullName(updated.fullName);
       setMessage('Profile updated successfully.');
     } catch (cause) {
@@ -85,15 +95,16 @@ export default function ProfileSettingsPage() {
     }
   }
 
-  if (isLoading) {
+  if (!user) {
     return (
-      <main className="text-muted-foreground mx-auto max-w-3xl px-5 py-20 text-sm">
-        Loading profile...
-      </main>
+      <div
+        role={loadError ? 'alert' : 'status'}
+        className="text-muted-foreground mx-auto max-w-3xl px-5 py-20 text-sm"
+      >
+        {loadError || 'Loading profile...'}
+      </div>
     );
   }
-
-  if (!user) return null;
 
   const initials = user.fullName
     .split(' ')
@@ -103,7 +114,7 @@ export default function ProfileSettingsPage() {
     .join('');
 
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 py-12 sm:py-16">
+    <div className="mx-auto w-full max-w-4xl px-5 py-12 sm:py-16">
       <div className="mb-8">
         <p className="text-primary text-sm font-semibold tracking-wide">ACCOUNT</p>
         <h1 className="font-display mt-2 text-3xl font-bold sm:text-4xl">Profile & Settings</h1>
@@ -145,6 +156,7 @@ export default function ProfileSettingsPage() {
           </label>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <input
+              key={user.avatarUrl}
               id="avatarFile"
               type="file"
               accept="image/jpeg,image/png,image/webp"
@@ -229,9 +241,9 @@ export default function ProfileSettingsPage() {
       <div className="bg-card border-border mt-6 rounded-3xl border p-6 sm:p-8">
         <h2 className="font-display text-xl font-semibold">Security</h2>
         <p className="text-muted-foreground mt-2 text-sm">
-          Password management will be available after the secure password-change API is implemented.
+          To change your password, log out and choose “Forgot password?” on the login page.
         </p>
       </div>
-    </main>
+    </div>
   );
 }

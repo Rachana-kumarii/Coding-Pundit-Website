@@ -1,3 +1,4 @@
+import { paginatedResponseSchema } from '../../common/schemas/response.schema';
 import { z } from 'zod';
 
 export const eventRegistrationResponseSchema = z.object({
@@ -22,9 +23,4 @@ export const eventAttendeeSchema = z.object({
   registeredAt: z.string().datetime(),
 });
 
-export const eventAttendeeListResponseSchema = z.object({
-  data: z.array(eventAttendeeSchema),
-  meta: z.object({
-    total: z.number().int().nonnegative(),
-  }),
-});
+export const eventAttendeeListResponseSchema = paginatedResponseSchema(eventAttendeeSchema);

@@ -4,7 +4,6 @@ export const primaryNav: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'Learn', href: '/learn' },
   { label: 'Practice', href: '/practice' },
-  { label: 'Submissions', href: '/submissions' },
   { label: 'About', href: '/about' },
   { label: 'Events', href: '/events' },
   { label: 'News', href: '/news' },
@@ -30,7 +29,7 @@ export const footerNav: NavGroup[] = [
   {
     title: 'Community',
     items: [
-      { label: 'Discussions', href: '/community' },
+      { label: 'Discussions', href: '/community/discussions' },
       { label: 'Join the club', href: '/signup' },
       { label: 'Log in', href: '/login' },
     ],
