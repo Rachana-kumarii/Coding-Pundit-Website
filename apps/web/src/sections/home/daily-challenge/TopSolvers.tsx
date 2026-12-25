@@ -14,9 +14,15 @@ import { formatSolveTime } from './format-solve-time';
 
 export function TopSolvers({ solvers }: TopSolversProps) {
   return (
-    <div className="border-border mt-6 border-t pt-6">
+    <section
+      aria-labelledby="top-solvers-heading"
+      className="border-border min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <h3 className="text-foreground flex items-center gap-2 text-sm font-semibold">
+        <h3
+          id="top-solvers-heading"
+          className="text-foreground flex items-center gap-2 text-sm font-semibold"
+        >
           <Trophy aria-hidden="true" className="text-primary size-4 shrink-0" />
           {TOP_SOLVERS_TITLE}
         </h3>
@@ -62,6 +68,6 @@ export function TopSolvers({ solvers }: TopSolversProps) {
           ))}
         </ol>
       )}
-    </div>
+    </section>
   );
 }
