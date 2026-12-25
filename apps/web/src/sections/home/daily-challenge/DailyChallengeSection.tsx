@@ -89,7 +89,10 @@ export async function DailyChallengeSection() {
                   <RotateCcw className="text-primary size-4 shrink-0" />
                   <span className="min-w-0">
                     <span className="text-muted-foreground mr-1 text-xs">Next reset · IST</span>
-                    <time dateTime={challenge.resetsAt} className="text-foreground font-semibold">
+                    <time
+                      dateTime={challenge.resetsAt}
+                      className="text-foreground whitespace-nowrap font-semibold"
+                    >
                       {resetLabel}
                     </time>
                   </span>
