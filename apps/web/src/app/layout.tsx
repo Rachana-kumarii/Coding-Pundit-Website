@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { InlineScript, PRELOADER_SCRIPT, SiteFooter } from '@/components';
 import { siteConfig } from '@/config';
 import { AuthAwareSiteHeader } from '@/features/auth';
+import { SiteSearch } from '@/features/search';
 import { env } from '@/lib/env';
 
 import './globals.css';
@@ -43,7 +44,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <InlineScript html={PRELOADER_SCRIPT} />
       </head>
       <body className="flex min-h-screen flex-col">
-        <AuthAwareSiteHeader />
+        <AuthAwareSiteHeader search={<SiteSearch />} />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

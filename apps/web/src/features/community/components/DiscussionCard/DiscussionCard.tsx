@@ -3,6 +3,8 @@ import Link from 'next/link';
 
 import { Badge, Card } from '@pundit/ui';
 
+import { getDiscussionAnchor } from '../../lib/get-discussion-anchor';
+
 import {
   DISCUSSION_CARD_AUTHOR_ROLE,
   DISCUSSION_CARD_COMMENT_LABELS,
@@ -11,6 +13,7 @@ import {
 import type { DiscussionCardProps } from './DiscussionCard.interface';
 
 export function DiscussionCard({
+  id,
   title,
   excerpt,
   categoryName,
@@ -29,6 +32,7 @@ export function DiscussionCard({
 
   return (
     <Link
+      id={getDiscussionAnchor(id)}
       href={link.href}
       className="rounded-card focus-visible:outline-primary group block h-full focus-visible:outline-2 focus-visible:outline-offset-4"
     >
